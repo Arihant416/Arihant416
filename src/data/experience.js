@@ -25,7 +25,7 @@ export const workExperience = [
             verb: 'designed and rolled out',
             tone: 'cobalt',
             text: 'One package for secrets access, schema validation and request config. It replaced 300–400 duplicated lines.',
-            stat: { value: '1 package update', label: 'for a fleet-wide change, instead of a redeploy of every API' },
+            stat: { value: '0 deployments', label: 'for a fleet-wide change, down from redeploys that could take weeks' },
           },
           {
             name: 'health-aware routing',
@@ -50,15 +50,15 @@ export const workExperience = [
           },
         ],
         outcomes: [
-          'Cut third-party vendor spend **55%** by rebuilding the routing and caching layer; with retired infrastructure, cumulative savings reached **$700K+** since Apr 2024.',
+          'Cut third-party vendor spend **55%** across 12 flagship APIs by rebuilding the routing and caching layer, saving **$200K–$300K** over two years.',
           'Brought incidents from **12–13 a week to 2–3** with trend-based monitoring.',
           {
             // Rendered by SystemMap (hero), not the timeline.
             placement: 'map',
-            chip: 'built for a 40–45 min switchover (design target)',
-            caption: 'I designed and set up active-passive disaster recovery between the two regions, with switchover via GitLab CI/CD.',
+            chip: 'under 30 min in failover tests',
+            caption: 'I made the application layer failover-ready: CI/CD pipelines, package versions and secrets switch regions with one environment change. In failover tests, critical services came up in under 30 minutes; the slowest runs took 40–45.',
           },
-          'Cut triage SLA from **3 days to 3–4 hours** by introducing triage practices for support engineers; reviewed 60+ pull requests.',
+          'Cut triage SLA from **3 days to 3–4 hours** by mentoring junior and support engineers on triage; reviewed 70+ pull requests.',
         ],
       },
       {
@@ -75,7 +75,7 @@ export const workExperience = [
           },
         ],
         outcomes: [
-          'Rebuilt a Lambda-based integration as long-running Celery workers on AWS Fargate with Redis that keep state between jobs: **3× throughput**, and caching and rate limiting made an external vendor unnecessary.',
+          'Rebuilt a Lambda-based integration as long-running Celery workers on AWS Fargate with Redis that keep state between jobs: **3× throughput**, and retries with backoff and rate limits made an external vendor unnecessary.',
           'Led the Python 3.9 → 3.12 migration across **260 APIs**: 245 containerized for cloud and on-prem, **zero production rollbacks**.',
           'Cut P99 from **8s to 3s** on legacy client-facing KYC APIs by removing redundant ingestion steps and reworking each API\'s fetch strategy.',
         ],

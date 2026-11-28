@@ -8,9 +8,9 @@ I build the shared infrastructure that 200+ production APIs run on. I work at Pe
 
 ## What that looks like
 
-- **Cost:** cut third-party vendor spend **55%** by rebuilding the routing and caching layer; with retired infrastructure, cumulative savings reached **$700K+** since Apr 2024.
-- **Reliability:** designed and set up active-passive disaster recovery across Mumbai and Hyderabad for a platform serving **5M+ daily requests at 99.9%+ availability**, built for a 40–45 minute region switchover.
-- **Platform:** designed and rolled out **shared-utilities** (secrets access, schema validation, request configuration) across **200+ production APIs**. A fleet-wide change now ships as one package update instead of a redeploy of every API.
+- **Cost:** cut third-party vendor spend **55%** across 12 flagship APIs by rebuilding the routing and caching layer, saving **$200K–$300K** over two years.
+- **Reliability:** made the application layer of a platform serving **7M+ daily requests** failover-ready: CI/CD pipelines, package versions and secrets switch regions (Mumbai → Hyderabad) with one environment change. In failover tests, critical services came up in under 30 minutes (40–45 in the slowest runs).
+- **Platform:** designed and rolled out **shared-utilities** (secrets access, schema validation, request configuration) across **200+ production APIs**. A fleet-wide change now ships as one package update with zero deployments, instead of redeploys that could take weeks.
 - **Routing:** built health-aware routing with cooldowns for **120+ APIs**, replacing random route selection and raising first-attempt success from **60–70% to 90–95%**.
 - **Coordination:** built a Redis-backed session library with distributed locks for concurrent Lambda runs, cutting session failures by **35%** and recovering **15K–30K requests a day**.
 - **Operations:** brought incidents from **12–13 a week to 2–3** with trend-based monitoring.
@@ -28,7 +28,7 @@ Where they show up:
 - **Docker:** 245 APIs containerized
 - **GitLab CI/CD:** the DR switchover pipeline
 
-Also in the toolbox: FastAPI, Node.js, JavaScript, SQL, C++, MongoDB, MySQL, RabbitMQ, Amazon SQS, S3, CloudFormation, AWS CloudWatch, Prometheus, Grafana, REST APIs, Microservices, Event-driven architecture, Pytest, Playwright, Selenium, Security
+Also in the toolbox: FastAPI, Node.js, JavaScript, SQL, C++, MongoDB, MySQL, RabbitMQ, Amazon SQS, S3, CloudFormation, AWS CloudWatch, Prometheus, Grafana, REST APIs, Microservices, Event-driven architecture, Pytest, Security
 
 ---
 
