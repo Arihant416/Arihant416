@@ -26,7 +26,7 @@ Senior Backend Engineer · Distributed Systems & Platform Infrastructure · Pyth
 | --- | --- |
 | Senior SWE, Perfios (Apr 2024 –) | Third-party vendor spend −55% across 12 flagship APIs; $200K–$300K saved over two years |
 | Senior | Incidents 12–13 → 2–3 a week; triage SLA 3 days → 3–4 hours; 70+ pull requests reviewed |
-| Senior | `shared-utilities` across 200+ production APIs; 300–400 duplicated lines removed; fleet-wide changes went from redeploys that could take weeks to one package update with zero deployments |
+| Senior | `shared-utilities` across 200+ production APIs; 300–400 duplicated lines removed; fleet-wide changes went from stack-by-stack redeploys that could take weeks to one pipeline run per stage |
 | Senior | Health-aware routing for 120+ APIs: first-attempt success 60–70% → 90–95% |
 | Senior | Redis session library with distributed locks: −35% session failures, 15K–30K requests a day recovered |
 | Senior | Application side of active-passive failover (Mumbai active, Hyderabad passive): CI/CD pipelines, package versions and secrets switch regions with one environment change, for a 7M+ requests/day platform; failover tests of critical services: under 30 minutes, 40–45 in the slowest runs |

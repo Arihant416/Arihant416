@@ -25,7 +25,7 @@ export const workExperience = [
             verb: 'designed and rolled out',
             tone: 'cobalt',
             text: 'One package for secrets access, schema validation and request config. It replaced 300–400 duplicated lines.',
-            stat: { value: '0 deployments', label: 'for a fleet-wide change, down from redeploys that could take weeks' },
+            stat: { value: '1 pipeline run', label: 'per stage for a fleet-wide change, down from stack-by-stack redeploys that could take weeks' },
           },
           {
             name: 'health-aware routing',
