@@ -5,8 +5,8 @@ import SystemMap from './SystemMap';
 // `ok` marks a healthy figure (teal dot, always with its text label).
 const proof = [
   { value: '99.9%+', label: 'platform availability', ok: true },
-  { value: '5M+', label: 'daily requests' },
-  { value: '$700K+', label: 'saved since Apr 2024' },
+  { value: '7M+', label: 'daily requests' },
+  { value: '−55%', label: 'vendor spend' },
 ];
 
 const reveal = (delay, reduceMotion) => ({

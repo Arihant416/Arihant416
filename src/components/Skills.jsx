@@ -3,13 +3,13 @@ import { useEffect, useRef, useState } from 'react';
 import {
   SiAmazoncloudwatch, SiAmazons3, SiAmazonsqs, SiAwsfargate, SiAwslambda, SiCelery, SiCplusplus,
   SiDocker, SiFastapi, SiGitlab, SiGrafana, SiJavascript, SiMongodb, SiMysql, SiNodedotjs,
-  SiPrometheus, SiPytest, SiPython, SiRabbitmq, SiRedis, SiSelenium,
+  SiPrometheus, SiPytest, SiPython, SiRabbitmq, SiRedis,
 } from 'react-icons/si';
-import { TbMasksTheater, TbStack2 } from 'react-icons/tb';
+import { TbStack2 } from 'react-icons/tb';
 import { tools } from '../data/skills';
 
 // Icon + brand colour. Icons rest in the text colour and take the brand colour on hover.
-// CloudFormation and Playwright have no Simple Icons mark, so they use Tabler line icons.
+// CloudFormation has no Simple Icons mark, so it uses a Tabler line icon.
 const ICONS = {
   Python: [SiPython, '#3776AB'],
   Redis: [SiRedis, '#DC382D'],
@@ -32,8 +32,6 @@ const ICONS = {
   Prometheus: [SiPrometheus, '#E6522C'],
   Grafana: [SiGrafana, '#F46800'],
   Pytest: [SiPytest, '#0A9EDC'],
-  Playwright: [TbMasksTheater, '#2EAD33'],
-  Selenium: [SiSelenium, '#43B02A'],
 };
 
 // Long names may break at an inner capital ("Cloud|Formation") on narrow tiles, never mid-word.

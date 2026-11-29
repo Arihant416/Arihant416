@@ -1,9 +1,9 @@
-// Skills, decided 2026-11-21: 28 tools, the same 28 as README.md. Check the Skills
+// Skills, decided 2026-11-21 (Playwright and Selenium removed 2026-11-28): 26 tools, the same 26 as README.md. Check the Skills
 // rules in CLAUDE.md before adding anything.
 // - primary: used in the production work on this page; rendered as a larger tile.
 // - concept: no logo (a practice, not a product); listed as text under the cloud.
 // - low: a logo tile on larger screens only; on phones it moves to the chips under the
-//   cloud, so all 28 stay visible at every width.
+//   cloud, so all 26 stay visible at every width.
 export const tools = [
   { name: 'Python', primary: true },
   { name: 'Redis', primary: true },
@@ -26,8 +26,6 @@ export const tools = [
   { name: 'Prometheus', low: true },
   { name: 'Grafana', low: true },
   { name: 'Pytest' },
-  { name: 'Playwright', low: true },
-  { name: 'Selenium', low: true },
   { name: 'SQL', concept: true },
   { name: 'REST APIs', concept: true },
   { name: 'Microservices', concept: true },
@@ -35,5 +33,5 @@ export const tools = [
   { name: 'Security', concept: true },
 ];
 
-// All 28 names, for anything that needs the flat list.
+// All 26 names, for anything that needs the flat list.
 export const allTools = tools.map((tool) => tool.name);
