@@ -24,7 +24,7 @@ export const workExperience = [
             name: 'shared-utilities',
             verb: 'designed and rolled out',
             tone: 'cobalt',
-            text: 'One package for secrets access, schema validation and request config. It replaced 300–400 duplicated lines.',
+            text: 'One package for secrets access, schema validation and request config. Its 3-tier config cache took 40% of the load off the database, and it replaced 300–400 duplicated lines.',
             stat: { value: '1 pipeline run', label: 'per stage for a fleet-wide change, down from stack-by-stack redeploys that could take weeks' },
           },
           {
@@ -70,12 +70,12 @@ export const workExperience = [
           {
             name: 'vendor-biller',
             tone: 'cobalt',
-            text: 'A usage-tracking invoicing service that automated vendor billing across products.',
+            text: 'A usage-tracking library that automated vendor billing, adopted by multiple products.',
             stat: { value: '+25%', label: 'billing accuracy' },
           },
         ],
         outcomes: [
-          'Rebuilt a Lambda-based integration as long-running Celery workers on AWS Fargate with Redis that keep state between jobs: **3× throughput**, and retries with backoff and rate limits made an external vendor unnecessary.',
+          'Moved a Lambda-based integration to long-running Celery workers on AWS Fargate, with RabbitMQ as the broker and Redis keeping state between jobs: **3× throughput**. Retries with backoff and rate limits let us drop an external vendor.',
           'Led the Python 3.9 → 3.12 migration across **260 APIs**: 245 containerized for cloud and on-prem, **zero production rollbacks**.',
           'Cut P99 from **8s to 3s** on legacy client-facing KYC APIs by removing redundant ingestion steps and reworking each API\'s fetch strategy.',
         ],

@@ -26,11 +26,11 @@ Senior Backend Engineer · Distributed Systems & Platform Infrastructure · Pyth
 | --- | --- |
 | Senior SWE, Perfios (Apr 2024 –) | Third-party vendor spend −55% across 12 flagship APIs; $200K–$300K saved over two years |
 | Senior | Incidents 12–13 → 2–3 a week; triage SLA 3 days → 3–4 hours; 70+ pull requests reviewed |
-| Senior | `shared-utilities` across 200+ production APIs; 300–400 duplicated lines removed; fleet-wide changes went from stack-by-stack redeploys that could take weeks to one pipeline run per stage |
+| Senior | `shared-utilities` across 200+ production APIs; 300–400 duplicated lines removed; fleet-wide changes went from stack-by-stack redeploys that could take weeks to one pipeline run per stage; 3-tier config cache took 40% of the load off the database |
 | Senior | Health-aware routing for 120+ APIs: first-attempt success 60–70% → 90–95% |
 | Senior | Redis session library with distributed locks: −35% session failures, 15K–30K requests a day recovered |
 | Senior | Application side of active-passive failover (Mumbai active, Hyderabad passive): CI/CD pipelines, package versions and secrets switch regions with one environment change, for a 7M+ requests/day platform; failover tests of critical services: under 30 minutes, 40–45 in the slowest runs |
-| SE-I, Karza → Perfios (Oct 2022 – Apr 2024) | Celery workers on Fargate: 3× throughput; Python 3.9 → 3.12 across 260 APIs, 245 containerized, zero rollbacks; P99 8s → 3s; `vendor-biller` +25% billing accuracy; 30+ APIs in six months; 100+ APIs maintained across 300+ data integrations |
+| SE-I, Karza → Perfios (Oct 2022 – Apr 2024) | Celery workers on Fargate (RabbitMQ broker, Redis state): 3× throughput; Python 3.9 → 3.12 across 260 APIs, 245 containerized, zero rollbacks; P99 8s → 3s; `vendor-biller` +25% billing accuracy; 30+ APIs in six months; 100+ APIs maintained across 300+ data integrations |
 | InTimeTec (Intern from Mar 2021; Software Engineer Aug 2021 – Sep 2022) | RedBuilt (US client), front-end then the whole project: .NET desktop → responsive Angular web app, a handful of users → ~70, plus 6 new modules; team grew from one engineer to four; −44% deployment cycle time; +54% test coverage |
 | Project: quota-meter | 1,000 requests across 50 concurrent workers and 3 service instances, zero over-served; same-key retries charged once |
 

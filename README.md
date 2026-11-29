@@ -10,7 +10,7 @@ I build the shared infrastructure that 200+ production APIs run on. I work at Pe
 
 - **Cost:** cut third-party vendor spend **55%** across 12 flagship APIs by rebuilding the routing and caching layer, saving **$200K–$300K** over two years.
 - **Reliability:** made the application layer of a platform serving **7M+ daily requests** failover-ready: CI/CD pipelines, package versions and secrets switch regions (Mumbai → Hyderabad) with one environment change. In failover tests, critical services came up in under 30 minutes (40–45 in the slowest runs).
-- **Platform:** designed and rolled out **shared-utilities** (secrets access, schema validation, request configuration) across **200+ production APIs**. A fleet-wide change now ships through one pipeline run per stage, instead of stack-by-stack redeploys that could take weeks.
+- **Platform:** designed and rolled out **shared-utilities** (secrets access, schema validation, request configuration) across **200+ production APIs**. A fleet-wide change now ships through one pipeline run per stage, instead of stack-by-stack redeploys that could take weeks, and its 3-tier config cache took **40%** of the load off the database.
 - **Routing:** built health-aware routing with cooldowns for **120+ APIs**, replacing random route selection and raising first-attempt success from **60–70% to 90–95%**.
 - **Coordination:** built a Redis-backed session library with distributed locks for concurrent Lambda runs, cutting session failures by **35%** and recovering **15K–30K requests a day**.
 - **Operations:** brought incidents from **12–13 a week to 2–3** with trend-based monitoring.
