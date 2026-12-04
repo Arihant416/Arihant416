@@ -6,20 +6,14 @@ const EMAIL = 'arihantjain416@gmail.com';
 
 const RESUME = 'https://arihant416.github.io/resume/index.pdf';
 
-// Glass icon buttons. `brand` colours the ring at rest; `fill` is the liquid that rises on
-// hover, focus and press (GitHub and X are white-on-dark brands, so their fill is light
-// and the icon flips to ink); `ink` is the icon colour once filled.
 const SOCIALS = [
-  { label: 'LinkedIn', href: 'https://linkedin.com/in/arihant416', Icon: FaLinkedinIn, brand: '#0A66C2', fill: '#0A66C2', ink: '#ffffff' },
-  { label: 'GitHub', href: 'https://github.com/Arihant416', Icon: FaGithub, brand: '#f2f1ec', fill: '#f2f1ec', ink: '#111215' },
-  { label: 'X', href: 'https://x.com/Arihant2302', Icon: FaXTwitter, brand: '#f2f1ec', fill: '#f2f1ec', ink: '#111215' },
+  { label: 'LinkedIn', href: 'https://linkedin.com/in/arihant416', Icon: FaLinkedinIn },
+  { label: 'GitHub', href: 'https://github.com/Arihant416', Icon: FaGithub },
+  { label: 'X', href: 'https://x.com/Arihant2302', Icon: FaXTwitter },
   {
     label: 'Instagram',
     href: 'https://instagram.com/arihantsings',
     Icon: FaInstagram,
-    brand: '#E4405F',
-    fill: 'linear-gradient(45deg, #F58529, #DD2A7B 45%, #8134AF 75%, #515BD4)',
-    ink: '#ffffff',
   },
 ];
 
@@ -39,7 +33,6 @@ function useDelhiTime() {
   return time;
 }
 
-// The one remaining colour slab: a dark contact footer in both themes.
 export default function Footer() {
   const time = useDelhiTime();
   const [copied, setCopied] = useState(false);
@@ -94,8 +87,8 @@ export default function Footer() {
 
         <nav className="foot-links" aria-label="Elsewhere">
           <ul className="socials">
-            {SOCIALS.map(({ label, href, Icon, brand, fill, ink }, index) => (
-              <li key={label} style={{ '--float-delay': `${-index * 0.7}s` }}>
+            {SOCIALS.map(({ label, href, Icon }) => (
+              <li key={label}>
                 <a
                   className="social"
                   href={href}
@@ -103,7 +96,6 @@ export default function Footer() {
                   rel="noopener noreferrer"
                   aria-label={label}
                   title={label}
-                  style={{ '--brand': brand, '--fill': fill, '--ink': ink }}
                 >
                   <Icon aria-hidden="true" />
                 </a>

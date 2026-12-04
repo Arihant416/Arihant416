@@ -35,8 +35,10 @@ const headingIn = (href) => () => {
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [activeHref, setActiveHref] = useState(null);
+  const [backdrop, setBackdrop] = useState(undefined);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const menuButtonRef = useRef(null);
+  const navRef = useRef(null);
   const { isDark, toggleTheme } = useTheme();
   const reduceMotion = useReducedMotion();
 
@@ -47,12 +49,17 @@ export default function Header() {
       animationFrame = window.requestAnimationFrame(() => {
         setScrolled(window.scrollY > 24);
         const triggerLine = window.innerHeight * 0.42;
+        const backdropLine = (navRef.current?.offsetHeight ?? 0) + 12;
+        let visibleBackdrop;
         const next = NAV.reduce((current, { href, isRoute }) => {
           if (isRoute) return current;
           const section = document.querySelector(href);
-          return section?.getBoundingClientRect().top <= triggerLine ? href : current;
+          const top = section?.getBoundingClientRect().top;
+          if (top <= backdropLine) visibleBackdrop = href.slice(1);
+          return top <= triggerLine ? href : current;
         }, null);
         setActiveHref(next);
+        setBackdrop(visibleBackdrop);
         animationFrame = null;
       });
     };
@@ -79,8 +86,9 @@ export default function Header() {
   }, [mobileMenuOpen]);
 
   return (
-    <header className={`spatial-header ${scrolled ? 'is-scrolled' : ''}`}>
+    <header className={`spatial-header ${scrolled ? 'is-scrolled' : ''}`} data-section={backdrop}>
       <motion.nav
+        ref={navRef}
         className="spatial-nav"
         aria-label="Primary navigation"
         initial={reduceMotion ? false : { opacity: 0, y: -12 }}

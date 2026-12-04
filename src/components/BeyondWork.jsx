@@ -1,102 +1,31 @@
-import { useEffect, useRef } from 'react';
-import {
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-  useTransform,
-} from 'framer-motion';
-import { FiArrowLeft, FiArrowUpRight, FiHeart, FiMic, FiMoon, FiSun } from 'react-icons/fi';
+import { useEffect, useLayoutEffect, useState } from 'react';
+import { FiArrowDown, FiArrowLeft, FiArrowUpRight, FiMoon, FiSearch, FiSun } from 'react-icons/fi';
 import { useTheme } from '../context/ThemeContext';
-import { favorites, filmNotes, nowNotes, wallPosters, watchArchive } from '../data/beyondWork';
+import { favorites, filmNotes, nowNotes, watchArchive } from '../data/beyondWork';
 import AppLink from './AppLink';
+import './BeyondWork.css';
 
-const spring = { stiffness: 95, damping: 24, mass: 0.7 };
-const revealTransition = { duration: 0.5, ease: [0.22, 1, 0.36, 1] };
-
-const revealProps = (reduceMotion, delay = 0) => ({
-  initial: reduceMotion ? false : { opacity: 0, y: 18 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, amount: 0.18 },
-  transition: { ...revealTransition, delay },
-});
-
-function PosterWall() {
-  const wallRef = useRef(null);
-  const reduceMotion = useReducedMotion();
-  const pointerX = useMotionValue(0.5);
-  const pointerY = useMotionValue(0.5);
-  const smoothX = useSpring(pointerX, spring);
-  const smoothY = useSpring(pointerY, spring);
-  const rotateX = useTransform(smoothY, [0, 1], [4, -4]);
-  const rotateY = useTransform(smoothX, [0, 1], [-6, 6]);
-
-  const handlePointerMove = (event) => {
-    if (reduceMotion || event.pointerType !== 'mouse') return;
-    const bounds = wallRef.current?.getBoundingClientRect();
-    if (!bounds) return;
-    pointerX.set((event.clientX - bounds.left) / bounds.width);
-    pointerY.set((event.clientY - bounds.top) / bounds.height);
-  };
-
-  const resetPointer = () => {
-    pointerX.set(0.5);
-    pointerY.set(0.5);
-  };
-
-  return (
-    <div
-      ref={wallRef}
-      className="bw-wall-stage"
-      onPointerMove={handlePointerMove}
-      onPointerLeave={resetPointer}
-      aria-hidden="true"
-    >
-      <motion.div
-        className="bw-poster-wall"
-        style={reduceMotion ? undefined : { rotateX, rotateY }}
-        animate={reduceMotion ? undefined : {
-          y: [0, -6, 0, 4, 0],
-          scale: [1, 1.008, 1, 0.996, 1],
-        }}
-        transition={reduceMotion ? undefined : {
-          duration: 10,
-          ease: 'easeInOut',
-          repeat: Infinity,
-        }}
-      >
-        {wallPosters.map(({ title, image }, index) => (
-          <figure
-            className={`bw-wall-poster bw-wall-poster-${index + 1}`}
-            key={title}
-            style={{ '--poster-index': index }}
-          >
-            <img
-              src={image}
-              alt=""
-              width="360"
-              height="506"
-              decoding="async"
-              fetchPriority={index < 4 ? 'high' : 'auto'}
-            />
-          </figure>
-        ))}
-      </motion.div>
-    </div>
-  );
-}
+const rewatchTints = ['#ad754f', '#986344', '#b96b46'];
+const featuredRewatches = favorites.slice(0, rewatchTints.length);
+const otherRewatches = favorites.slice(rewatchTints.length);
+const archivePreviewCount = 6;
 
 function BeyondHeader() {
   const { isDark, toggleTheme } = useTheme();
 
   return (
     <header className="bw-header">
-      <nav className="bw-nav" aria-label="Beyond work navigation">
+      <nav className="bw-nav bw-width" aria-label="Beyond Work navigation">
         <AppLink to="/" className="bw-back-link">
           <FiArrowLeft aria-hidden="true" />
-          <span>Back to work</span>
+          Portfolio
         </AppLink>
-        <span className="bw-nav-title">Beyond work</span>
+        <div className="bw-nav-jumps">
+          <a href="#top">Rewatches</a>
+          <a href="#watchlist">Watchlist</a>
+          <a href="#off-screen">Off screen</a>
+        </div>
+        <span className="bw-nav-title">Beyond Work</span>
         <button type="button" className="spatial-icon-button" onClick={toggleTheme} aria-label="Toggle theme">
           {isDark ? <FiSun aria-hidden="true" /> : <FiMoon aria-hidden="true" />}
         </button>
@@ -105,30 +34,122 @@ function BeyondHeader() {
   );
 }
 
-function FavouriteStory({ item, index, reduceMotion }) {
+function RewatchSpotlight() {
+  const [selected, setSelected] = useState(0);
+  const feature = featuredRewatches[selected];
+
   return (
-    <motion.article
-      className={`bw-favourite ${index < 2 ? 'is-anchor' : ''}`}
-      initial={reduceMotion ? false : { opacity: 0, y: 22 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.5, delay: Math.min(index * 0.04, 0.2), ease: [0.22, 1, 0.36, 1] }}
-    >
-      <div className="bw-favourite-poster">
-        <img src={item.image} alt={`${item.title} poster`} width="360" height="506" loading="lazy" decoding="async" />
-        <span>{String(index + 1).padStart(2, '0')}</span>
+    <section className="bw-hero bw-width" id="top" aria-labelledby="beyond-title">
+      <div className="bw-hero-copy">
+        <p className="bw-kicker">Beyond Work</p>
+        <h1 id="beyond-title">Stories I keep <em>coming back&nbsp;to.</em></h1>
+        <p className="bw-intro">
+          Give me a slow-burn mystery, a good sports anime, or an action K-drama.
+          I’m usually halfway through a rewatch before I pick something new.
+        </p>
+        <div className="bw-rewatch-picker" role="group" aria-label="Choose a favourite rewatch">
+          {featuredRewatches.map(({ title }, index) => (
+            <button
+              type="button"
+              key={title}
+              aria-pressed={selected === index}
+              aria-controls="rewatch-note"
+              onClick={() => setSelected(index)}
+            >
+              {title}
+            </button>
+          ))}
+        </div>
+        <a className="bw-jump" href="#watchlist">Browse my watchlist <FiArrowDown aria-hidden="true" /></a>
       </div>
-      <div className="bw-favourite-copy">
-        <p>{item.signal}</p>
-        <h3>{item.title}</h3>
-        <div>{item.note}</div>
+
+      <figure className="bw-spotlight" style={{ '--bw-poster-tint': rewatchTints[selected] }}>
+        <div className="bw-spotlight-stage" aria-hidden="true">
+          {featuredRewatches.map(({ title, image }, index) => (
+            <img
+              key={title}
+              src={image}
+              alt=""
+              width="360"
+              height="506"
+              decoding="async"
+              fetchPriority={index === 0 ? 'high' : 'auto'}
+              data-position={(index - selected + featuredRewatches.length) % featuredRewatches.length}
+            />
+          ))}
+        </div>
+        <figcaption id="rewatch-note" className="bw-spotlight-note" aria-live="polite" aria-atomic="true">
+          <p className="bw-kicker">{feature.signal}</p>
+          <h2>{feature.title}</h2>
+          <p>{feature.note}</p>
+        </figcaption>
+      </figure>
+    </section>
+  );
+}
+
+function Watchlist() {
+  const [query, setQuery] = useState('');
+  const [expanded, setExpanded] = useState(false);
+  const filter = query.trim().toLowerCase();
+  const matches = watchArchive.filter(({ title }) => title.toLowerCase().includes(filter));
+  const displayed = filter || expanded ? matches : matches.slice(0, archivePreviewCount);
+
+  return (
+    <section className="bw-section bw-width" id="watchlist" aria-labelledby="watchlist-title">
+      <header className="bw-section-heading bw-watchlist-heading">
+        <h2 id="watchlist-title">The wider shelf.</h2>
+        <label className="bw-search">
+          <FiSearch aria-hidden="true" />
+          <span className="sr-only">Search the watchlist</span>
+          <input
+            type="search"
+            placeholder="Find a title"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </label>
+      </header>
+
+      <p className="sr-only" role="status">
+        {filter ? `${matches.length} matching titles` : `Showing ${displayed.length} of ${watchArchive.length} titles`}
+      </p>
+      <ul className="bw-archive" id="watchlist-posters">
+        {displayed.map(({ title, image }) => (
+          <li className="bw-archive-item" key={title}>
+            <img src={image} alt="" width="360" height="506" loading="lazy" decoding="async" />
+            <span>{title}</span>
+          </li>
+        ))}
+      </ul>
+      {displayed.length === 0 && <p className="bw-watchlist-empty">No titles match your search.</p>}
+
+      <div className="bw-watchlist-actions">
+        {!filter && (
+          <button
+            type="button"
+            className="bw-watchlist-toggle"
+            aria-expanded={expanded}
+            aria-controls="watchlist-posters"
+            onClick={() => setExpanded(!expanded)}
+          >
+            {expanded ? 'Show fewer titles' : `Show all ${watchArchive.length} titles`}
+            <FiArrowDown aria-hidden="true" />
+          </button>
+        )}
+        <p className="bw-art-credit">
+          Poster artwork via <a href="https://www.tvmaze.com/api" target="_blank" rel="noopener noreferrer">TVMaze</a>.
+        </p>
       </div>
-    </motion.article>
+    </section>
   );
 }
 
 export default function BeyondWork() {
-  const reduceMotion = useReducedMotion();
+  useLayoutEffect(() => {
+    const target = document.getElementById(window.location.hash.slice(1));
+    target?.scrollIntoView({ behavior: 'instant' });
+  }, []);
 
   useEffect(() => {
     const previousTitle = document.title;
@@ -152,160 +173,80 @@ export default function BeyondWork() {
     <div className="bw-page">
       <BeyondHeader />
       <main>
-        <section className="bw-hero" id="top">
-          <div className="bw-hero-copy">
-            <motion.p
-              className="section-kicker"
-              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-            >
-              The off-screen side
-            </motion.p>
-            <motion.h1
-              initial={reduceMotion ? false : { opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.08, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            >
-              Stories I keep coming back to.
-            </motion.h1>
-            <motion.p
-              className="bw-hero-intro"
-              initial={reduceMotion ? false : { opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.15, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            >
-              Suspense, long mysteries, anime, and the occasional action K-drama. I am much better at starting a rewatch than choosing something new.
-            </motion.p>
-            <motion.p
-              className="bw-watch-label"
-              initial={reduceMotion ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.24, duration: 0.5 }}
-            >
-              My top three rewatches
-            </motion.p>
-            <motion.ul
-              className="bw-watch-signals"
-              initial={reduceMotion ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.26, duration: 0.5 }}
-              aria-label="Rewatch highlights"
-            >
-              <li><strong>01</strong> Person of Interest</li>
-              <li><strong>02</strong> Supernatural</li>
-              <li><strong>03</strong> Haikyu!!</li>
-            </motion.ul>
-          </div>
-          <PosterWall />
-        </section>
+        <RewatchSpotlight />
 
-        <section className="bw-section bw-favourites-section" aria-labelledby="favourites-heading">
-          <motion.header className="bw-section-heading" {...revealProps(reduceMotion)}>
-            <p className="section-kicker">Always in rotation</p>
-            <h2 id="favourites-heading">The ones that stayed.</h2>
-            <p>Not a ranking. Just the stories I can talk about for far too long.</p>
-          </motion.header>
+        <section className="bw-section bw-width" aria-labelledby="more-rewatches-title">
+          <header className="bw-section-heading">
+            <h2 id="more-rewatches-title">Still in rotation.</h2>
+          </header>
           <div className="bw-favourites-grid">
-            {favorites.map((item, index) => (
-              <FavouriteStory item={item} index={index} key={item.title} reduceMotion={reduceMotion} />
+            {otherRewatches.map(({ title, image, signal, note }) => (
+              <article className="bw-favourite" key={title}>
+                <img src={image} alt="" width="360" height="506" loading="lazy" decoding="async" />
+                <div>
+                  <p className="bw-kicker">{signal}</p>
+                  <h3>{title}</h3>
+                  <p>{note}</p>
+                </div>
+              </article>
             ))}
           </div>
         </section>
 
-        <section className="bw-section bw-archive-section" aria-labelledby="archive-heading">
-          <motion.header className="bw-section-heading" {...revealProps(reduceMotion)}>
-            <p className="section-kicker">The wider shelf</p>
-            <h2 id="archive-heading">A lot more screen time.</h2>
-            <p>Thrillers usually win. Strong characters keep me around.</p>
-          </motion.header>
-          <motion.div className="bw-archive" role="list" {...revealProps(reduceMotion, 0.08)}>
-            {watchArchive.map(({ title, image }, index) => (
-              <figure className={`bw-archive-item is-offset-${index % 4}`} key={title} role="listitem">
-                <img src={image} alt="" width="360" height="506" loading="lazy" decoding="async" />
-                <figcaption>{title}</figcaption>
-              </figure>
-            ))}
-          </motion.div>
-          <p className="bw-art-credit">
-            Poster data and artwork via <a href="https://www.tvmaze.com/api" target="_blank" rel="noopener noreferrer">TVMaze</a>.
-          </p>
-        </section>
+        <Watchlist />
 
-        <section className="bw-section bw-movies-section" aria-labelledby="movies-heading">
-          <motion.header className="bw-section-heading" {...revealProps(reduceMotion)}>
-            <p className="section-kicker">Films</p>
-            <h2 id="movies-heading">A few I return to.</h2>
-            <p>Series usually win the evening. These films still make a very convincing case.</p>
-          </motion.header>
-          <div className="bw-movie-ledger">
-            {filmNotes.map(({ title, films, note }, index) => (
-              <motion.article
-                className="bw-movie-row"
-                key={title}
-                {...revealProps(reduceMotion, index * 0.05)}
-              >
-                <span>{String(index + 1).padStart(2, '0')}</span>
+        <section className="bw-section bw-width" aria-labelledby="films-title">
+          <header className="bw-section-heading">
+            <h2 id="films-title">Films I go back to.</h2>
+          </header>
+          <div className="bw-film-index">
+            {filmNotes.map(({ title, films, note }) => (
+              <article className="bw-film-row" key={title}>
                 <div>
-                  <p>{title}</p>
+                  <p className="bw-kicker">{title}</p>
                   <h3>{films}</h3>
                 </div>
                 <p>{note}</p>
-              </motion.article>
+              </article>
             ))}
           </div>
         </section>
 
-        <section className="bw-section bw-now-section" aria-labelledby="now-heading">
-          <motion.header className="bw-section-heading" {...revealProps(reduceMotion)}>
-            <p className="section-kicker">Right now</p>
-            <h2 id="now-heading">A few things in progress.</h2>
-            <p>What I am learning and thinking about at the moment.</p>
-          </motion.header>
-          <div className="bw-now-list">
-            {nowNotes.map(({ label, title, note }, index) => (
-              <motion.article
-                className="bw-now-item"
-                key={label}
-                initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.35 }}
-                transition={{ duration: 0.45, delay: index * 0.06, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <span>{String(index + 1).padStart(2, '0')}</span>
-                <div>
-                  <p>{label}</p>
-                  <h3>{title}</h3>
-                  <div>{note}</div>
-                </div>
-              </motion.article>
-            ))}
+        <section className="bw-section bw-width" id="off-screen" aria-labelledby="off-screen-title">
+          <header className="bw-section-heading">
+            <h2 id="off-screen-title">Away from the screen.</h2>
+          </header>
+          <div className="bw-life-grid">
+            <article className="bw-life-note">
+              <p className="bw-kicker">Fatherhood</p>
+              <h3>Most of life outside work is being a dad.</h3>
+              <p>Working remotely lets me stay close to the everyday moments. I value that more than any hobby.</p>
+            </article>
+            <article className="bw-life-note">
+              <p className="bw-kicker">Music</p>
+              <h3>I used to front a college band.</h3>
+              <p>Rock still feels like home: Radiohead, Creed, Green Day, Linkin Park, and The Beatles. Indian indie is just as personal, especially Mohan Kannan’s voice, Agnee, and Euphoria. Maaeri and Mehfuz are permanent favourites.</p>
+              <a href="https://instagram.com/arihantsings" target="_blank" rel="noopener noreferrer">
+                @arihantsings <FiArrowUpRight aria-hidden="true" />
+              </a>
+            </article>
           </div>
-        </section>
-
-        <section className="bw-life-section" aria-labelledby="life-heading">
-          <motion.div className="bw-life-heading" {...revealProps(reduceMotion)}>
-            <p className="section-kicker">Away from the screen</p>
-            <h2 id="life-heading">The parts that matter more.</h2>
-          </motion.div>
-          <motion.article className="bw-life-note" {...revealProps(reduceMotion, 0.05)}>
-            <FiHeart aria-hidden="true" />
-            <p className="bw-life-label">Fatherhood</p>
-            <h3>Most of life outside work is being a dad.</h3>
-            <div>Working remotely lets me stay close to the everyday moments. I value that more than any hobby.</div>
-          </motion.article>
-          <motion.article className="bw-life-note" {...revealProps(reduceMotion, 0.1)}>
-            <FiMic aria-hidden="true" />
-            <p className="bw-life-label">Music</p>
-            <h3>I used to front a college band.</h3>
-            <div>Rock still feels like home: Radiohead, Creed, Green Day, Linkin Park, and The Beatles. Indian indie is just as personal, especially Mohan Kannan's voice, Agnee, and Euphoria; Maaeri and Mehfuz are permanent favourites.</div>
-            <a href="https://instagram.com/arihantsings" target="_blank" rel="noopener noreferrer">
-              @arihantsings <FiArrowUpRight aria-hidden="true" />
-            </a>
-          </motion.article>
+          <section className="bw-now" aria-labelledby="now-title">
+            <h3 id="now-title">Right now</h3>
+            <div className="bw-now-grid">
+              {nowNotes.map(({ label, title, note }) => (
+                <article key={label}>
+                  <p className="bw-kicker">{label}</p>
+                  <h4>{title}</h4>
+                  <p>{note}</p>
+                </article>
+              ))}
+            </div>
+          </section>
         </section>
       </main>
 
-      <footer className="bw-footer">
+      <footer className="bw-footer bw-width">
         <p>&copy; {new Date().getFullYear()} Arihant Jain</p>
         <AppLink to="/">Return to the portfolio <FiArrowUpRight aria-hidden="true" /></AppLink>
       </footer>
