@@ -116,12 +116,3 @@ export const nowNotes = [
     note: 'An early idea for helping parents organize changes they notice and prepare clearer context for a clinician. It is still at the idea stage.',
   },
 ];
-
-export const wallPosters = [
-  favorites[0],
-  favorites[1],
-  favorites[2],
-  favorites[3],
-  ...['Weak Hero', 'Mirzapur', 'The Vampire Diaries', 'Loki', 'Kuroko no Basket', 'Hajime no Ippo', 'Bloodhounds', 'Mercy for None']
-    .map((title) => watchArchive.find((item) => item.title === title)),
-];

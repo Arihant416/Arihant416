@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useLayoutEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 
 const ThemeContext = createContext(null);
 
@@ -24,8 +25,9 @@ const getInitial = () => {
 
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(getInitial);
+  const activeTransition = useRef(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = document.documentElement;
     if (theme === 'dark') {
       root.classList.add('dark');
@@ -38,7 +40,34 @@ export function ThemeProvider({ children }) {
     try { localStorage.setItem('theme', theme); } catch { /* storage blocked */ }
   }, [theme]);
 
-  const toggleTheme = () => setTheme(t => t === 'dark' ? 'light' : 'dark');
+  const toggleTheme = () => {
+    const update = () => setTheme(current => current === 'dark' ? 'light' : 'dark');
+    const root = document.documentElement;
+    const animate =
+      typeof document.startViewTransition === 'function' &&
+      !window.matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)').matches &&
+      !(navigator.deviceMemory <= 3) &&
+      !(navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 2);
+
+    activeTransition.current?.skipTransition();
+    if (!animate) {
+      update();
+      return;
+    }
+
+    root.classList.add('theme-crossfade');
+    const transition = document.startViewTransition(() => flushSync(update));
+    activeTransition.current = transition;
+    // A rapid second toggle can skip the snapshot while the theme update still runs.
+    transition.ready.catch(() => {});
+
+    const finish = () => {
+      if (activeTransition.current !== transition) return;
+      root.classList.remove('theme-crossfade');
+      activeTransition.current = null;
+    };
+    transition.finished.then(finish, finish);
+  };
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme, isDark: theme === 'dark' }}>
