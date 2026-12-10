@@ -63,8 +63,7 @@ export default function Experience() {
     <div className="section">
       <div className="page-shell experience">
         <header className="section-head experience-head">
-          <p className="kicker">Experience</p>
-          <h2 className="section-title">Product delivery → backend → platform.</h2>
+          <h2 className="section-title">Experience</h2>
           <p className="section-dek">5+ years in software engineering, including 4+ in backend engineering.</p>
         </header>
 

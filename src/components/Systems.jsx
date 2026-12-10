@@ -3,8 +3,8 @@ import { workExperience } from '../data/experience';
 import { itemIn } from './motionPresets';
 import { keepRanges } from './text';
 
-// The three shared systems under TotalKYC, laid out as a ledger: the result at display
-// size on the left, the story on the right. They come from the role flagged
+// The three shared systems under TotalKYC, laid out as a ledger: the result in a narrow
+// column on the left (body-scale figure, not a display number), the story on the right. They come from the role flagged
 // `systemCards` in experience.js, which then does not repeat them in the timeline.
 const cardRole = workExperience.flatMap((employer) => employer.roles).find((role) => role.systemCards);
 
@@ -16,8 +16,8 @@ export default function Systems() {
     <div className="section">
       <div className="page-shell">
         <header className="section-head">
-          <p className="kicker">What I built</p>
-          <h2 className="section-title">The shared pieces under TotalKYC, and what they changed.</h2>
+          <h2 className="section-title">What I built</h2>
+          <p className="section-dek">The shared pieces under TotalKYC, and what they changed.</p>
         </header>
 
         <ol className="ledger">

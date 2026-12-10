@@ -16,8 +16,8 @@ export default function Projects() {
     <div className="section section--lab">
       <div className="page-shell">
         <header className="section-head">
-          <p className="kicker">Projects</p>
-          <h2 className="section-title">Side projects, built in the open.</h2>
+          <h2 className="section-title">Projects</h2>
+          <p className="section-dek">Side projects, built in the open.</p>
         </header>
 
         <article className="lab">

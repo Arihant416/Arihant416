@@ -1,6 +1,5 @@
-export const itemIn = (index = 0, shouldReduceMotion = false) => ({
-  initial: shouldReduceMotion ? false : { opacity: 0, y: 14 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: '-40px' },
-  transition: shouldReduceMotion ? { duration: 0 } : { duration: 0.42, delay: index * 0.04, ease: [0.22, 1, 0.36, 1] },
-});
+// Content below the hero no longer fades up on scroll: the tide is the page's one moving
+// thing, and text that is simply there reads as more confident than text that performs.
+// Kept as a function so the call sites (and a later decision to bring motion back) stay put.
+// eslint-disable-next-line no-unused-vars
+export const itemIn = (index = 0, shouldReduceMotion = false) => ({ initial: false });

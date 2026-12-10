@@ -56,7 +56,6 @@ export default function Footer() {
       <div className="page-shell">
         <div className="foot-grid">
           <div>
-            <p className="kicker">Contact</p>
             <h2 className="section-title foot-title">
               Shoot a Hi
               <span className="foot-arrow" aria-hidden="true">

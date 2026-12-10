@@ -11,7 +11,7 @@ const proof = [
 ];
 
 const EASE = [0.22, 1, 0.36, 1];
-const HIDDEN = { opacity: 0, y: 18 };
+const HIDDEN = { opacity: 0, y: 6 };
 const SHOWN = { opacity: 1, y: 0 };
 // Without the Pour preloader: the site's usual stagger.
 const STAGGER = { eyebrow: 0.05, lede: 0.12, proof: 0.2, ctas: 0.28 };
@@ -44,7 +44,7 @@ export default function Hero() {
       ref: refs[key],
       initial: HIDDEN,
       animate: held || (pourStore.planned && intro === 'draining' && !delays) ? HIDDEN : SHOWN,
-      transition: { duration: synced ? 0.75 : 0.6, delay: synced ? delays[key] : STAGGER[key], ease: EASE },
+      transition: { duration: synced ? 0.6 : 0.5, delay: synced ? delays[key] : STAGGER[key], ease: EASE },
     };
   };
 
@@ -58,7 +58,7 @@ export default function Hero() {
 
           {/* No reveal on the headline: it must paint with the first frame (LCP). */}
           <h1 className="hero-title">
-            I build the shared infrastructure that <em>200+ production APIs</em> run on.
+            I build the shared infrastructure that 200+ production APIs run on.
           </h1>
 
           <motion.p className="hero-lede" {...item('lede')}>
@@ -75,11 +75,11 @@ export default function Hero() {
           </motion.ul>
 
           <motion.div className="hero-ctas" {...item('ctas')}>
-            <a href="#platform" className="btn btn-primary">
+            <a href="#platform" className="hero-link">
               See the platform
               <FiArrowDownRight aria-hidden="true" />
             </a>
-            <a href="https://github.com/Arihant416" target="_blank" rel="noopener noreferrer" className="btn">
+            <a href="https://github.com/Arihant416" target="_blank" rel="noopener noreferrer" className="hero-link">
               GitHub
               <FiArrowUpRight aria-hidden="true" />
             </a>
