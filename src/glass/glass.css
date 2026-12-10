@@ -462,13 +462,11 @@
 
 /* --- Accessibility fallbacks ----------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
-  .lg-header {
-    transition: none;
-  }
-
-  .lg-fill,
-  .lg-count {
-    transition: none;
+  /* index.css turns every change into a 0.01 ms transition under reduced motion; here that
+     would paint the pre-measurement defaults for a frame. Nothing in the header transitions. */
+  .lg-header,
+  .lg-header * {
+    transition-duration: 0s !important;
   }
 }
 
