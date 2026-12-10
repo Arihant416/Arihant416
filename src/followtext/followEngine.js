@@ -7,7 +7,7 @@
 // (perspective 520px), the sign (the side under the lamp tips away, so each letter
 // faces it), and the 0.4 s cubic ease-out ramp when steering starts and stops. The
 // floor shadow that "shifts up to 10 px against the tilt" becomes each letter's
-// crisp text-shadow, scaled from the 132px card to the letter (0.075em).
+// crisp text-shadow, scaled down from the 132px card and kept faint (0.05em).
 // Adapted: the card centre becomes each letter's centre; the offset is normalised by a
 // reach of 4.6em (16px per degree on the 64px headline, the prototype's reading-safe
 // response) instead of the card's half size; the demo cursor becomes the real pointer,

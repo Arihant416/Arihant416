@@ -5,7 +5,7 @@ import SystemMap from './SystemMap';
 import { useTheme } from '../context/ThemeContext';
 import FollowHeadline from '../followtext/FollowHeadline';
 import { EYEBROW, NAME, ROLE } from '../followtext/identity';
-import { eyebrowHidden, heroHeld, intro, useIntroPhase } from '../followtext/intro';
+import { eyebrowHidden, heroHeld, intro, INTRO_REVEAL_SHIFT, useIntroPhase } from '../followtext/intro';
 import { useFollow } from '../followtext/useFollow';
 import '../followtext/followtext.css';
 
@@ -17,7 +17,9 @@ const proof = [
 ];
 
 // The site's reveal. After the split-flap intro it is held until the board hands off,
-// then runs with its own delays from that moment.
+// then runs from that moment with the same spacing (minus the eyebrow's slot, which
+// the flight fills).
+const shift = intro.preloader ? INTRO_REVEAL_SHIFT : 0;
 const reveal = (delay, reduceMotion, held = false) => ({
   initial: reduceMotion ? false : { opacity: 0, y: 16 },
   animate: held ? { opacity: 0, y: 16 } : { opacity: 1, y: 0 },
@@ -55,11 +57,11 @@ export default function Hero() {
           {/* No reveal on the headline: it must paint with the first frame (LCP). */}
           <FollowHeadline titleRef={titleRef} />
 
-          <motion.p className="hero-lede" {...reveal(0.12, reduceMotion, held)}>
+          <motion.p className="hero-lede" {...reveal(0.12 - shift, reduceMotion, held)}>
             At Perfios, I scale and maintain TotalKYC's core APIs and engineer the shared layer they run on.
           </motion.p>
 
-          <motion.ul className="hero-proof" {...reveal(0.2, reduceMotion, held)}>
+          <motion.ul className="hero-proof" {...reveal(0.2 - shift, reduceMotion, held)}>
             {proof.map(({ value, label, ok }) => (
               <li key={label}>
                 <b>{value}</b>
@@ -68,7 +70,7 @@ export default function Hero() {
             ))}
           </motion.ul>
 
-          <motion.div className="hero-ctas" {...reveal(0.28, reduceMotion, held)}>
+          <motion.div className="hero-ctas" {...reveal(0.28 - shift, reduceMotion, held)}>
             <a href="#platform" className="btn btn-primary">
               See the platform
               <FiArrowDownRight aria-hidden="true" />
@@ -86,7 +88,7 @@ export default function Hero() {
           </motion.div>
         </div>
 
-        <motion.div className="hero-map" {...reveal(0.2, reduceMotion, held)}>
+        <motion.div className="hero-map" {...reveal(0.2 - shift, reduceMotion, held)}>
           <SystemMap />
         </motion.div>
       </div>

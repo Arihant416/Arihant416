@@ -11,14 +11,20 @@ import { useSyncExternalStore } from 'react';
 //         'done'     the letters have landed: the eyebrow is the real text again
 export const PRELOADER_KEY = 'aj-preloader-follow-text';
 
-// Timeline (ms after the first painted frame). The hero's reveal needs 880 ms after the
-// handoff (its last item starts at +280 ms and runs 600 ms), so a handoff at or before
-// 700 ms keeps the whole hero revealed and interactive by 1.6 s.
+// Timeline (ms after the first painted frame). After the handoff the hero's reveal needs
+// 830 ms (its last item starts at +230 ms and runs 600 ms) plus a frame or two for
+// React/Framer to start it, so handing off by 640 ms keeps the whole hero revealed and
+// interactive by about 1.52 s (measured), inside the 1.6 s budget. The board stays on
+// screen while it leaves, so it is visible for about 870 ms in all.
 export const TIMING = {
-  minShow: 680, // minimum time the board is on screen
-  handoffCap: 700, // the board hands off by now even if fonts/load are still pending
+  minShow: 620, // the board is never handed off earlier
+  handoffCap: 640, // ...and always by now, even if fonts/load are still pending
   hardStop: 1600, // safety net: everything is torn down by now, whatever happened
 };
+
+// When the intro runs, the eyebrow is built by the flight, so the hero's stagger loses
+// the eyebrow's 50 ms slot: lede, proof/map and buttons keep their spacing (70/80 ms).
+export const INTRO_REVEAL_SHIFT = 0.05;
 
 // Crawlers, link unfurlers and audit tools see the composed page directly.
 const NOT_A_PERSON = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|prerender|facebookexternalhit|embedly|whatsapp\//i;

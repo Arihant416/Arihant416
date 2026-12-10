@@ -179,6 +179,7 @@
   border-radius: 0.167em;
   background: var(--ft-plate);
   box-shadow: inset 0 0 0 1px var(--ft-plate-edge);
+  contain: strict; /* a flip relayouts one tile, not the board */
 }
 
 .ft-tile::after {

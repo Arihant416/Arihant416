@@ -13,7 +13,7 @@
 // half down around the hinge (darkening up to 35%) and then unfolds the next bottom
 // half; a 45 ms stagger per column from the left; tile 34 × 54 with radius 5 and 4px
 // gaps (in em). Adapted: the stagger runs by column position, so the smaller second
-// row flips in the same left-to-right wave; the cascade is already 400 ms in when the
+// row flips in the same left-to-right wave; the cascade is already 450 ms in when the
 // first frame paints (a board you walk up to is already turning), which lets it settle
 // inside the 1.6 s budget without changing a single designed duration.
 // #089, kept: the curtain moves up and out over 0.55 s, cubic ease-in-out; the page
@@ -28,7 +28,7 @@ import { intro, TIMING, useIntroPhase } from './intro';
 
 const FLIP_MS = 90; // #255
 const STAGGER_MS = 45; // #255
-const HEAD_START_MS = 400;
+const HEAD_START_MS = 450;
 const GLYPHS = ' ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789·';
 const LEAVE_MS = 250; // #256: leavers shrink and fade
 const LIFT_MS = 550; // #089: curtain up and out
