@@ -136,6 +136,18 @@ button.pour-gauge:hover {
   text-transform: uppercase;
 }
 
+/* Small phones: the readout yields to the nav buttons; the Tilt button keeps its glass and label. */
+@media (max-width: 379px) {
+  button.pour-gauge .pour-gauge__value {
+    display: none;
+  }
+
+  button.pour-gauge .pour-gauge__tilt {
+    border-left: 0;
+    padding-left: 0;
+  }
+}
+
 @media (max-width: 359px) {
   .pour-gauge:not(button) {
     display: none;
