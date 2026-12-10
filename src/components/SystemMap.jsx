@@ -37,7 +37,7 @@ export default function SystemMap() {
   return (
     <figure ref={ref} className={`map ${live ? 'is-live' : ''}`} aria-labelledby={dr?.caption ? 'map-caption' : undefined}>
       <div className="map-head">
-        <span>TotalKYC · simplified</span>
+        <span>How TotalKYC switches regions</span>
       </div>
 
       <div className="map-region">

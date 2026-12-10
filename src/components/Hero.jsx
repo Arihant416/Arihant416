@@ -13,7 +13,7 @@ import '../followtext/followtext.css';
 const proof = [
   { value: '99.9%+', label: 'platform availability', ok: true },
   { value: '7M+', label: 'daily requests' },
-  { value: '−55%', label: 'vendor spend' },
+  { value: '−55%', label: 'vendor spend across 12 flagship APIs' },
 ];
 
 // The site's reveal. After the split-flap intro it is held until the board hands off,
@@ -58,19 +58,10 @@ export default function Hero() {
           <FollowHeadline titleRef={titleRef} />
 
           <motion.p className="hero-lede" {...reveal(0.12 - shift, reduceMotion, held)}>
-            At Perfios, I scale and maintain TotalKYC's core APIs and engineer the shared layer they run on.
+            At Perfios, I build health-aware routing, Redis-backed session handling and deployment tooling for TotalKYC.
           </motion.p>
 
-          <motion.ul className="hero-proof" {...reveal(0.2 - shift, reduceMotion, held)}>
-            {proof.map(({ value, label, ok }) => (
-              <li key={label}>
-                <b>{value}</b>
-                <span>{ok && <i className="dot dot--ok" aria-hidden="true" />}{label}</span>
-              </li>
-            ))}
-          </motion.ul>
-
-          <motion.div className="hero-ctas" {...reveal(0.28 - shift, reduceMotion, held)}>
+          <motion.div className="hero-ctas" {...reveal(0.2 - shift, reduceMotion, held)}>
             <a href="#platform" className="btn btn-primary">
               See the platform
               <FiArrowDownRight aria-hidden="true" />
@@ -86,6 +77,15 @@ export default function Hero() {
               </button>
             )}
           </motion.div>
+
+          <motion.ul className="hero-proof" {...reveal(0.28 - shift, reduceMotion, held)}>
+            {proof.map(({ value, label, ok }) => (
+              <li key={label}>
+                <b>{value}</b>
+                <span>{ok && <i className="dot dot--ok" aria-hidden="true" />}{label}</span>
+              </li>
+            ))}
+          </motion.ul>
         </div>
 
         <motion.div className="hero-map" {...reveal(0.2 - shift, reduceMotion, held)}>
