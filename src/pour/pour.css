@@ -183,6 +183,57 @@
   text-decoration-color: currentColor;
 }
 
+/* --- The quota demo: an opaque card the ink passes behind --------------------------------
+   Inside a blended section every colour inverts under the ink, so the demo's "Allow", "Deny"
+   and result line went faint as the waterline crossed it. Projects is the one section that is
+   not blended as a whole: its heading, story and links blend one by one, and the console keeps
+   the real palette on a solid card that simply covers the ink. The real values are captured
+   on .portfolio-home, before any section re-encodes them. */
+.portfolio-home {
+  --real-bg: var(--bg);
+  --real-surface: var(--surface);
+  --real-surface2: var(--surface2);
+  --real-line: var(--line);
+  --real-text: var(--text);
+  --real-dim: var(--dim);
+  --real-muted: var(--muted);
+  --real-accent: var(--accent);
+  --real-on-accent: var(--on-accent);
+  --real-ok: var(--ok);
+  --real-bad: var(--bad);
+  --real-amber: var(--tone-amber);
+  --real-shadow: var(--shadow);
+}
+
+.portfolio-home[data-pour='live'] #projects {
+  mix-blend-mode: normal;
+}
+
+.portfolio-home[data-pour='live'] #projects :is(.section-head, .lab-story, .project-also) {
+  mix-blend-mode: difference;
+}
+
+.portfolio-home[data-pour='live'] #projects .lab-console {
+  --bg: var(--real-bg);
+  --surface: var(--real-surface);
+  --surface2: var(--real-surface2);
+  --line: var(--real-line);
+  --text: var(--real-text);
+  --dim: var(--real-dim);
+  --muted: var(--real-muted);
+  --accent: var(--real-accent);
+  --on-accent: var(--real-on-accent);
+  --ok: var(--real-ok);
+  --bad: var(--real-bad);
+  --tone-amber: var(--real-amber);
+  --ok-soft: color-mix(in srgb, var(--real-ok) 8%, transparent);
+  --bad-soft: color-mix(in srgb, var(--real-bad) 8%, transparent);
+  --accent-soft: color-mix(in srgb, var(--real-accent) 8%, transparent);
+  --neutral-soft: color-mix(in srgb, var(--real-text) 8%, transparent);
+  --shadow: var(--real-shadow);
+  color: var(--text);
+}
+
 /* --- The failover diagram, under the ledger, aligned with the story column -------------- */
 .portfolio-home .systems-map {
   max-width: 34rem;
