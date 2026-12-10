@@ -29,6 +29,7 @@ import { intro, TIMING, useIntroPhase } from './intro';
 const FLIP_MS = 90; // #255
 const STAGGER_MS = 45; // #255
 const HEAD_START_MS = 450;
+const SETTLE_BY_MS = HEAD_START_MS + TIMING.minShow - 80; // cascade clock: settled 80 ms before the handoff
 const GLYPHS = ' ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789·';
 const LEAVE_MS = 250; // #256: leavers shrink and fade
 const LIFT_MS = 550; // #089: curtain up and out
@@ -66,9 +67,12 @@ function Tile() {
   );
 }
 
-// #255: the flips a letter goes through, from blank to its letter.
-function flipSequence(tile) {
-  const flips = 3 + ((tile.index * 5 + tile.row) % 3);
+// #255: the flips a letter goes through, from blank to its letter. The count stays in
+// #255's 3–5 range; tiles far to the right (which start late) take fewer, so the
+// whole board has settled a beat before the handoff.
+function flipSequence(tile, start) {
+  const designed = 3 + ((tile.index * 5 + tile.row) % 3);
+  const flips = Math.max(3, Math.min(designed, Math.floor((SETTLE_BY_MS - start) / FLIP_MS)));
   const sequence = [' '];
   for (let step = 1; step < flips; step += 1) {
     sequence.push(GLYPHS[(GLYPHS.indexOf(' ') + step * 7 + tile.index) % GLYPHS.length]);
@@ -176,12 +180,13 @@ export default function SplitFlapIntro() {
     const tiles = ROWS.flat(2).map((tile, at) => {
       const element = elements[at];
       const flaps = element.querySelectorAll('.ft-flap');
+      // #255's stagger, by column position measured in name-row tiles
+      const start = Math.max(0, (element.getBoundingClientRect().left - left0) / pitch) * STAGGER_MS;
       return {
         ...tile,
-        ...flipSequence(tile),
+        ...flipSequence(tile, start),
         element,
-        // #255's stagger, by column position measured in name-row tiles
-        start: Math.max(0, (element.getBoundingClientRect().left - left0) / pitch) * STAGGER_MS,
+        start,
         glyphs: element.querySelectorAll('.ft-g'),
         flapTop: flaps[0],
         flapBottom: flaps[1],
