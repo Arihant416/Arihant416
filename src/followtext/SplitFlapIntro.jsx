@@ -152,6 +152,23 @@ export default function SplitFlapIntro() {
     const bar = barRef.current;
 
     // --- Measure once, before the first paint -----------------------------------------
+    // The board is laid over the eyebrow it will become: the role row on the eyebrow's
+    // role line, starting where "Senior" starts; the name row above it, from the
+    // eyebrow's left edge. At the handoff the role letters only tighten along their own
+    // line and the name settles down onto the start of it; nothing crosses the headline.
+    const nameAnchor = document.querySelector('[data-ft-eyebrow] .ft-eyebrow__name')?.getBoundingClientRect();
+    const roleAnchor = document.querySelector('[data-ft-eyebrow] .ft-eyebrow__role')?.getClientRects()[0];
+    if (nameAnchor && roleAnchor && nameAnchor.width > 0) {
+      const roleRow = board.querySelector('.ft-row--role');
+      board.style.position = 'absolute';
+      board.style.left = `${nameAnchor.left}px`;
+      board.style.maxWidth = `${window.innerWidth - nameAnchor.left - 8}px`;
+      roleRow.style.marginLeft = `${Math.max(0, roleAnchor.left - nameAnchor.left)}px`;
+      const boardBox = board.getBoundingClientRect();
+      const firstRoleTile = roleRow.querySelector('.ft-tile').getBoundingClientRect();
+      const top = roleAnchor.top + roleAnchor.height / 2 - (firstRoleTile.top - boardBox.top) - firstRoleTile.height / 2;
+      board.style.top = `${Math.max(8, top)}px`;
+    }
     const elements = board.querySelectorAll('.ft-tile');
     const nameRow = board.querySelector('.ft-row--name').querySelectorAll('.ft-tile');
     const left0 = nameRow[0].getBoundingClientRect().left;
