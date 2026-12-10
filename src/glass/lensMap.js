@@ -22,7 +22,7 @@ export const LENS = { rim: 1.7, mid: 1.38, inner: 1.22, midDepth: 7 / 29, innerD
 export const MAP_RANGE = 0.84;
 
 // Per-channel scale for the three displacement passes: a slight chromatic fringe at the rim.
-export const FRINGE = [1, 0.94, 0.88];
+export const FRINGE = [1, 0.96, 0.92];
 
 const zoomAtDepth = (depth) => {
   if (depth >= LENS.innerDepth) return LENS.inner;
