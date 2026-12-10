@@ -10,6 +10,7 @@ import Skills from './components/Skills';
 import Testimonials from './components/Testimonials';
 import Footer from './components/Footer';
 import SunsetSky from './sunset/SunsetSky';
+import SilkCurtain from './silk/SilkCurtain';
 
 const BeyondWork = lazy(() => import('./components/BeyondWork'));
 
@@ -37,8 +38,9 @@ export default function App() {
       ) : (
         <div className="portfolio-home">
           <SunsetSky />
+          <a className="skip-link" href="#main">Skip to main content</a>
           <Header />
-          <main>
+          <main id="main" tabIndex={-1}>
             <Hero />
             {/* Order is the same at every width (Iteration 2 design). */}
             <section id="platform"><Systems /></section>
@@ -48,6 +50,7 @@ export default function App() {
             <section id="recommendations" className="sunset-night"><Testimonials /></section>
           </main>
           <Footer />
+          <SilkCurtain />
         </div>
       )}
     </ThemeProvider>
