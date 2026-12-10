@@ -1,33 +1,58 @@
+import { useLayoutEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { FiArrowDownRight, FiArrowUpRight } from 'react-icons/fi';
-import SystemMap from './SystemMap';
-import { usePour } from '../pour/pourStore';
+import { pourStore, surfacePassesAt, usePour } from '../pour/pourStore';
 
-// `ok` marks a healthy figure (teal dot, always with its text label).
+// `ok` marks a healthy figure (always with its text label).
 const proof = [
   { value: '99.9%+', label: 'platform availability', ok: true },
   { value: '7M+', label: 'daily requests' },
   { value: '−55%', label: 'vendor spend' },
 ];
 
-// While the Pour preloader drains (`held`), the staggered items wait in their initial state;
-// they start in the beat after the water settles, not under it.
-const reveal = (delay, reduceMotion, held) => ({
-  initial: reduceMotion ? false : { opacity: 0, y: 16 },
-  animate: held ? { opacity: 0, y: 16 } : { opacity: 1, y: 0 },
-  transition: reduceMotion ? { duration: 0 } : { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] },
-});
+const EASE = [0.22, 1, 0.36, 1];
+const HIDDEN = { opacity: 0, y: 18 };
+const SHOWN = { opacity: 1, y: 0 };
+// Without the Pour preloader: the site's usual stagger.
+const STAGGER = { eyebrow: 0.05, lede: 0.12, proof: 0.2, ctas: 0.28 };
+// With it: each item starts rising a moment before the draining ink clears it.
+const LEAD_MS = 180;
 
 export default function Hero() {
   const reduceMotion = useReducedMotion();
-  const held = usePour().intro !== 'done';
-  const revealAt = (delay) => reveal(delay, reduceMotion, held && !reduceMotion);
+  const { intro, drain } = usePour();
+  const refs = { eyebrow: useRef(null), lede: useRef(null), proof: useRef(null), ctas: useRef(null) };
+  const [delays, setDelays] = useState(null);
+
+  // The drain started: measure where each item sits and when the surface will pass it.
+  useLayoutEffect(() => {
+    if (intro !== 'draining' || !drain || delays) return;
+    const next = {};
+    for (const [key, ref] of Object.entries(refs)) {
+      next[key] = Math.max(0, surfacePassesAt(ref.current, drain) - LEAD_MS) / 1000;
+    }
+    setDelays(next);
+    // refs are stable objects; delays are measured once per drain
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [intro, drain, delays]);
+
+  const held = !reduceMotion && intro === 'pending';
+  const item = (key) => {
+    if (reduceMotion) return { initial: false, animate: SHOWN, transition: { duration: 0 } };
+    const synced = pourStore.planned && delays;
+    return {
+      ref: refs[key],
+      initial: HIDDEN,
+      animate: held || (pourStore.planned && intro === 'draining' && !delays) ? HIDDEN : SHOWN,
+      transition: { duration: synced ? 0.75 : 0.6, delay: synced ? delays[key] : STAGGER[key], ease: EASE },
+    };
+  };
 
   return (
     <section id="top" className="hero">
       <div className="page-shell hero-grid">
         <div className="hero-copy">
-          <motion.p className="hero-eyebrow" {...revealAt(0.05)}>
+          <motion.p className="hero-eyebrow" {...item('eyebrow')}>
             Arihant Jain · Senior Backend Engineer · Platform
           </motion.p>
 
@@ -36,11 +61,11 @@ export default function Hero() {
             I build the shared infrastructure that <em>200+ production APIs</em> run on.
           </h1>
 
-          <motion.p className="hero-lede" {...revealAt(0.12)}>
+          <motion.p className="hero-lede" {...item('lede')}>
             At Perfios, I scale and maintain TotalKYC's core APIs and engineer the shared layer they run on.
           </motion.p>
 
-          <motion.ul className="hero-proof" {...revealAt(0.2)}>
+          <motion.ul className="hero-proof" {...item('proof')}>
             {proof.map(({ value, label, ok }) => (
               <li key={label}>
                 <b>{value}</b>
@@ -49,7 +74,7 @@ export default function Hero() {
             ))}
           </motion.ul>
 
-          <motion.div className="hero-ctas" {...revealAt(0.28)}>
+          <motion.div className="hero-ctas" {...item('ctas')}>
             <a href="#platform" className="btn btn-primary">
               See the platform
               <FiArrowDownRight aria-hidden="true" />
@@ -60,10 +85,6 @@ export default function Hero() {
             </a>
           </motion.div>
         </div>
-
-        <motion.div className="hero-map" {...revealAt(0.2)}>
-          <SystemMap />
-        </motion.div>
       </div>
     </section>
   );
