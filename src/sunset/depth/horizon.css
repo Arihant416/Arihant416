@@ -1,0 +1,213 @@
+/* Horizon scene between Projects and Experience: the land the sun (light) or moon (dark) goes
+   down behind. Geometry contract: tools/assets/sunset-depth/generate.py and ./geometry.js.
+
+   Stacking. The sky (.sunset-orbit) is fixed at z-index 2 between section backgrounds and page
+   content (z-index 3). The sun must pass IN FRONT of this scene's sky and BEHIND its ridges, and
+   sticky elements always form their own stacking context, so the scene is two sticky siblings
+   that move as one: a sky plate (z auto, under the sun) and the art (z-index 3, over it). */
+
+.portfolio-home {
+  /* Silhouettes fade with distance (aerial perspective): far is lightest in light theme and
+     closest to the sky in dark theme. The near ridge is the ground Experience stands on. */
+  --ridge-far: #e5d2c9;
+  --ridge-mid: #d8bcb2;
+  --ridge-near: #c8a79e;
+  --horizon-glow: #f6c48a8c;
+  --horizon-sky-low: transparent;
+  --beacon: #ff6a55;
+}
+
+[data-theme='dark'] .portfolio-home {
+  --ridge-far: #1b2440;
+  --ridge-mid: #151c33;
+  --ridge-near: var(--sunset-horizon);
+  --horizon-glow: #2b3a66b3;
+  --horizon-sky-low: #1a2340;
+}
+
+.sunset-horizon {
+  --horizon-h: clamp(13rem, 32svh, 22rem);
+  --horizon-room: 0px;
+  position: relative;
+}
+
+/* Room to pin in: while the scene is held at the bottom of the viewport the sun goes down
+   behind it. Only when the sky is animated; a still page gets the scene without the pause. */
+.sunset-horizon[data-mode='live'] {
+  --horizon-room: clamp(9rem, 28svh, 16rem);
+}
+
+[data-theme='dark'] .sunset-horizon {
+  background: var(--sunset-horizon);
+}
+
+.sunset-horizon__room {
+  height: var(--horizon-room);
+}
+
+.sunset-horizon__sky,
+.sunset-horizon__scene {
+  position: sticky;
+  bottom: 0;
+  height: var(--horizon-h);
+  overflow: hidden;
+  overflow: clip;
+}
+
+.sunset-horizon__sky {
+  margin-bottom: calc(-1 * var(--horizon-h));
+}
+
+[data-theme='dark'] .sunset-horizon__sky {
+  background: linear-gradient(var(--sunset-horizon), var(--horizon-sky-low) 62%);
+}
+
+.sunset-horizon__scene {
+  z-index: 3;
+  touch-action: pan-y;
+}
+
+.sunset-horizon__art,
+.sunset-horizon__near {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sunset-horizon__glow {
+  position: absolute;
+  inset: -12% -6%;
+  background: radial-gradient(ellipse 36% 48% at 92% 56%, var(--horizon-glow), transparent);
+}
+
+[data-theme='dark'] .sunset-horizon__glow {
+  background: radial-gradient(ellipse 36% 48% at 8% 56%, var(--horizon-glow), transparent);
+}
+
+/* Ridge layer box: 1.08 x scene width (4% bleed for pointer pan) by 1.32 x scene height (room
+   for the far layers to slide up without showing their bottom edge). */
+.sunset-horizon__ridge {
+  position: absolute;
+  top: 0;
+  left: -4%;
+  width: 108%;
+  height: 132%;
+}
+
+.sunset-horizon__ridge--far {
+  background: var(--ridge-far);
+  mask: url('./horizon-far.svg') 0 0 / 100% 100% no-repeat;
+}
+
+.sunset-horizon__ridge--mid {
+  background: var(--ridge-mid);
+  mask: url('./horizon-mid.svg') 0 0 / 100% 100% no-repeat;
+}
+
+.sunset-horizon__ridge--near {
+  background: var(--ridge-near);
+  mask: url('./horizon-near.svg') 0 0 / 100% 100% no-repeat;
+}
+
+/* Data-centre roofline and radio mast: right half of the scene, drawn "contain", anchored
+   right and centred, so on desktop its base line (0.64 of the drawing) sits on 0.6 x height. */
+.sunset-horizon__structures,
+.sunset-horizon__beacon {
+  position: absolute;
+  top: 8.8%;
+  right: 4%;
+  width: 50%;
+  height: 80%;
+}
+
+.sunset-horizon__structures {
+  background: var(--ridge-near);
+  mask: url('./horizon-structures.svg') right center / contain no-repeat;
+}
+
+/* Aircraft warning light on the mast: night only. A short pulse once every 6 s (the shared
+   rule for ambient loops), only while the scene is on screen. */
+.sunset-horizon__beacon {
+  display: none;
+  overflow: visible;
+  fill: var(--beacon);
+}
+
+[data-theme='dark'] .sunset-horizon__beacon {
+  display: block;
+}
+
+.sunset-horizon__beacon .halo {
+  opacity: 0.2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-theme='dark'] .sunset-horizon[data-mode='live'] .sunset-horizon__beacon g {
+    animation: beacon-pulse 6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    animation-play-state: paused;
+  }
+
+  [data-theme='dark'] .sunset-horizon[data-mode='live'][data-visible] .sunset-horizon__beacon g {
+    animation-play-state: running;
+  }
+}
+
+@keyframes beacon-pulse {
+  0%, 100% { opacity: 0.45; }
+  6% { opacity: 1; }
+  24% { opacity: 0.45; }
+}
+
+.sunset-horizon[data-mode='live'] .sunset-horizon__art > * {
+  will-change: transform;
+}
+
+/* Still page (reduced motion, low-end device, Save-Data): one pre-composed frame, no masks. */
+.sunset-horizon[data-mode='still'] .sunset-horizon__sky,
+.sunset-horizon[data-mode='still'] .sunset-horizon__art {
+  display: none;
+}
+
+.sunset-horizon[data-mode='still'] .sunset-horizon__scene {
+  background: url('./horizon-static-light.svg') 0 0 / 100% 100% no-repeat;
+}
+
+[data-theme='dark'] .sunset-horizon[data-mode='still'] .sunset-horizon__scene {
+  background-image: url('./horizon-static-dark.svg');
+}
+
+/* iOS asks before it shares the gyroscope; this button is that explicit tap. */
+.sunset-horizon__tilt {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 1rem;
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  padding: 0 1rem;
+  color: var(--text);
+  font-size: var(--t-small);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* The ground runs on into Experience: light theme fades it into the page; dark theme's
+   Experience already starts on --sunset-horizon, the near ridge's colour. */
+[data-theme='light'] .portfolio-home #experience {
+  background: linear-gradient(var(--ridge-near), transparent calc(var(--section-space) * 0.9));
+}
+
+@media print, (forced-colors: active) {
+  .sunset-horizon {
+    display: none;
+  }
+
+  [data-theme='light'] .portfolio-home #experience {
+    background: none;
+  }
+}

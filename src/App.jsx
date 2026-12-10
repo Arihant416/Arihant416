@@ -10,6 +10,7 @@ import Skills from './components/Skills';
 import Testimonials from './components/Testimonials';
 import Footer from './components/Footer';
 import SunsetSky from './sunset/SunsetSky';
+import SunsetHorizon from './sunset/depth/SunsetHorizon';
 
 const BeyondWork = lazy(() => import('./components/BeyondWork'));
 
@@ -43,6 +44,8 @@ export default function App() {
             {/* Order is the same at every width (Iteration 2 design). */}
             <section id="platform"><Systems /></section>
             <section id="projects"><Projects /></section>
+            {/* The horizon the sun goes down behind, between the day and night sections. */}
+            <SunsetHorizon />
             <section id="experience" className="sunset-night"><Experience /></section>
             <section id="skills" className="sunset-night"><Skills /></section>
             <section id="recommendations" className="sunset-night"><Testimonials /></section>

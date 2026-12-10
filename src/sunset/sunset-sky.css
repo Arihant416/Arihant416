@@ -192,8 +192,11 @@
   content: '';
 }
 
-.sunset-orbit {
+.portfolio-home {
   --orb-size: clamp(2rem, 4.1vw, 4.75rem);
+}
+
+.sunset-orbit {
   --still-orb-x: 87vw;
   --still-orb-y: clamp(5.5rem, 12svh, 8rem);
   position: fixed;
@@ -242,6 +245,25 @@
   background: radial-gradient(circle at 42% 33%, #fff6d8 12%, #f7cb8d 63%, #e7a480 100%);
 }
 
+/* Near the horizon the sun reddens (light theme only). Opacity is driven by SunsetSky. */
+.sunset-orbit__ember {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 33%, #ffe2b4 10%, #f4a56c 60%, #dc7552 100%);
+  opacity: 0;
+}
+
+[data-theme='dark'] .sunset-orbit__ember {
+  display: none;
+}
+
+/* The sunrise preloader carries the disc in; the sky's own disc appears the frame it lands. */
+.sunset-orbit[data-intro='hold'] .sunset-orbit__body {
+  visibility: hidden;
+}
+
 [data-theme='dark'] .sunset-orbit {
   --still-orb-x: 13vw;
 }
@@ -286,6 +308,28 @@
 
 [data-theme='dark'] .sunset-orbit__stars {
   display: block;
+}
+
+/* A few brighter stars on their own layers, so they can breathe very slightly (dark only). */
+.sunset-orbit__twinkle {
+  position: absolute;
+  inset: 0;
+  opacity: 0.7;
+  background:
+    radial-gradient(circle at 14% 9%, #dfe7fb 0 0.8px, transparent 1.5px),
+    radial-gradient(circle at 31% 52%, #c9d5f3 0 0.7px, transparent 1.4px),
+    radial-gradient(circle at 53% 22%, #e6ecfc 0 0.85px, transparent 1.6px),
+    radial-gradient(circle at 69% 40%, #cfd9f4 0 0.7px, transparent 1.4px),
+    radial-gradient(circle at 87% 70%, #dde5fa 0 0.75px, transparent 1.5px);
+}
+
+.sunset-orbit__twinkle--b {
+  background:
+    radial-gradient(circle at 6% 44%, #d6e0f8 0 0.75px, transparent 1.45px),
+    radial-gradient(circle at 23% 79%, #c3cff0 0 0.65px, transparent 1.3px),
+    radial-gradient(circle at 46% 61%, #e1e8fb 0 0.8px, transparent 1.5px),
+    radial-gradient(circle at 76% 15%, #d0daf5 0 0.7px, transparent 1.4px),
+    radial-gradient(circle at 94% 36%, #e8eefd 0 0.85px, transparent 1.6px);
 }
 
 .sunset-orbit__meteors {
@@ -355,6 +399,15 @@
     display: block;
   }
 
+  [data-theme='dark'] .sunset-orbit[data-motion='live'] .sunset-orbit__twinkle {
+    animation: star-breathe 7s ease-in-out -2s infinite alternate;
+  }
+
+  [data-theme='dark'] .sunset-orbit[data-motion='live'] .sunset-orbit__twinkle--b {
+    animation-duration: 11s;
+    animation-delay: -6s;
+  }
+
   [data-theme='dark'] .sunset-orbit[data-motion='live'] .sunset-orbit__meteors span {
     animation: meteor-pass 19s linear -14s infinite;
   }
@@ -368,6 +421,11 @@
 @keyframes cloud-drift {
   from { translate: -6vw -0.4svh; }
   to { translate: 7vw 0.65svh; }
+}
+
+@keyframes star-breathe {
+  from { opacity: 0.5; }
+  to { opacity: 0.85; }
 }
 
 @keyframes meteor-pass {

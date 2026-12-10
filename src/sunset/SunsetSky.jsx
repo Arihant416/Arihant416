@@ -1,5 +1,12 @@
+// Scroll-driven sky, in three depths. Far: stars (dark) and the cloud bank. Mid: the sun (light)
+// or moon (dark) with its glow. Near: the horizon scene (depth/SunsetHorizon) between Projects and
+// Experience. The body's arc now ends behind that scene's ridge: it reaches the ridge while the
+// scene is pinned at the bottom of the viewport, so you watch it go down, then it is held just
+// under the ridge (hidden) and its glow fades as the land carries it away.
 import { useLayoutEffect, useRef } from 'react';
 import { useTheme } from '../context/ThemeContext';
+import { isLimitedDevice, sunAnchor, useIntroDone } from './intro';
+import { CLEAR_RADII, FAR_CREST, HIDE_RADII, RIDGE, measureBand, pinRange, sceneTopOnScreen } from './depth/geometry';
 import './sunset-sky.css';
 
 const clamp = (value) => Math.max(0, Math.min(1, value));
@@ -12,29 +19,31 @@ function ease(start, end, progress) {
 
 export default function SunsetSky() {
   const { isDark } = useTheme();
+  const introDone = useIntroDone();
   const skyRef = useRef(null);
   const bodyRef = useRef(null);
+  const emberRef = useRef(null);
   const starsRef = useRef(null);
   const cloudsRef = useRef(null);
 
   useLayoutEffect(() => {
     const sky = skyRef.current;
     const body = bodyRef.current;
+    const ember = emberRef.current;
     const stars = starsRef.current;
     const clouds = cloudsRef.current;
     const page = sky.parentElement;
     const horizon = page.querySelector(isDark ? '#skills' : '#recommendations');
     const night = page.querySelector('#recommendations');
     const header = page.querySelector('.spatial-header');
+    const band = page.querySelector('.sunset-horizon');
+    const glow = band?.querySelector('.sunset-horizon__glow');
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const forcedColors = window.matchMedia('(forced-colors: active)');
     const touch = window.matchMedia('(pointer: coarse)');
     const connection = navigator.connection;
-    const limitedDevice =
-      navigator.deviceMemory <= 3 ||
-      (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 2);
 
-    if (limitedDevice || !window.ResizeObserver) return;
+    if (isLimitedDevice() || !window.ResizeObserver) return;
 
     let frame = 0;
     let active = false;
@@ -46,32 +55,79 @@ export default function SunsetSky() {
     let slowFrames = 0;
     let width = 0;
     let height = 0;
+    let radius = 0;
     let startY = 0;
+    let arcEndY = 0;
+    let endY = 0;
     let bodyEnd = 1;
     let skyEnd = 1;
+    let scrollCap = 1;
+    let pinStart = 0;
+    let pinEnd = 0;
+    let setStartY = 0;
+    let setSpeed = 0;
+    let geo = null;
 
     const goStill = () => {
       active = false;
+      sunAnchor.live = false;
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', measure);
       window.cancelAnimationFrame(frame);
       frame = 0;
       lastTime = 0;
-      [body, clouds, stars].forEach((element) => element.removeAttribute('style'));
+      [body, ember, clouds, stars, glow].forEach((element) => element?.removeAttribute('style'));
       delete sky.dataset.motion;
     };
 
-    function render(scroll) {
+    function render(scroll, real) {
       const distance = clamp(scroll / bodyEnd);
       const narrow = width < 768;
       const drift = distance * (1.38 - 0.38 * distance);
       const descent = distance * (0.24 + 0.76 * distance);
       const startX = narrow ? 0.86 : 0.77;
-      const endX = isDark ? 1.05 : 1;
+      // With a horizon to set behind, the body ends on screen (8% in from the edge) so you see
+      // it go down; without one it keeps the original exit past the edge.
+      const endX = geo ? 0.92 : isDark ? 1.05 : 1;
       const path = startX + (endX - startX) * drift;
       const x = width * (isDark ? 1 - path : path);
-      const y = startY + (height * 0.76 - startY) * descent;
+      let y = startY + (arcEndY - startY) * descent;
+      if (geo && scroll > pinStart) {
+        // The pin: the arc has brought the body just above the far ridge; it now sinks to
+        // the hiding line, leaving the arc at the arc's own speed and gathering pace (sun
+        // going down), reaching the line as the scene lets go.
+        const t = clamp((scroll - pinStart) / (pinEnd - pinStart));
+        const travel = endY - setStartY;
+        const start = Math.min(setSpeed * (pinEnd - pinStart), travel);
+        y = setStartY + start * t + (travel - start) * t * t;
+      }
+      const base = narrow ? 0.78 : 0.94;
+      let opacity;
+
+      if (geo) {
+        const sceneTop = sceneTopOnScreen(real, window.innerHeight, geo);
+        // Held just under the ridge once the land reaches it, so it rides away hidden.
+        const lockY = sceneTop + geo.height * RIDGE + radius * HIDE_RADII;
+        const below = Math.max(0, y - lockY);
+        y = Math.min(y, lockY);
+        // Over the text columns the body dims (light text over the moon must stay readable);
+        // it is back at full strength once it is down in the scene's sky, where there is no text.
+        const inSky = clamp((y - sceneTop + height * 0.05) / (height * 0.09));
+        const low = isDark ? 0.22 : 0.62;
+        const dim = 1 - (1 - low) * ease(0.04, 0.3, distance) * (1 - inSky);
+        opacity = base * dim * (1 - ease(0, height * 0.22, below));
+        if (!isDark) ember.style.opacity = (0.9 * ease(0.55, 1, distance)).toFixed(3);
+        if (glow) glow.style.opacity = (0.35 + 0.65 * ease(0.72, 1, distance)).toFixed(3);
+      } else {
+        opacity = base * (1 - ease(0.29, 0.99, distance));
+      }
+
       body.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
-      body.style.opacity = (narrow ? 0.78 : 0.94) * (1 - ease(0.29, 0.99, distance));
+      body.style.opacity = opacity.toFixed(3);
+      sunAnchor.x = x;
+      sunAnchor.y = y;
+      sunAnchor.opacity = opacity;
+      sunAnchor.live = true;
 
       const nightProgress = clamp(scroll / skyEnd);
       if (isDark) {
@@ -100,11 +156,14 @@ export default function SunsetSky() {
         }
       }
 
+      // The scene moves with native scroll, so near it the body must too: the smoothing eases
+      // off over the screen before the pin and is gone by the time the ridge can reach it.
+      const response = geo ? SCROLL_RESPONSE_MS * clamp((pinStart - target) / (height * 0.75)) : SCROLL_RESPONSE_MS;
       const delta = target - current;
-      current = Math.abs(delta) < 0.75
+      current = Math.abs(delta) < 0.75 || response < 1
         ? target
-        : current + delta * (1 - Math.exp(-Math.min(elapsed || 16.7, 64) / SCROLL_RESPONSE_MS));
-      render(current);
+        : current + delta * (1 - Math.exp(-Math.min(elapsed || 16.7, 64) / response));
+      render(current, target);
       if (current !== target) {
         lastTime = time;
         frame = window.requestAnimationFrame(paint);
@@ -116,7 +175,7 @@ export default function SunsetSky() {
     }
 
     function onScroll() {
-      target = Math.min(skyEnd, Math.max(0, window.scrollY));
+      target = Math.min(scrollCap, Math.max(0, window.scrollY));
       if (!frame && current !== target) {
         frame = window.requestAnimationFrame(paint);
       }
@@ -127,12 +186,33 @@ export default function SunsetSky() {
 
       width = sky.clientWidth;
       height = sky.clientHeight;
+      radius = body.offsetWidth / 2;
       startY = header.offsetHeight + (width < 768 ? body.offsetWidth * 0.3 : Math.min(height * 0.052, 50));
       const scroll = window.scrollY;
-      bodyEnd = Math.max(1, scroll + horizon.getBoundingClientRect().top - height * 0.27);
-      skyEnd = isDark ? Math.max(bodyEnd, scroll + night.getBoundingClientRect().top - height * 0.3) : bodyEnd;
-      current = target = Math.min(skyEnd, Math.max(0, scroll));
-      render(current);
+      const horizonEnd = Math.max(1, scroll + horizon.getBoundingClientRect().top - height * 0.27);
+      skyEnd = isDark ? Math.max(horizonEnd, scroll + night.getBoundingClientRect().top - height * 0.3) : horizonEnd;
+      geo = band?.dataset.mode === 'live' ? measureBand(band) : null;
+      if (geo) {
+        const viewport = window.innerHeight;
+        const [start, end] = pinRange(viewport, geo);
+        const pinnedTop = viewport - geo.height;
+        pinStart = Math.max(1, start);
+        pinEnd = Math.max(pinStart + 1, end);
+        // The arc ends as the pin starts, with the body just clear of the far ridge; the pin
+        // then takes it down to the hiding line under the near ridge.
+        bodyEnd = pinStart;
+        setStartY = pinnedTop + geo.height * FAR_CREST - radius * CLEAR_RADII;
+        arcEndY = setStartY;
+        setSpeed = (setStartY - startY) * 1.76 / pinStart; // d(descent)/d(distance) = 1.76 at 1
+        endY = pinnedTop + geo.height * RIDGE + radius * HIDE_RADII;
+        scrollCap = Math.max(skyEnd, pinEnd + height * 0.4);
+      } else {
+        bodyEnd = horizonEnd;
+        arcEndY = height * 0.76;
+        scrollCap = skyEnd;
+      }
+      current = target = Math.min(scrollCap, Math.max(0, scroll));
+      render(current, target);
     }
 
     function syncMotion() {
@@ -143,12 +223,15 @@ export default function SunsetSky() {
         sky.dataset.motion = 'live';
         measure();
         window.addEventListener('scroll', onScroll, { passive: true });
+        // Mobile toolbars change the viewport height without resizing any observed element.
+        window.addEventListener('resize', measure, { passive: true });
       }
     }
 
     const resize = new ResizeObserver(measure);
     resize.observe(sky);
     resize.observe(header);
+    if (band) resize.observe(band);
     for (const section of page.querySelectorAll('main > section')) resize.observe(section);
     for (const preference of [reduceMotion, forcedColors, connection]) {
       preference?.addEventListener?.('change', syncMotion);
@@ -165,14 +248,19 @@ export default function SunsetSky() {
   }, [isDark]);
 
   return (
-    <div ref={skyRef} className="sunset-orbit" aria-hidden="true">
-      <div ref={starsRef} className="sunset-orbit__stars" />
+    <div ref={skyRef} className="sunset-orbit" aria-hidden="true" data-intro={introDone ? undefined : 'hold'}>
+      <div ref={starsRef} className="sunset-orbit__stars">
+        <i className="sunset-orbit__twinkle" />
+        <i className="sunset-orbit__twinkle sunset-orbit__twinkle--b" />
+      </div>
       <div className="sunset-orbit__meteors">
         <span />
         <span />
       </div>
       <div ref={cloudsRef} className="sunset-orbit__clouds" />
-      <div ref={bodyRef} className="sunset-orbit__body" />
+      <div ref={bodyRef} className="sunset-orbit__body">
+        <i ref={emberRef} className="sunset-orbit__ember" />
+      </div>
     </div>
   );
 }
