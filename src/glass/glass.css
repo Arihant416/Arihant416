@@ -1,0 +1,511 @@
+/* ==========================================================================
+   Liquid-glass header
+   liquidHeader.js writes the geometry (--nav-*, --lg-*) and the light (--lg-px/--lg-py);
+   this file is the material. Motion Prompt #257 "Liquid glass" (finish), #245 "Shrinking
+   header" (shadow), #150 "Scrollspy" (lens), #089 + #012 (droplet preloader).
+   Contrast: labels sit in the band where the tint is densest; the alphas below are the ones
+   tools/assets/liquid-glass/glass_contrast.py checks against the page's worst colours.
+   ========================================================================== */
+
+@property --header-background {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f6f5f1;
+}
+
+.lg-header {
+  /* Engine-owned; these defaults only matter before its first write (before first paint). */
+  --nav-left: 0px;
+  --nav-top: 8px;
+  --nav-w: 100%;
+  --nav-h: 52px;
+  --nav-pad: 4px;
+  --nav-gap: 16px;
+  --nav-q: 0;
+  --lg-left: 0px;
+  --lg-top: 8px;
+  --lg-w: 100%;
+  --lg-h: 52px;
+  --lg-sx: 1;
+  --lg-sy: 1;
+  --lg-sh-y: 2px;
+  --lg-sh-blur: 6px;
+  --lg-sh-a: 0.08;
+  --lg-px: -0.35;
+  --lg-py: -1;
+  --brand-name-w: 0px;
+
+  /* The glass. Tint = the sky colour the header floats over (sunset-sky.css, per section). */
+  --header-background: var(--bg);
+  --glass-tint: var(--header-background);
+  --glass-rim: 34%; /* tint alpha at the rims, where #257 bends hardest (a thin band: the core
+                      starts 16% in, so the bend shows at the edge, not under the labels) */
+  --glass-core: 93%; /* tint alpha behind the labels. Was 54%: refracted paragraph text stretched
+                       visibly behind the labels. The bend now reads at the rims (22%), not under
+                       the words. */
+  --glass-film: rgba(255, 255, 255, 0.1); /* #257: a 10% white film */
+  --glass-hi: rgba(255, 255, 255, 0.95); /* #257: top edge line */
+  --glass-lo: rgba(255, 255, 255, 0.6); /* #257: bottom edge line */
+  --glass-inner: rgba(202, 139, 97, 0.32); /* #257: thin inner line, in the sunset palette */
+  --glass-sheen: rgba(255, 255, 255, 0.5);
+  --glass-glow: color-mix(in srgb, var(--glass-tint) 85%, transparent);
+  --glass-shadow: 30, 30, 33; /* #245 / #257 shadow colour */
+  --glass-liquid: color-mix(in srgb, #e9aa58 24%, transparent); /* the sunset glow fills the droplet */
+  --lens-bg: rgba(255, 255, 255, 0.55);
+  --lens-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, 0.5), 0 4px 12px rgba(30, 30, 33, 0.08);
+  --bead-line: color-mix(in srgb, var(--line) 80%, transparent);
+
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 100;
+  height: 3.75rem;
+  pointer-events: none;
+}
+
+[data-theme='dark'] .lg-header {
+  --glass-rim: 44%;
+  --glass-core: 93%; /* was 70%: same reason as light */
+  --glass-film: rgba(255, 255, 255, 0.04);
+  --glass-hi: rgba(255, 255, 255, 0.5);
+  --glass-lo: rgba(255, 255, 255, 0.22);
+  --glass-inner: rgba(140, 166, 219, 0.3);
+  --glass-sheen: rgba(214, 226, 255, 0.12);
+  --glass-shadow: 0, 0, 0;
+  --glass-liquid: color-mix(in srgb, #8ca6db 20%, transparent); /* moonlight */
+  --lens-bg: color-mix(in srgb, var(--glass-tint) 50%, transparent);
+  --lens-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lg-header {
+    transition: --header-background 220ms ease-out;
+  }
+}
+
+@media (min-width: 1000px) {
+  .lg-header {
+    height: 4.25rem;
+  }
+}
+
+.lg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* --- The glass ------------------------------------------------------------------------ */
+.lg-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--lg-w);
+  height: var(--lg-h);
+  overflow: hidden;
+  border-radius: 999px;
+  background:
+    linear-gradient(var(--glass-film), var(--glass-film)),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--glass-tint) var(--glass-rim), transparent),
+      color-mix(in srgb, var(--glass-tint) var(--glass-core), transparent) 16%,
+      color-mix(in srgb, var(--glass-tint) var(--glass-core), transparent) 84%,
+      color-mix(in srgb, var(--glass-tint) var(--glass-rim), transparent)
+    );
+  box-shadow: 0 var(--lg-sh-y) var(--lg-sh-blur) rgba(var(--glass-shadow), var(--lg-sh-a));
+  /* Safari, Firefox and anything not cleared for refraction: frosted glass. */
+  -webkit-backdrop-filter: blur(12px) saturate(1.6);
+  backdrop-filter: blur(12px) saturate(1.6);
+  pointer-events: none;
+  transform: translate3d(var(--lg-left), var(--lg-top), 0) scale(var(--lg-sx), var(--lg-sy));
+  will-change: transform;
+}
+
+/* Chromium: the lens itself (#257 does not blur, it bends). */
+.lg-header[data-glass='refract'] .lg-bar {
+  /* A light blur after the bend: text passing under the bar becomes a soft smear instead of
+     stretched, legible letters competing with the labels. */
+  -webkit-backdrop-filter: url(#lg-refract) blur(3px) saturate(1.5) brightness(1.04);
+  backdrop-filter: url(#lg-refract) blur(3px) saturate(1.5) brightness(1.04);
+}
+
+[data-theme='dark'] .lg-header[data-glass='refract'] .lg-bar {
+  -webkit-backdrop-filter: url(#lg-refract) blur(3px) saturate(1.4);
+  backdrop-filter: url(#lg-refract) blur(3px) saturate(1.4);
+}
+
+/* #257 finish: light along the top edge, a softer line along the bottom (2 px gradient
+   stroke); it leans a little toward the pointer. */
+.lg-bar::before {
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: linear-gradient(
+    calc(180deg + var(--lg-px) * 16deg),
+    var(--glass-hi),
+    transparent 35%,
+    transparent 80%,
+    var(--glass-lo)
+  );
+  content: '';
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+/* #257 finish: the thin inner line (3 px in), plus a specular sheen at the top edge that
+   follows the pointer along the bar. */
+.lg-bar::after {
+  position: absolute;
+  inset: 3px;
+  border: 1px solid var(--glass-inner);
+  border-radius: inherit;
+  background: radial-gradient(
+    9rem 70% at calc(50% + var(--lg-px) * 44%) calc(-8% - (var(--lg-py) + 1) * 30%),
+    var(--glass-sheen),
+    transparent 72%
+  );
+  content: '';
+}
+
+/* Droplet only (#089 + #012): the liquid level is the real loading progress. */
+.lg-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, var(--glass-hi) 0 1px, var(--glass-liquid) 1px);
+  opacity: 0;
+  transform: translate3d(0, 100%, 0);
+  transition: opacity 240ms ease-out;
+}
+
+.lg-count {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 1.75rem; /* #089: the number is 28 px */
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+}
+
+.lg-header[data-intro='drop'] :is(.lg-fill, .lg-count) {
+  opacity: 1;
+  transition: none;
+}
+
+/* --- The nav (same box as the glass, except during the droplet handoff) ---------------- */
+.lg-nav {
+  position: fixed;
+  top: var(--nav-top);
+  left: var(--nav-left);
+  display: flex;
+  width: var(--nav-w);
+  height: var(--nav-h);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nav-gap);
+  padding: 0 var(--nav-pad);
+  pointer-events: auto;
+}
+
+/* During the handoff the labels exist only inside the spreading glass. */
+.lg-header[data-intro] .lg-nav {
+  clip-path: var(--nav-clip, inset(0 100% 100% 0));
+}
+
+.lg-brand {
+  display: inline-flex;
+  min-height: 44px;
+  flex: none;
+  align-items: center;
+  border-radius: 15px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.lg-brand-mark {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  place-items: center;
+  border-radius: 15px;
+  background: var(--text) content-box;
+  padding: 5px;
+  color: var(--bg);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: var(--t-label);
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* #245: the brand name folds away as the bar becomes a pill. */
+.lg-brand-fold {
+  display: block;
+  width: calc(var(--brand-name-w) * (1 - var(--nav-q)));
+  overflow: hidden;
+  opacity: calc(1 - var(--nav-q) * 2);
+}
+
+.lg-brand-name {
+  display: inline-block;
+  padding-left: 0.625rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.lg-track {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+}
+
+.lg-link {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  padding: 0 0.75rem;
+  color: var(--text);
+  font-size: var(--t-small);
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  text-shadow: 0 0 2px var(--glass-glow), 0 0 10px var(--glass-glow);
+  white-space: nowrap;
+}
+
+.lg-link svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.lg-link:hover {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--text) 45%, transparent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 6px;
+}
+
+/* #150: the active section's lens, a brighter bead of glass that slides between links. */
+.lg-lens {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: 36px;
+  margin-top: -18px;
+  border-radius: 999px;
+  background: var(--lens-bg);
+  box-shadow: var(--lens-shadow);
+  pointer-events: none;
+}
+
+.lg-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+/* Controls are opaque beads: their contrast never depends on what is under the glass. */
+.lg-bead {
+  display: inline-flex;
+  min-width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid var(--bead-line);
+  border-radius: 999px;
+  background: var(--surface);
+  padding: 0;
+  color: var(--text);
+  cursor: pointer;
+  font-size: var(--t-small);
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+[data-theme='dark'] .lg-bead {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.lg-bead:hover {
+  border-color: var(--muted);
+}
+
+.lg-bead svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.lg-resume {
+  padding: 0 1rem;
+}
+
+.lg-menu-button {
+  display: none;
+}
+
+/* --- Phones and tablets: the pill keeps brand + controls; links live in a glass sheet ---- */
+.lg-panel {
+  position: fixed;
+  top: calc(var(--nav-top) + var(--nav-h) + 8px);
+  left: 50%;
+  display: grid;
+  width: min(calc(100vw - 2rem), 27.5rem);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 0.5rem;
+  border-radius: 24px;
+  background:
+    linear-gradient(var(--glass-film), var(--glass-film)),
+    color-mix(in srgb, var(--glass-tint) 88%, transparent);
+  padding: 0.5rem;
+  box-shadow:
+    inset 0 1.5px 0 var(--glass-lo),
+    inset 0 0 0 1px color-mix(in srgb, var(--glass-inner) 60%, transparent),
+    0 16px 40px rgba(var(--glass-shadow), 0.22);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  backdrop-filter: blur(18px) saturate(1.6);
+  pointer-events: auto;
+  translate: -50% 0;
+}
+
+.lg-panel-link {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 999px;
+  padding: 0 0.875rem;
+  color: var(--text);
+  font-size: var(--t-body);
+  text-decoration: none;
+}
+
+.lg-panel-link[aria-current='location'] {
+  background: var(--lens-bg);
+  box-shadow: var(--lens-shadow);
+}
+
+.lg-panel-link--route {
+  grid-column: 1 / -1;
+}
+
+.lg-panel-link svg {
+  width: 16px;
+  height: 16px;
+}
+
+@media (max-width: 1199px) {
+  .lg-track {
+    display: none;
+  }
+
+  .lg-menu-button {
+    display: inline-flex;
+  }
+}
+
+@media (min-width: 1200px) {
+  .lg-panel {
+    display: none;
+  }
+}
+
+@media (max-width: 479px) {
+  .lg-brand-fold {
+    display: none;
+  }
+
+  .lg-resume {
+    width: 44px;
+    padding: 0;
+  }
+
+  .lg-resume span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+}
+
+/* --- Entrance when there is no droplet (later visits, deep links) ---------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .lg-header[data-entrance='off'] :is(.lg-bar, .lg-nav) {
+    animation: lg-enter 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes lg-enter {
+  from {
+    opacity: 0;
+    translate: 0 -12px;
+  }
+}
+
+/* --- Accessibility fallbacks ----------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  /* index.css turns every change into a 0.01 ms transition under reduced motion; here that
+     would paint the pre-measurement defaults for a frame. Nothing in the header transitions. */
+  .lg-header,
+  .lg-header * {
+    transition-duration: 0s !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .lg-bar,
+  .lg-panel {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .lg-bar::before,
+  .lg-bar::after,
+  .lg-fill,
+  .lg-count,
+  .lg-lens {
+    display: none;
+  }
+
+  .lg-link {
+    text-shadow: none;
+  }
+
+  .lg-link[aria-current='location'],
+  .lg-panel-link[aria-current='location'] {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+}
+
+@media print {
+  .lg-header {
+    display: none;
+  }
+}

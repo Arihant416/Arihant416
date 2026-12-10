@@ -9,7 +9,7 @@ The site, this README and the page metadata must say the same thing, in the same
 
 ## Positioning
 
-"I build the shared infrastructure that 200+ production APIs run on."
+"I build the platform behind 200+ production APIs."
 Senior Backend Engineer · Distributed Systems & Platform Infrastructure · Python · AWS.
 
 ## Public content rules
