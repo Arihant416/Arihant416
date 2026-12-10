@@ -85,6 +85,7 @@ export function createFollow({ hero, title, canvas, onGyroAsk }) {
   let titleCy = 0;
   let sun = { x: 0, y: 0 };
   let ticks = new Float32Array(0);
+  let dimmed = new Uint8Array(0); // ticks behind the headline: never lit, never stretched
   let dpr = 1;
   let colors = { tick: 'rgba(21,23,28,.12)', warm: '#c47f22' };
 
@@ -135,7 +136,8 @@ export function createFollow({ hero, title, canvas, onGyroAsk }) {
 
     // The field covers the hero down to a little past the first screen. Ticks keep
     // out of small text (eyebrow, lede, proof, buttons) and from under the map card;
-    // the headline's 64px glyphs can sit on the field like they sat on the dot grid.
+    // behind the headline they stay (like the old dot grid) but never light up or
+    // stretch, so the lamp's light never runs through the letters.
     fieldHeight = Math.round(Math.min(height, window.innerHeight * 1.25));
     dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(width * dpr);
@@ -149,15 +151,20 @@ export function createFollow({ hero, title, canvas, onGyroAsk }) {
     const cols = Math.ceil(width / gap);
     const rows = Math.ceil(fieldHeight / gap);
     const offsetX = (width - (cols - 1) * gap) / 2;
+    const headline = [titleLeft - 4, titleTop - 4, titleLeft + titleRect.width + 4, titleTop + titleRect.height + 4];
     const points = [];
+    const flags = [];
     for (let row = 0; row < rows; row += 1) {
       for (let col = 0; col < cols; col += 1) {
         const x = offsetX + col * gap;
         const y = gap / 2 + row * gap;
-        if (!quiet.some(([l, t, r, b]) => x > l && x < r && y > t && y < b)) points.push(x, y);
+        if (quiet.some(([l, t, r, b]) => x > l && x < r && y > t && y < b)) continue;
+        points.push(x, y);
+        flags.push(x > headline[0] && x < headline[2] && y > headline[1] && y < headline[3] ? 1 : 0);
       }
     }
     ticks = Float32Array.from(points);
+    dimmed = Uint8Array.from(flags);
     measured = true;
     if (!lamp.init) {
       lamp.x = home.x = sun.x;
@@ -192,10 +199,11 @@ export function createFollow({ hero, title, canvas, onGyroAsk }) {
       const dy = ly - y;
       const distance = Math.hypot(dx, dy) || 1;
       if (distance < HALO_R) continue;
-      const half = (TICK_LEN * clamp(240 / (distance + 60), 0.75, 1.5)) / 2;
+      const dim = dimmed[i / 2];
+      const half = (TICK_LEN * (dim ? 0.75 : clamp(240 / (distance + 60), 0.75, 1.5))) / 2;
       const ux = (dx / distance) * half;
       const uy = (dy / distance) * half;
-      const warmth = 1 - distance / WARM_R;
+      const warmth = dim ? 0 : 1 - distance / WARM_R;
       const path = warmth > 0.66 ? warm[2] : warmth > 0.33 ? warm[1] : warmth > 0 ? warm[0] : base;
       path.moveTo(x - ux, y - uy);
       path.lineTo(x + ux, y + uy);

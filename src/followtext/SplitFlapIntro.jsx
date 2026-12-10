@@ -235,6 +235,10 @@ export default function SplitFlapIntro() {
     function handoff() {
       handedOff = true;
       tiles.forEach((tile) => paintTile(tile, Number.POSITIVE_INFINITY));
+      // The meter leaves showing the truth: 100% only if everything really arrived.
+      const final = Math.max(Math.round(shownValue), target() >= 100 ? 100 : 0);
+      count.textContent = `${String(final).padStart(3, '0')}%`;
+      bar.style.transform = `scaleX(${final / 100})`;
       if (typeof board.animate !== 'function') {
         land();
         return;
