@@ -1,0 +1,332 @@
+/* Follow text: the hero headline's letters turn toward a lamp (the pointer, a touch,
+   the gyroscope, or at rest the page's own sun/moon); a field of ticks points at it;
+   a split-flap board is the preloader and its letters land in the eyebrow.
+
+   Colour: the lamp's light (--ft-glow) is the sky's own: warm amber under the sun
+   (light theme), pale moonlight under the moon (dark). Neither hue means anything
+   else on the page; cobalt stays links/controls, teal healthy, coral incidents. */
+
+:root,
+[data-theme='dark'] {
+  --ft-tick: rgba(255, 255, 255, 0.09);
+  --ft-glow: #c4d4fb; /* the moon's halo (#b9ceff in sunset-sky.css), a touch paler */
+  --ft-shadow: rgba(2, 4, 12, 0.62);
+}
+
+[data-theme='light'] {
+  --ft-tick: rgba(21, 23, 28, 0.11);
+  --ft-glow: #c47f22; /* amber: the sun's glow, deep enough to read on paper */
+  --ft-shadow: rgba(21, 23, 28, 0.15);
+}
+
+/* --- Headline ------------------------------------------------------------------- */
+.ft-title {
+  position: relative; /* offsetParent for the letters: their centres are measured once */
+}
+
+.ft-w {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.ft-l {
+  display: inline-block;
+}
+
+.ft-live .ft-l {
+  will-change: transform;
+}
+
+/* --- Tick field (replaces the old hero dot grid; the hero only) ---------------------- */
+.ft-hero {
+  position: relative;
+}
+
+.ft-field {
+  position: absolute;
+  z-index: 2; /* above the sky (z 2, earlier in the DOM), below the copy (z 3) */
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  -webkit-mask-image: linear-gradient(transparent 3.25rem, #000 6.5rem, #000 calc(100% - 9rem), transparent);
+  mask-image: linear-gradient(transparent 3.25rem, #000 6.5rem, #000 calc(100% - 9rem), transparent);
+}
+
+.ft-field[data-ready] {
+  opacity: 1;
+}
+
+/* --- Eyebrow (the board's letters land here) ------------------------------------- */
+.ft-eyebrow__vis[data-hidden] {
+  visibility: hidden; /* still laid out: it is the landing target */
+}
+
+.ft-eyebrow__name,
+.ft-eyebrow__role {
+  white-space: nowrap;
+}
+
+/* Narrow screens: name over role (as the board's two rows) instead of a line that
+   broke after "Engineer ·" and left "Platform" alone. */
+@media (max-width: 479px) {
+  .ft-eyebrow__sep {
+    display: none;
+  }
+
+  .ft-eyebrow__name {
+    display: block;
+  }
+}
+
+/* --- Gyro opt-in (iOS only, after a tap) --------------------------------------- */
+.ft-tilt {
+  min-width: 48px;
+  padding-inline: 1rem;
+}
+
+/* --- Split-flap preloader -------------------------------------------------------- */
+.ft-intro {
+  --ft-curtain: #f6f5f1;
+  --ft-plate: #ffffff;
+  --ft-plate-edge: #e1ded5;
+  --ft-hinge: rgba(21, 23, 28, 0.13);
+  --ft-ink: #15171c;
+  --ft-meta: #5b6578;
+  --ft-track: rgba(21, 23, 28, 0.09);
+  --ft-fill: #c47f22;
+  position: fixed;
+  z-index: 200;
+  inset: 0;
+  pointer-events: none;
+}
+
+[data-theme='dark'] .ft-intro {
+  --ft-curtain: #101626;
+  --ft-plate: #1b2337;
+  --ft-plate-edge: rgba(255, 255, 255, 0.07);
+  --ft-hinge: rgba(4, 6, 14, 0.7);
+  --ft-ink: #f2f1ec;
+  --ft-meta: #a3aab8;
+  --ft-track: rgba(255, 255, 255, 0.1);
+  --ft-fill: #e8b75a;
+}
+
+.ft-curtain {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--gutter);
+  background: var(--ft-curtain);
+  pointer-events: auto;
+}
+
+/* A feathered lower edge, so the lift wipes the page in softly. */
+.ft-curtain::after {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: 4rem;
+  background: linear-gradient(var(--ft-curtain), transparent);
+  content: '';
+}
+
+.ft-intro[data-lifting] .ft-curtain {
+  pointer-events: none;
+}
+
+.ft-board {
+  display: grid;
+  justify-items: start;
+  gap: clamp(0.625rem, 1.6vw, 1.125rem);
+  color: var(--ft-ink);
+  font-family: 'IBM Plex Mono', monospace;
+  font-weight: 500;
+}
+
+.ft-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.133em; /* #255: 4px between 34px tiles */
+}
+
+.ft-row--name {
+  flex-wrap: nowrap;
+  font-size: clamp(1.375rem, 5.4vw, 3.75rem);
+}
+
+.ft-row--role {
+  font-size: clamp(0.8125rem, 1.75vw, 1.3125rem);
+}
+
+.ft-word {
+  display: flex;
+  gap: 0.133em;
+}
+
+/* #255: 34 × 54 tiles with radius 5, for a 30px glyph */
+.ft-tile {
+  position: relative;
+  display: block;
+  width: 1.133em;
+  height: 1.8em;
+  border-radius: 0.167em;
+  background: var(--ft-plate);
+  box-shadow: inset 0 0 0 1px var(--ft-plate-edge);
+}
+
+.ft-tile::after {
+  position: absolute;
+  z-index: 2;
+  top: calc(50% - 0.5px);
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--ft-hinge);
+  content: '';
+}
+
+.ft-half,
+.ft-flap {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 50%;
+  overflow: hidden;
+}
+
+.ft-half--top,
+.ft-flap--top {
+  top: 0;
+  border-radius: 0.167em 0.167em 0 0;
+}
+
+.ft-half--bot,
+.ft-flap--bot {
+  bottom: 0;
+  border-radius: 0 0 0.167em 0.167em;
+}
+
+.ft-flap {
+  visibility: hidden;
+  background: var(--ft-plate);
+}
+
+.ft-flap--top {
+  transform-origin: 50% 100%;
+}
+
+.ft-flap--bot {
+  transform-origin: 50% 0;
+}
+
+/* #255: a folding half darkens as it turns (35% at edge-on) */
+.ft-flap::after {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: var(--shade, 0);
+  content: '';
+}
+
+.ft-g {
+  display: block;
+  height: 1.8em;
+  line-height: 1.8em;
+  text-align: center;
+  white-space: pre;
+}
+
+.ft-half--bot .ft-g,
+.ft-flap--bot .ft-g {
+  margin-top: -0.9em;
+}
+
+.ft-board[data-handoff] .ft-g {
+  visibility: hidden; /* the glyphs have left as clones (see .ft-fly) */
+}
+
+/* #089: a number and a 180 × 4 bar; here driven by real loading signals */
+.ft-meter {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.375rem;
+  color: var(--ft-meta);
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.ft-meter i {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: min(180px, 40vw);
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ft-track);
+}
+
+.ft-meter b {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--ft-fill);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+.ft-meter output {
+  min-width: 4ch;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- The flight: glyph clones in document coordinates ------------------------------ */
+.ft-flight {
+  position: absolute;
+  z-index: 300;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.ft-fly {
+  position: absolute;
+  display: block;
+  font-family: 'IBM Plex Mono', monospace;
+  font-weight: 500;
+  text-align: center;
+  white-space: pre;
+  will-change: transform;
+}
+
+@media (forced-colors: active) {
+  .ft-field,
+  .ft-intro,
+  .ft-flight {
+    display: none;
+  }
+
+  .ft-l {
+    transform: none !important;
+    text-shadow: none !important;
+  }
+}
+
+@media print {
+  .ft-field,
+  .ft-intro,
+  .ft-flight {
+    display: none;
+  }
+}

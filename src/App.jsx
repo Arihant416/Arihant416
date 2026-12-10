@@ -10,6 +10,8 @@ import Skills from './components/Skills';
 import Testimonials from './components/Testimonials';
 import Footer from './components/Footer';
 import SunsetSky from './sunset/SunsetSky';
+import SplitFlapIntro from './followtext/SplitFlapIntro';
+import { intro } from './followtext/intro';
 
 const BeyondWork = lazy(() => import('./components/BeyondWork'));
 
@@ -36,6 +38,7 @@ export default function App() {
         </Suspense>
       ) : (
         <div className="portfolio-home">
+          {intro.preloader && <SplitFlapIntro />}
           <SunsetSky />
           <Header />
           <main>
