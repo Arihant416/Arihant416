@@ -1,8 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useTheme } from '../context/ThemeContext';
 import Tide, { DRAIN_MS } from './tideEngine';
-import { SESSION_KEY, limitedDevice, pourStore, tideAllowed } from './pourStore';
-import causticsUrl from './tide-caustics.webp';
+import { SESSION_KEY, pourStore, tideAllowed } from './pourStore';
 import './pour.css';
 
 // Owns the one canvas (preloader, then the live tide), its inputs and its lifetime.
@@ -17,7 +16,6 @@ const BEAT_MS = 80;
 const MIN_FILL_ROOM_MS = 400;
 const LATE_MOUNT_MS = 3000; // the visitor already waited on a blank page: don't add a preloader
 
-const SYSTEM_SANS = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif';
 const SYSTEM_MONO = 'ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace';
 
 // A web font is used on the canvas only if it is already loaded when the count starts, so
@@ -40,19 +38,7 @@ function readColors(el, mono) {
     fg: v('--text'),
     muted: v('--muted'),
     ink: v('--pour-ink'),
-    tide: v('--pour-tide'),
     meniscus: v('--pour-meniscus'),
-    inkGlint: v('--pour-ink-glint'),
-    onInk: v('--pour-on-ink'),
-    onInkMuted: v('--pour-on-ink-muted'),
-    film0: v('--pour-film-0'),
-    film1: v('--pour-film-1'),
-    markUnderBg: v('--pour-mark-under-bg'),
-    markUnderFg: v('--pour-mark-under-fg'),
-    drop: v('--pour-drop'),
-    bubbleNear: v('--pour-bubble-near'),
-    bubbleFar: v('--pour-bubble-far'),
-    causticAlpha: parseFloat(v('--pour-caustic-alpha')) || 0,
     mono,
   };
 }
@@ -70,7 +56,7 @@ export default function PourTide() {
     const home = document.querySelector('.portfolio-home');
     const still = () => {
       if (home) home.dataset.pour = 'still';
-      pourStore.set({ live: false, intro: 'done', tilt: 'none' });
+      pourStore.set({ live: false, intro: 'done' });
     };
     if (!allowed || !canvas) {
       still();
@@ -78,7 +64,6 @@ export default function PourTide() {
     }
 
     const touch = window.matchMedia('(pointer: coarse)').matches;
-    const capable = !limitedDevice() && (navigator.hardwareConcurrency || 4) >= 4;
     const timers = [];
     let introTimer = 0;
     let tide;
@@ -92,7 +77,6 @@ export default function PourTide() {
       tide = new Tide(canvas, {
         header: document.querySelector('.spatial-nav'),
         touch,
-        capable,
         onOverBudget: goStill,
         onDrainStart: ({ ms, fromY, toY }) => {
           pourStore.set({ intro: 'draining', drain: { t0: performance.now(), ms, fromY, toY } });
@@ -114,18 +98,12 @@ export default function PourTide() {
     tide.measure();
     pourStore.set({ live: true });
 
-    // --- preloader: once per session, honest progress, hard 1.6 s budget --------------
+    // --- preloader: once per session, honest progress, hard 2.6 s budget --------------
     const now = performance.now();
     const firstPaint = performance.getEntriesByType?.('paint').find((e) => e.name === 'first-paint')?.startTime;
     const budget = BUDGET_MS - (firstPaint != null ? Math.max(0, now - firstPaint) : 0);
     const runPreloader = pourStore.planned && pourStore.get().intro === 'pending' && now < LATE_MOUNT_MS
       && document.visibilityState === 'visible' && budget >= DRAIN_MS + BEAT_MS + MIN_FILL_ROOM_MS;
-
-    // The noise texture is the one asset this layer adds; its decode is one of the signals.
-    const img = new Image();
-    img.decoding = 'async';
-    img.src = causticsUrl;
-    const textureDone = img.decode().then(() => tide.setTexture(img)).catch(() => {});
 
     if (runPreloader) {
       try { sessionStorage.setItem(SESSION_KEY, '1'); } catch { /* storage blocked */ }
@@ -133,13 +111,12 @@ export default function PourTide() {
 
       monoRef.current = loadedFont('IBM Plex Mono', SYSTEM_MONO);
       tide.setColors(readColors(canvas, monoRef.current));
-      tide.startPreload({ budgetMs: budget, font: loadedFont('Bricolage Grotesque', SYSTEM_SANS) });
+      tide.startPreload({ budgetMs: budget });
 
       // Real signals (the page itself has already mounted under the canvas: 15%).
-      document.fonts?.ready.then(() => tide.signal(0.35));
-      textureDone.then(() => tide.signal(0.15));
-      if (document.readyState === 'complete') tide.signal(0.35);
-      else window.addEventListener('load', () => tide.signal(0.35), { once: true });
+      document.fonts?.ready.then(() => tide.signal(0.4));
+      if (document.readyState === 'complete') tide.signal(0.45);
+      else window.addEventListener('load', () => tide.signal(0.45), { once: true });
 
       // Failsafe: whatever happens (a throttled or hidden tab), the cover is gone by then.
       timers.push(window.setTimeout(() => tide.hurry(true), budget + 250));
@@ -149,16 +126,11 @@ export default function PourTide() {
 
     // --- inputs -----------------------------------------------------------------------
     const onScroll = () => tide.onScroll();
-    const onPointer = (e) => tide.onPointer(e);
-    const onLeave = () => tide.onPointerLeave();
     const onResize = () => tide.measure();
     const onVisible = () => (document.hidden ? tide.sleep() : tide.wake());
     const onShow = (e) => { if (e.persisted) { tide.hurry(true); tide.measure(); } };
-    const onOrientation = (e) => tide.onOrientation(e);
 
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('pointermove', onPointer, { passive: true });
-    document.documentElement.addEventListener('pointerleave', onLeave);
     window.addEventListener('resize', onResize);
     window.addEventListener('pageshow', onShow);
     document.addEventListener('visibilitychange', onVisible);
@@ -167,31 +139,6 @@ export default function PourTide() {
     const resize = new ResizeObserver(() => tide.measure());
     resize.observe(canvas);
     resize.observe(home);
-
-    // Tilt on phones: listen straight away (most browsers just send the events); only if
-    // nothing arrives and the browser has a permission prompt (iOS Safari, and Chromium builds
-    // that gate sensors) does the gauge turn into a Tilt button, because only a tap may ask.
-    // Never offered where the permissions policy blocks the sensors.
-    const policy = document.permissionsPolicy || document.featurePolicy;
-    const sensorsAllowed = !policy?.allowsFeature || (policy.allowsFeature('gyroscope') && policy.allowsFeature('accelerometer'));
-    const Orientation = window.DeviceOrientationEvent;
-    const listening = touch && sensorsAllowed && !!Orientation;
-    if (listening) {
-      window.addEventListener('deviceorientation', onOrientation);
-      if (typeof Orientation.requestPermission === 'function') {
-        timers.push(window.setTimeout(() => { if (!tide.gyro) pourStore.set({ tilt: 'ask' }); }, 1000));
-        pourStore.requestTilt = () => {
-          Orientation.requestPermission()
-            .then((answer) => {
-              if (answer !== 'granted') { pourStore.set({ tilt: 'none' }); return; }
-              pourStore.set({ tilt: 'on' });
-              // Granted but silent (Motion & Orientation off in Settings): stop offering it.
-              timers.push(window.setTimeout(() => { if (!tide.gyro) pourStore.set({ tilt: 'none' }); }, 1500));
-            })
-            .catch(() => pourStore.set({ tilt: 'none' }));
-        };
-      }
-    }
 
     // Motion preferences can change while the page is open.
     const prefs = ['(prefers-reduced-motion: reduce)', '(forced-colors: active)'].map((q) => window.matchMedia(q));
@@ -205,18 +152,14 @@ export default function PourTide() {
       timers.forEach(window.clearTimeout);
       window.clearTimeout(introTimer);
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('pointermove', onPointer);
-      document.documentElement.removeEventListener('pointerleave', onLeave);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('pageshow', onShow);
       document.removeEventListener('visibilitychange', onVisible);
-      if (listening) window.removeEventListener('deviceorientation', onOrientation);
       prefs.forEach((m) => m.removeEventListener?.('change', onPref));
       resize.disconnect();
       tide.destroy();
       if (tideRef.current === tide) tideRef.current = null;
-      pourStore.requestTilt = null;
-      pourStore.set({ live: false, intro: 'done', tilt: 'none' });
+      pourStore.set({ live: false, intro: 'done' });
     };
   }, [allowed]);
 

@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 // Tiny shared state for the Pour layer: whether the intro (preloader → handoff) is done,
-// whether the live tide is running, and whether the phone can be asked for tilt.
+// and whether the live tide is running.
 
 export const SESSION_KEY = 'aj-preloader-pour-scroll';
 const BOT = /bot|crawl|spider|slurp|lighthouse|headless|prerender|preview|facebookexternalhit|embedly|whatsapp|telegram|skype/i;
@@ -35,7 +35,7 @@ function decidePreloader() {
 }
 
 const planned = decidePreloader();
-let state = { intro: planned ? 'pending' : 'done', live: false, tilt: 'none', drain: null };
+let state = { intro: planned ? 'pending' : 'done', live: false, drain: null };
 
 const inverseEIOs = (v) => (v < 0.5 ? Math.sqrt(v / 2) : 1 - Math.sqrt(2 * (1 - v)) / 2);
 

@@ -14,14 +14,19 @@
                                                                      which falls to 4.2:1 inked)
      accent  #2b4bc4 → enc #cbaa2d    6.6:1           gold #b69311 6.1:1
 
-     dark (ink = cream #ebe6da)
-     text    #f2f1ec → enc #fefefc   17.2:1           #131822 14.3:1
-     dim     #c9ccd3 → enc #d5d9e3   12.1:1           #160d09 15.4:1
-     muted   #9aa1ae → enc #a6aebe    7.5:1           #45381c  9.2:1
-     accent  #8ea6ff → enc #9ab3ff    8.2:1           #513325  9.1:1
+     dark (ink = slate #22252d, a lift of the paper, not a bright fill)
+     text    #f2f1ec → enc #fefefc   17.2:1           #dcd9cf 10.9:1
+     dim     #c9ccd3 → enc #d5d9e3   12.1:1           #b3b4b6  7.4:1
+     muted   #a3aab6 → enc #afb7c6    8.3:1           #8d9299  4.9:1  (a step lighter than
+                                                                     main's #9aa1ae, which
+                                                                     falls to 4.4:1 inked)
+     accent  #8ea6ff → enc #9ab3ff    8.2:1           #788ed2  4.8:1
+
+   Dark mode used to pour cream: a full-screen bright flash at night. The slate tide is calm
+   and keeps text light in and out of the water.
 
    The page is monochrome in this concept, with one accent: cobalt in the air, gold in the
-   ink. Teal and coral would flip to pink and cyan under the ink, so healthy and incident
+   ink (light theme). Teal and coral would flip to pink and cyan under the ink, so healthy and incident
    figures keep their text labels and lose their hue here. Pure white cannot be produced by
    difference over paper, so cards lose their white fill and keep their hairline (the encoded
    #000 is "transparent": it renders as whatever is behind it).
@@ -30,36 +35,16 @@
 
 :root,
 [data-theme='dark'] {
-  --pour-ink: #ebe6da;
-  --pour-meniscus: rgba(12, 13, 16, 0.16);
-  --pour-on-ink: #0c0d10;
-  --pour-on-ink-muted: #4a4c52;
-  --pour-mark-under-bg: #0c0d10;
-  --pour-mark-under-fg: #ebe6da;
-  --pour-film-0: rgba(235, 230, 218, 0);
-  --pour-film-1: rgba(235, 230, 218, 0.22);
-  --pour-drop: #ebe6da;
-  --pour-bubble-near: rgba(12, 13, 16, 0.22);
-  --pour-bubble-far: rgba(12, 13, 16, 0.1);
-  --pour-caustic-alpha: 0;
-  --pour-still-text: #131822;
-  --pour-still-muted: #45381c;
-  --pour-still-accent: #513325;
+  --pour-ink: #22252d;
+  --pour-meniscus: rgba(242, 241, 236, 0.16);
+  --pour-still-text: #dcd9cf;
+  --pour-still-muted: #8d9299;
+  --pour-still-accent: #788ed2;
 }
 
 [data-theme='light'] {
   --pour-ink: #15171c;
   --pour-meniscus: rgba(246, 245, 241, 0.22);
-  --pour-on-ink: #f6f5f1;
-  --pour-on-ink-muted: #b9bcc4;
-  --pour-mark-under-bg: #f6f5f1;
-  --pour-mark-under-fg: #15171c;
-  --pour-film-0: rgba(21, 23, 28, 0);
-  --pour-film-1: rgba(21, 23, 28, 0.24);
-  --pour-drop: #15171c;
-  --pour-bubble-near: rgba(246, 245, 241, 0.3);
-  --pour-bubble-far: rgba(246, 245, 241, 0.13);
-  --pour-caustic-alpha: 0.07;
   --pour-still-text: #ccc7b9;
   --pour-still-muted: #8f8267;
   --pour-still-accent: #d9b23a;
@@ -122,7 +107,7 @@
 [data-theme='dark'] .portfolio-home[data-pour='live'] :is(main > section, .site-footer) {
   --text: #fefefc;
   --dim: #d5d9e3;
-  --muted: #a6aebe;
+  --muted: #afb7c6;
   --accent: #9ab3ff;
   --on-accent: #000;
   --line: #333843;
@@ -143,11 +128,10 @@
   background: currentColor;
 }
 
-/* --- Hero: one column, the headline at prototype scale ------------------------------- */
+/* --- Hero: one column at reading scale ----------------------------------------------
+   No full-screen hero: the first screen shows the introduction and the start of the work,
+   with the waterline across the foot of it, the way the rest of the page reads. */
 .portfolio-home .hero {
-  display: flex;
-  min-height: calc(100svh - 4.5rem);
-  align-items: center;
   background-image: none;
   padding-top: 0;
 }
@@ -155,111 +139,83 @@
 .portfolio-home .hero-grid {
   display: block;
   width: min(100%, var(--container));
-  padding-top: clamp(2rem, 5vh, 3.5rem);
-  padding-bottom: clamp(4.5rem, 12vh, 7rem); /* the foot of the first screen stays clear for the ink */
+  padding-top: clamp(3rem, 14vh, 8rem);
+  padding-bottom: clamp(2.5rem, 6vh, 4rem);
 }
 
 .portfolio-home .hero-copy {
-  max-width: 68rem;
+  max-width: 40rem;
 }
 
 .portfolio-home .hero-title {
-  max-width: 19ch;
-  font-size: clamp(2.6rem, 1.2rem + 4.6vw, 5.5rem);
-  letter-spacing: -0.04em;
-  line-height: 0.97;
+  max-width: 30ch;
 }
 
 .portfolio-home .hero-lede {
-  max-width: 42rem;
-  margin-top: clamp(1.25rem, 2.5vw, 1.75rem);
+  max-width: 38rem;
+  margin-top: 0.875rem;
 }
 
 .portfolio-home .hero-proof {
-  max-width: 48rem;
-  margin-top: clamp(1.5rem, 3vw, 2.25rem);
+  max-width: 34rem;
+  margin-top: 1.75rem;
 }
 
-.portfolio-home .hero-proof b {
-  font-size: clamp(1.875rem, 1.25rem + 2.2vw, 3rem);
+.portfolio-home .hero-ctas {
+  gap: 0.25rem 1.75rem;
+  margin-top: 1.25rem;
 }
 
-/* --- Skills as type -------------------------------------------------------------------- */
-.type-tools {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 1.6rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  color: var(--dim);
-  font-size: clamp(1.0625rem, 0.95rem + 0.45vw, 1.3125rem);
-  font-weight: 500;
-  line-height: 1.5;
-}
-
-.type-tools--primary {
-  gap: 0.2rem clamp(1.25rem, 2.6vw, 2.5rem);
-  margin-bottom: clamp(1.25rem, 2.5vw, 2rem);
-  color: var(--text);
-  font-family: var(--font-display);
-  font-size: clamp(1.875rem, 1.2rem + 2.6vw, 3.5rem);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.12;
-}
-
-.type-practices {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.5rem 1rem;
-  margin: clamp(1.75rem, 3vw, 2.5rem) 0 0;
-  border-top: 1px solid var(--line);
-  padding-top: 1.25rem;
-  color: var(--muted);
-}
-
-/* --- Tilt button (iOS-style browsers only) ---------------------------------------------- */
-.pour-tilt {
+.hero-link {
   display: inline-flex;
-  min-width: 44px;
   min-height: 44px;
   align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  padding: 0 0.75rem;
-  color: var(--text);
-  cursor: pointer;
+  gap: 0.35rem;
+  color: var(--accent);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 4px;
+}
+
+.hero-link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* --- Skills: three rows of plain text ---------------------------------------------------- */
+.tool-list {
+  display: grid;
+  max-width: 60rem;
+  gap: 1rem;
+  margin: 0;
+}
+
+.tool-list dt {
+  color: var(--muted);
   font-family: 'IBM Plex Mono', monospace;
   font-size: var(--t-label);
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  line-height: 1.6;
 }
 
-.pour-tilt:hover {
-  border-color: var(--muted);
+.tool-list dd {
+  margin: 0.125rem 0 0;
+  color: var(--text);
+  font-size: var(--t-body);
+  line-height: 1.6;
 }
 
-.pour-tilt__glass {
-  position: relative;
-  width: 10px;
-  height: 14px;
-  flex: none;
-  overflow: hidden;
-  border: 1.5px solid currentColor;
-  border-top-width: 0;
-  border-radius: 0 0 3px 3px;
-}
+@media (min-width: 700px) {
+  .tool-list > div {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 1.5rem;
+  }
 
-.pour-tilt__glass i {
-  position: absolute;
-  inset: 45% 0 0;
-  background: currentColor;
+  .tool-list dd {
+    margin: 0;
+  }
 }
 
 /* --- Still (reduced motion, forced colours, low-end, Save-Data, over budget) ------------

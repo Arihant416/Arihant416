@@ -3,7 +3,6 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { FiArrowUpRight, FiFileText, FiMenu, FiMoon, FiSun, FiX } from 'react-icons/fi';
 import { useTheme } from '../context/ThemeContext';
 import AppLink from './AppLink';
-import PourGauge from '../pour/PourGauge';
 import { pourStore } from '../pour/pourStore';
 
 const NAV = [
@@ -120,8 +119,6 @@ export default function Header() {
         </div>
 
         <div className="spatial-nav-actions">
-          <PourGauge />
-
           <button
             ref={menuButtonRef}
             type="button"
