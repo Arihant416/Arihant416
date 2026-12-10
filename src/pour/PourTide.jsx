@@ -8,11 +8,13 @@ import './pour.css';
 // Owns the one canvas (preloader, then the live tide), its inputs and its lifetime.
 // The engine draws; this component only wires it to the page.
 
-// Preloader timing budget (ms). The page must be uncovered and interactive within 1.6 s of
-// first paint; the "beat" is the pause between the water settling and the hero's reveal.
-const BUDGET_MS = 1600;
-const BEAT_MS = 60;
-const MIN_FILL_ROOM_MS = 300;
+// Preloader timing budget (ms). The page is fully uncovered within 2.6 s of first paint even
+// if loading signals lag (cached visits finish in ~2.2 s: 0.72 s fill floor, 0.32 s breath,
+// 1.15 s drain). The first version capped this at 1.6 s; Arihant asked for a slightly slower,
+// smoother handoff. Any key, click, wheel or touch still hurries it straight into the drain.
+const BUDGET_MS = 2600;
+const BEAT_MS = 80;
+const MIN_FILL_ROOM_MS = 400;
 const LATE_MOUNT_MS = 3000; // the visitor already waited on a blank page: don't add a preloader
 
 const SYSTEM_SANS = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif';
@@ -43,6 +45,8 @@ function readColors(el, mono) {
     inkGlint: v('--pour-ink-glint'),
     onInk: v('--pour-on-ink'),
     onInkMuted: v('--pour-on-ink-muted'),
+    film0: v('--pour-film-0'),
+    film1: v('--pour-film-1'),
     markUnderBg: v('--pour-mark-under-bg'),
     markUnderFg: v('--pour-mark-under-fg'),
     drop: v('--pour-drop'),
@@ -52,16 +56,6 @@ function readColors(el, mono) {
     mono,
   };
 }
-
-// The header gauge is written straight to the DOM, never through React (it changes per frame).
-function writeGauge(pct) {
-  pourStore.fill = pct;
-  const g = pourStore.gauge;
-  if (!g?.root || !g.value) return;
-  g.value.textContent = `${String(pct).padStart(3, '0')}%`;
-  g.root.style.setProperty('--pour-fill', (pct / 100).toFixed(2));
-}
-pourStore.writeGauge = () => writeGauge(pourStore.fill ?? 6);
 
 export default function PourTide() {
   const { isDark } = useTheme();
@@ -99,8 +93,10 @@ export default function PourTide() {
         header: document.querySelector('.spatial-nav'),
         touch,
         capable,
-        onFill: writeGauge,
         onOverBudget: goStill,
+        onDrainStart: ({ ms, fromY, toY }) => {
+          pourStore.set({ intro: 'draining', drain: { t0: performance.now(), ms, fromY, toY } });
+        },
         onIntroDone: () => {
           removeHurry();
           introTimer = window.setTimeout(() => pourStore.set({ intro: 'done' }), BEAT_MS);

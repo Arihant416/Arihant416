@@ -1,50 +1,21 @@
-import { useCallback } from 'react';
 import { pourStore, usePour } from './pourStore';
 
-// The prototype's FILL readout, in the header: a small glass and the level in percent.
-// It is decoration (the scroll position is not information), so it is hidden from assistive
-// tech. On iOS, where tilt needs a permission that only a tap can ask for, it becomes a
-// real button with a visible "Tilt" label until the visitor has answered.
+// Only on iOS-style browsers, where tilting the water needs a permission that only a tap can
+// ask for: a small "Tilt" button in the header until the visitor has answered. The FILL
+// percentage readout of the first version is gone: the ink itself already shows how far down
+// the page you are, and a number next to the hero's real figures could read as a statistic.
 export default function PourGauge() {
   const { live, tilt } = usePour();
-
-  const rootRef = useCallback((root) => {
-    if (!root) {
-      pourStore.gauge = null;
-      return;
-    }
-    pourStore.gauge = { root, value: root.querySelector('.pour-gauge__value') };
-    pourStore.writeGauge?.();
-  }, []);
-
-  if (!live) return null;
-
-  const readout = (
-    <>
-      <span className="pour-gauge__glass" aria-hidden="true"><i /></span>
-      <span className="pour-gauge__value" aria-hidden="true">006%</span>
-    </>
-  );
-
-  if (tilt === 'ask') {
-    return (
-      <button
-        key="ask"
-        ref={rootRef}
-        type="button"
-        className="pour-gauge"
-        onClick={() => pourStore.requestTilt?.()}
-        aria-label="Tilt the water with your phone"
-      >
-        {readout}
-        <span className="pour-gauge__tilt" aria-hidden="true">Tilt</span>
-      </button>
-    );
-  }
-
+  if (!live || tilt !== 'ask') return null;
   return (
-    <span key="readout" ref={rootRef} className="pour-gauge" aria-hidden="true">
-      {readout}
-    </span>
+    <button
+      type="button"
+      className="pour-tilt"
+      onClick={() => pourStore.requestTilt?.()}
+      aria-label="Tilt the water with your phone"
+    >
+      <span className="pour-tilt__glass" aria-hidden="true"><i /></span>
+      <span aria-hidden="true">Tilt</span>
+    </button>
   );
 }

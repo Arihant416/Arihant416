@@ -1,13 +1,17 @@
 // Pour: one canvas that is first the preloader (the screen fills with ink as the page
-// really loads) and then, without being swapped for anything, the tide behind the page
-// (its level follows how far down the page you are). Plain Canvas 2D, no React inside.
+// really loads) and then, without being swapped for anything, the ink behind the page
+// (its level follows how far down the page you are). The live ink is full strength: the
+// page's text is colour-encoded and blended with mix-blend-mode: difference (pour.css), so
+// it reads normally on paper and inverts where the ink is. Plain Canvas 2D, no React inside.
 //
 // Motion Prompt #089 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#089
 //   Preloader: the count runs 0 → 100 on a cubic ease-out, rounded to whole numbers, under a logo.
 // Motion Prompt #019 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#019
-//   Liquid transition: the handoff. Two liquid fronts move top → bottom on a quadratic ease-in-out,
-//   the second 0.35 s (spec time) behind the first; their edges wave with 13 px and 8 px sines that
-//   are strongest midway; seven round-tipped drips hang from the first front.
+//   Liquid transition: the handoff. A liquid front moves top → bottom on a quadratic ease-in-out
+//   and its edge waves with 13 px and 8 px sines that are strongest midway. Here the front is the
+//   ink's own surface draining from full to the live level; it leaves a wet film behind it.
+//   The pack's second layer and drips are not used: with full-strength live ink there is no
+//   second colour to pour, and the drips read as pins at this speed.
 // Motion Prompt #165 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#165
 //   Animated shape divider: the tide's surface. A back wave at 0.45 opacity 10 px above a front
 //   wave, each the sum of two sines running in opposite directions.
@@ -30,24 +34,20 @@ const front = (x, a) => 9 * Math.sin((TAU * x) / 300 - a) + 3.5 * Math.sin((TAU 
 const back = (x, a) => 8 * Math.sin((TAU * x) / 260 + a + 1) + 4 * Math.sin((TAU * x) / 130 - 2 * a);
 
 // --- #019 handoff ---------------------------------------------------------------------
-// Spec: front 1 at 0.35–1.5 s, front 2 at 0.7–1.8 s (a 1.45 s span). Scaled x0.5 so the whole
-// preloader fits the 1.6 s budget: front 1 0–575 ms, front 2 175–725 ms. Easing, the 0.35 s
-// lag ratio, the -110 px start, the +130 px end, the 13/8 px edge sines and the drips are unchanged.
-const DRAIN_SCALE = 0.5;
-const F1 = [0, 1.15 * DRAIN_SCALE];
-const F2 = [0.35 * DRAIN_SCALE, 1.45 * DRAIN_SCALE];
-export const DRAIN_MS = F2[1] * 1000;
+// Spec: a front travels 1.15 s on a quadratic ease-in-out. Here the drain runs the pack's
+// 1.15 s at full length (Arihant asked for a slightly slower, smoother handoff than the
+// first version's 575 ms); the edge sines are scaled to 0.65 so the surface stays calm.
+export const DRAIN_MS = 1150;
+const EDGE_K = 0.65;
+const FILM_PX = 120; // the wet film the falling surface leaves on the glass
 const edge019 = (x, u, set) => 13 * Math.sin(x * 0.021 + u * 3 + set) + 8 * Math.sin(x * 0.05 + u * 4.3);
-const rand = (seed) => { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; };
-// Same generator and seed as the pack: 7 drips, 30–54 px wide, base length 30–110 px.
-const DRIPS = (() => { const R = rand(190), a = []; for (let i = 0; i < 7; i++) a.push({ x: 36 + i * 78 + (R() - 0.5) * 30, len: 30 + R() * 80, wd: 15 + R() * 12 }); return a; })();
-const PACK_W = 539; // the pack's card width; drip x positions are spread over the real width
 
 // --- #089 count -----------------------------------------------------------------------
 // Spec: 0 → 100 over 1.85 s. Here that curve is the fastest the count may run (520 ms); the
 // real loading signals decide how far it actually gets.
-const MIN_FILL_MS = 520;
-const FULL_HOLD_MS = 60;
+const MIN_FILL_MS = 720;
+const FULL_HOLD_MS = 150; // a breath at 100; the count keeps fading as the drain begins, so
+const NUM_FADE_MS = 340;  // something is always moving (no empty full-ink beat)
 
 const STEP = 8; // px between surface samples
 const LEVEL_TAU = 220; // ms, how fast the level follows the scroll
@@ -56,13 +56,14 @@ const IDLE_SLEEP_MS = 12000; // ...and here the loop stops until the next input
 const AMBIENT_AFTER_MS = 2000; // no input for this long: ~30 fps is plenty for a 9.4 s wave
 
 export default class Tide {
-  constructor(canvas, { header, onFill, onIntroDone, onOverBudget, capable, touch }) {
+  constructor(canvas, { header, onFill, onIntroDone, onDrainStart, onOverBudget, capable, touch }) {
     this.cv = canvas;
     this.ctx = canvas.getContext('2d');
     if (!this.ctx) throw new Error('2d context unavailable');
     this.header = header;
     this.onFill = onFill;
     this.onIntroDone = onIntroDone;
+    this.onDrainStart = onDrainStart;
     this.onOverBudget = onOverBudget;
     this.capable = capable; // droplets + bubbles
     this.touch = touch;
@@ -154,7 +155,7 @@ export default class Tide {
     const now = performance.now();
     this.mode = 'preload';
     this.font = font;
-    this.pre = { start: now, real: 0.15, shown: 0, fullAt: 0, cap: now + budgetMs - DRAIN_MS - FULL_HOLD_MS };
+    this.pre = { start: now, real: 0.15, shown: 0, fullAt: 0, num: 1, cap: now + budgetMs - DRAIN_MS - FULL_HOLD_MS };
     this.cv.dataset.mode = 'preload';
     this.drawNow(); // the very first painted frame is already the preloader: no flash of page
     this.wake();
@@ -174,9 +175,11 @@ export default class Tide {
 
   beginDrain(now) {
     const shown = this.pre ? this.pre.shown : 1;
+    const num = this.pre ? this.pre.num : 0;
     this.mode = 'drain';
-    this.drain = { start: now, fromFill: shown };
+    this.drain = { start: now, fromFill: shown, num, fromY: this.fillY(shown) };
     this.cv.dataset.mode = 'drain';
+    this.onDrainStart?.({ ms: DRAIN_MS, fromY: this.drain.fromY, toY: this.liveY() });
     this.wake();
   }
 
@@ -272,6 +275,7 @@ export default class Tide {
       pre.shown = ease(pre.shown, target, ms, 60);
       if (target - pre.shown < 0.004) pre.shown = target;
       if (pre.shown === 1 && !pre.fullAt) pre.fullAt = now;
+      if (pre.fullAt) pre.num = 1 - P(now - pre.fullAt, 0, NUM_FADE_MS);
       if ((pre.fullAt && now - pre.fullAt >= FULL_HOLD_MS) || now >= pre.cap) this.beginDrain(now);
       this.emitFill(pre.shown);
       return true;
@@ -281,9 +285,10 @@ export default class Tide {
     if (Math.abs(this.pTarget - this.p) < 1e-4) this.p = this.pTarget;
 
     if (this.mode === 'drain') {
-      const t = (now - this.drain.start) / 1000;
-      this.emitFill(lerp(this.drain.fromFill, this.fillOf(this.p), eIOs(P(t, F2[0], F2[1]))));
-      if (t >= F2[1]) this.finishDrain();
+      const t = (now - this.drain.start) / DRAIN_MS;
+      this.drain.num = Math.max(0, this.drain.num - ms / NUM_FADE_MS);
+      this.emitFill(lerp(this.drain.fromFill, this.fillOf(this.p), eIOs(clamp01(t))));
+      if (t >= 1) this.finishDrain();
       return true;
     }
 
@@ -364,9 +369,7 @@ export default class Tide {
 
   // ---- drawing ------------------------------------------------------------------------
   // Trace the region below (dir 1) or above (dir -1) a curve into the current path. Both
-  // wind clockwise, like roundRect() and arc(), so the drips merge into the front under the
-  // nonzero rule instead of cutting holes where they overlap it. Both sample the same x, so
-  // a "below" and an "above" on one curve meet without a seam.
+  // sample the same x, so a "below" and an "above" on one curve meet without a seam.
   trace(yAt, dir) {
     const { ctx, W, H } = this;
     const n = Math.ceil((W + 12) / STEP);
@@ -394,29 +397,7 @@ export default class Tide {
     for (let i = 1; i <= n; i++) ctx.lineTo(-4 + i * STEP, yAt(-4 + i * STEP));
   }
 
-  // One #019 drip added to the current path: a stem of half-width r hanging from the front's
-  // edge into a round tip of radius 1.25 r centred at yc. The pack gets its merged look from a
-  // blur + alpha-threshold pass, which is too costly full-screen on a phone; instead the stem
-  // leaves the edge through a fillet (radius 0.9 r) that follows the edge's own wave, so the
-  // drip grows out of the liquid rather than being pinned to it. Wound clockwise (see trace).
-  drip(x, r, yc, edge) {
-    const { ctx } = this;
-    const f = r * 0.9, R = r * 1.25;
-    const xl = x - r - f, xr = x + r + f;
-    const topL = edge(x - r), topR = edge(x + r);
-    yc = Math.max(yc, Math.max(topL, topR) + f + 0.75 * r + 1); // a drip always hangs below its root
-    ctx.moveTo(xr, edge(xr) - 2);
-    ctx.quadraticCurveTo(x + r, topR - 2, x + r, topR + f);
-    ctx.lineTo(x + r, yc - 0.75 * r); // where the stem meets the tip circle (cos = r / R = 0.8)
-    ctx.arc(x, yc, R, Math.atan2(-0.75, 1), Math.atan2(-0.75, -1)); // round the bottom, right → left
-    ctx.lineTo(x - r, topL + f);
-    ctx.quadraticCurveTo(x - r, topL - 2, xl, edge(xl) - 2);
-    ctx.lineTo(xl, Math.min(edge(xl), topL) - 40);
-    ctx.lineTo(xr, Math.min(edge(xr), topR) - 40);
-    ctx.closePath();
-  }
-
-  // Caustic streaks inside the current path.
+  // Caustic light inside the current path (a faint drift of streaks in the ink).
   texture() {
     if (!this.pattern || !this.c.causticAlpha) return;
     const { ctx } = this;
@@ -428,42 +409,17 @@ export default class Tide {
     ctx.restore();
   }
 
-  erase() {
-    const { ctx } = this;
-    ctx.save();
-    ctx.globalCompositeOperation = 'destination-out';
-    ctx.fillStyle = '#000';
-    ctx.fill();
-    ctx.restore();
-  }
-
-  // Fill the current path with the live tide: the page shows through, tinted. In the drain
-  // it first erases the ink there; a live frame starts from a cleared canvas.
-  flood(erase) {
-    if (erase) this.erase();
-    this.ctx.fillStyle = this.c.tide;
-    this.ctx.fill();
-    this.texture();
-  }
-
-  // The live surface: nothing above the front wave, the #165 back wave as a 0.45 band between
-  // the two, then the meniscus line. Shared by the drain's last frames and every live frame,
-  // so the frame after the handoff is the frame before it.
-  surface(f, b, erase) {
+  // The ink itself, used by every mode so the frame after the handoff is the frame before
+  // it: the #165 back wave as a 0.45 band, the front wave solid, caustics, the meniscus.
+  inkBody(f, b) {
     const { ctx, c } = this;
-    this.region(f, -1);
-    if (erase) this.erase();
-    ctx.save();
-    ctx.clip();
     this.region(b, 1);
-    ctx.globalAlpha = BACK_ALPHA;
-    ctx.fillStyle = c.tide;
-    ctx.fill();
-    ctx.restore();
-    this.line((x) => f(x) + 1.5);
-    ctx.lineWidth = 1.25;
-    ctx.strokeStyle = c.meniscus;
-    ctx.stroke();
+    ctx.globalAlpha = BACK_ALPHA; ctx.fillStyle = c.ink; ctx.fill(); ctx.globalAlpha = 1;
+    this.region(f, 1);
+    ctx.fillStyle = c.ink; ctx.fill();
+    this.texture();
+    this.line((x) => f(x) + 2);
+    ctx.lineWidth = 1.25; ctx.strokeStyle = c.meniscus; ctx.stroke();
   }
 
   draw(now) {
@@ -474,52 +430,48 @@ export default class Tide {
     const tiltAt = (x) => slope * (x - W / 2);
 
     if (this.mode === 'preload') {
-      this.drawPreload(this.fillY(this.pre.shown), a, tiltAt, 1.4);
+      const y = this.fillY(this.pre.shown);
+      ctx.fillStyle = this.c.paper; ctx.fillRect(0, 0, W, H);
+      const f = (x) => y + tiltAt(x) + 1.4 * front(x, a);
+      this.inkBody(f, (x) => y - BACK_LIFT + tiltAt(x) + 1.4 * back(x, a));
+      this.drawCount(f, this.pre.num, true);
       return;
     }
 
     if (this.mode === 'drain') {
-      const t = (now - this.drain.start) / 1000;
-      const p1 = eIOs(P(t, F1[0], F1[1]));
-      const p2 = eIOs(P(t, F2[0], F2[1]));
-      // the old scene: the full (or, if loading ran out of time, partly full) glass
-      this.drawPreload(this.fillY(this.drain.fromFill), a, tiltAt, lerp(1.4, 1, p2));
-
-      // #019 layer 1: the page, tinted with the diluted tide, pours down over the ink
-      if (p1 > 0) {
-        const base = lerp(-110, H + 130, p1), amp = Math.sin(Math.PI * clamp01(p1 * 1.1));
-        const edge = (x) => base + amp * edge019(x, t, 0);
-        ctx.beginPath();
-        this.trace(edge, -1);
-        const sx = W / PACK_W;
-        // pack: tip centre at (base - 20) + L + 18, L = len × (0.25 + 0.9 × wave strength)
-        for (const d of DRIPS) this.drip(d.x * sx, d.wd, base - 2 + d.len * (0.25 + amp * 0.9), edge);
-        this.flood(true);
+      // #019: the surface falls from where the count left it to the live level. Above it the
+      // canvas is clear, so the real page is what you see; a wet film trails the surface.
+      const d = this.drain;
+      const t = clamp01((now - d.start) / DRAIN_MS);
+      const s = eIOs(t);
+      const y = lerp(d.fromY, this.liveY(), s);
+      const k = lerp(1.4, 1, s) * this.amp();
+      const e = EDGE_K * Math.sin(Math.PI * clamp01(s * 1.05));
+      const u = (now - d.start) / 1000;
+      const f = (x) => y + tiltAt(x) + k * front(x, a) + e * edge019(x, u, 0);
+      const b = (x) => y - BACK_LIFT + tiltAt(x) + k * back(x, a) + e * edge019(x, u + 1, 1);
+      ctx.clearRect(0, 0, W, H);
+      const wet = 0.2 * Math.sin(Math.PI * Math.min(1, t * 1.15));
+      if (wet > 0.005) {
+        const g = ctx.createLinearGradient(0, y - FILM_PX, 0, y + 16);
+        g.addColorStop(0, this.c.film0);
+        g.addColorStop(1, this.c.film1);
+        this.region(f, -1);
+        ctx.save(); ctx.clip();
+        ctx.globalAlpha = wet / 0.2;
+        ctx.fillStyle = g; ctx.fillRect(0, y - FILM_PX - 40, W, FILM_PX + 120);
+        ctx.restore();
       }
-
-      // #019 layer 2: the clear page, coming to rest exactly on the live surface, where the
-      // #019 edge sines have faded to zero and the #165 waves are back to their live size.
-      if (p2 > 0) {
-        const base = lerp(-110, this.liveY(), p2), amp = Math.sin(Math.PI * clamp01(p2 * 1.1));
-        const k = lerp(1.4, 1, p2) * this.amp();
-        const extra = (x) => amp * edge019(x, t + 1, 1);
-        this.surface(
-          (x) => base + tiltAt(x) + k * front(x, a) + extra(x),
-          (x) => base - BACK_LIFT + tiltAt(x) + k * back(x, a) + extra(x),
-          true,
-        );
-      }
+      this.inkBody(f, b);
+      this.drawCount(f, d.num, false);
       return;
     }
 
-    // live
+    // live: the ink under the page (the canvas sits behind the content now)
     ctx.clearRect(0, 0, W, H);
     const y0 = this.liveY(), k = this.amp();
     const f = (x) => y0 + tiltAt(x) + k * front(x, a);
-    const b = (x) => y0 - BACK_LIFT + tiltAt(x) + k * back(x, a);
-    this.region(f, 1);
-    this.flood(false);
-    this.surface(f, b, false);
+    this.inkBody(f, (x) => y0 - BACK_LIFT + tiltAt(x) + k * back(x, a));
     this.drawParticles(f);
   }
 
@@ -548,31 +500,32 @@ export default class Tide {
   // Preloader level → surface y. 1 means the whole screen, waves included.
   fillY(f) { return lerp(this.vh + 24, -28, f); }
 
-  drawPreload(y, a, tiltAt, ampK) {
-    const { ctx, W, H, c, vh } = this;
-    ctx.fillStyle = c.paper; ctx.fillRect(0, 0, W, H);
-    const f = (x) => y + tiltAt(x) + ampK * front(x, a);
-    const b = (x) => y - BACK_LIFT + tiltAt(x) + ampK * back(x, a);
-    this.region(b, 1); ctx.globalAlpha = BACK_ALPHA; ctx.fillStyle = c.ink; ctx.fill(); ctx.globalAlpha = 1;
-    this.region(f, 1); ctx.fillStyle = c.ink; ctx.fill();
-
-    // #089's logo, number and label. Above the ink they read ink-on-paper; the part of each
-    // glyph under the surface is drawn again in the paper colour (the prototype's
-    // mix-blend-mode flip, done with a clip so the colours stay exactly the palette's).
+  // #089's logo, number and label. Above the ink they read ink-on-paper (outlined); the part
+  // of each glyph under the surface is drawn again in the paper colour (the prototype's
+  // difference flip, done with a clip so the colours stay exactly the palette's). During the
+  // drain only the part still under the ink is drawn: above the surface is the real page.
+  drawCount(f, alpha, abovePaper) {
+    const { ctx, W, c, vh } = this;
     const size = Math.round(Math.max(72, Math.min(176, W * 0.14)));
     const cx = W / 2, cy = vh * 0.47;
-    const num = String(Math.round((this.mode === 'drain' ? this.drain.fromFill : this.pre.shown) * 100)).padStart(3, '0');
+    const fill = this.mode === 'drain' ? this.drain.fromFill : this.pre.shown;
+    const num = String(Math.round(fill * 100)).padStart(3, '0');
+    const sink = (1 - alpha) * 18; // the number settles into the ink as it fades
     const paint = (under) => {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'alphabetic';
-      ctx.font = `700 ${size}px ${this.font}`;
-      if (under) { ctx.fillStyle = c.onInk; ctx.fillText(num, cx, cy + size * 0.36); }
-      else { ctx.lineWidth = 1.5; ctx.strokeStyle = c.fg; ctx.strokeText(num, cx, cy + size * 0.36); }
-      ctx.font = `500 13px ${c.mono}`;
-      if ('letterSpacing' in ctx) ctx.letterSpacing = '2.6px';
-      ctx.fillStyle = under ? c.onInkMuted : c.muted;
-      ctx.fillText('LOADING', cx, cy + size * 0.36 + 34);
-      if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+      if (alpha > 0.01) {
+        ctx.globalAlpha = alpha;
+        ctx.font = `700 ${size}px ${this.font}`;
+        if (under) { ctx.fillStyle = c.onInk; ctx.fillText(num, cx, cy + size * 0.36 + sink); }
+        else { ctx.lineWidth = 1.5; ctx.strokeStyle = c.fg; ctx.strokeText(num, cx, cy + size * 0.36 + sink); }
+        ctx.font = `500 13px ${c.mono}`;
+        if ('letterSpacing' in ctx) ctx.letterSpacing = '2.6px';
+        ctx.fillStyle = under ? c.onInkMuted : c.muted;
+        ctx.fillText('LOADING', cx, cy + size * 0.36 + 34 + sink);
+        if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+        ctx.globalAlpha = 1;
+      }
       const m = this.mark; // drawn exactly over the header's AJ mark: the shared element
       if (m) {
         ctx.beginPath(); ctx.roundRect(m.x, m.y, m.w, m.h, 10);
@@ -583,12 +536,10 @@ export default class Tide {
         ctx.fillText('AJ', m.x + m.w / 2, m.y + m.h / 2 + 0.5);
       }
     };
-    paint(false);
+    if (abovePaper) paint(false);
     ctx.save();
     this.region(f, 1); ctx.clip();
     paint(true);
     ctx.restore();
-    this.line((x) => f(x) + 4);
-    ctx.lineWidth = 1.5; ctx.strokeStyle = c.inkGlint; ctx.stroke();
   }
 }

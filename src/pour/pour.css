@@ -1,62 +1,80 @@
-/* Pour scroll: the tide layer, the header gauge and the still fallback.
-   One liquid per theme, used three ways: at full strength in the preloader, diluted as the
-   live tide behind the page, and frozen on the footer's top edge when motion is off.
+/* Pour scroll — the page fills like a glass as you read.
 
-   Light: the page's own ink (#15171c, the text colour) poured into the paper.
-   Dark: a deep cobalt-navy from the accent family. Not near-black (invisible on this page)
-   and not cream (a full-screen cream fill would flash a dark-adapted eye).
+   The ink is full strength. It sits BEHIND the content (canvas at z -1 inside the isolated
+   home page), and each page section is blended onto it with mix-blend-mode: difference.
+   For that to read normally on paper, every colour inside a section is ENCODED so that
+   |encoded − paper| = the real colour (light: encoded = paper − colour; dark: colour + paper).
+   On paper you see exactly today's palette; under the ink the same pixels invert:
 
-   The tide sits UNDER the content (z 1, page shells at z 2), so it can only tint the page
-   background. Measured worst cases with it (WCAG, text on the tinted page):
-   light muted 4.87:1, coral 4.70:1; dark muted 6.0:1 with the caustic streaks at peak.
-   Cards, chips and the demo console are opaque and never tinted. */
+     light (ink #15171c)            on paper         under the ink
+     text    #15171c → enc #e1ded5   16.4:1           #ccc7b9 10.6:1
+     dim     #3b414d → enc #bbb4a4    9.4:1           #a69d88  6.7:1
+     muted   #525c6e → enc #a49983    6.2:1           #8f8267  4.7:1  (muted is a step darker
+                                                                     than main's #5b6578 here,
+                                                                     which falls to 4.2:1 inked)
+     accent  #2b4bc4 → enc #cbaa2d    6.6:1           gold #b69311 6.1:1
+
+     dark (ink = cream #ebe6da)
+     text    #f2f1ec → enc #fefefc   17.2:1           #131822 14.3:1
+     dim     #c9ccd3 → enc #d5d9e3   12.1:1           #160d09 15.4:1
+     muted   #9aa1ae → enc #a6aebe    7.5:1           #45381c  9.2:1
+     accent  #8ea6ff → enc #9ab3ff    8.2:1           #513325  9.1:1
+
+   The page is monochrome in this concept, with one accent: cobalt in the air, gold in the
+   ink. Teal and coral would flip to pink and cyan under the ink, so healthy and incident
+   figures keep their text labels and lose their hue here. Pure white cannot be produced by
+   difference over paper, so cards lose their white fill and keep their hairline (the encoded
+   #000 is "transparent": it renders as whatever is behind it).
+
+   The header is not blended; the ink never rises above it. */
 
 :root,
 [data-theme='dark'] {
-  --pour-ink: #2f3b6e;
-  --pour-tide: rgba(47, 59, 110, 0.24);
-  --pour-meniscus: rgba(163, 180, 255, 0.24);
-  --pour-ink-glint: rgba(242, 241, 236, 0.2);
-  --pour-on-ink: #f2f1ec;
-  --pour-on-ink-muted: #c9ccd3;
-  --pour-mark-under-bg: #f2f1ec;
-  --pour-mark-under-fg: #0c0d10;
-  --pour-drop: rgba(142, 166, 255, 0.32);
-  --pour-bubble-near: rgba(163, 180, 255, 0.3);
-  --pour-bubble-far: rgba(163, 180, 255, 0.14);
-  --pour-caustic-alpha: 0.1;
+  --pour-ink: #ebe6da;
+  --pour-meniscus: rgba(12, 13, 16, 0.16);
+  --pour-on-ink: #0c0d10;
+  --pour-on-ink-muted: #4a4c52;
+  --pour-mark-under-bg: #0c0d10;
+  --pour-mark-under-fg: #ebe6da;
+  --pour-film-0: rgba(235, 230, 218, 0);
+  --pour-film-1: rgba(235, 230, 218, 0.22);
+  --pour-drop: #ebe6da;
+  --pour-bubble-near: rgba(12, 13, 16, 0.22);
+  --pour-bubble-far: rgba(12, 13, 16, 0.1);
+  --pour-caustic-alpha: 0;
+  --pour-still-text: #131822;
+  --pour-still-muted: #45381c;
+  --pour-still-accent: #513325;
 }
 
 [data-theme='light'] {
   --pour-ink: #15171c;
-  --pour-tide: rgba(21, 23, 28, 0.05);
-  --pour-meniscus: rgba(21, 23, 28, 0.13);
-  --pour-ink-glint: rgba(246, 245, 241, 0.16);
+  --pour-meniscus: rgba(246, 245, 241, 0.22);
   --pour-on-ink: #f6f5f1;
   --pour-on-ink-muted: #b9bcc4;
   --pour-mark-under-bg: #f6f5f1;
   --pour-mark-under-fg: #15171c;
-  --pour-drop: rgba(21, 23, 28, 0.18);
-  --pour-bubble-near: rgba(21, 23, 28, 0.17);
-  --pour-bubble-far: rgba(21, 23, 28, 0.08);
-  --pour-caustic-alpha: 0.5;
+  --pour-film-0: rgba(21, 23, 28, 0);
+  --pour-film-1: rgba(21, 23, 28, 0.24);
+  --pour-drop: #15171c;
+  --pour-bubble-near: rgba(246, 245, 241, 0.3);
+  --pour-bubble-far: rgba(246, 245, 241, 0.13);
+  --pour-caustic-alpha: 0.07;
+  --pour-still-text: #ccc7b9;
+  --pour-still-muted: #8f8267;
+  --pour-still-accent: #d9b23a;
 }
 
 /* --- Layering ------------------------------------------------------------------------ */
 .portfolio-home {
   position: relative;
   isolation: isolate;
-}
-
-.portfolio-home main .page-shell,
-.portfolio-home .site-footer > .page-shell {
-  position: relative;
-  z-index: 2;
+  background: var(--bg); /* painted inside the group, so the blend has paper to work against */
 }
 
 .pour-tide {
   position: fixed;
-  z-index: 1;
+  z-index: -1;
   inset: 0 0 auto;
   display: block;
   width: 100%;
@@ -65,8 +83,8 @@
   pointer-events: none;
 }
 
-/* The preloader covers the header too, and takes the clicks meant for a page the visitor
-   cannot see yet (any click, key, wheel or touch hurries it along). */
+/* The preloader covers everything, header included, and takes the clicks meant for a page the
+   visitor cannot see yet (any click, key, wheel or touch hurries it along). */
 .pour-tide:is([data-mode='preload'], [data-mode='drain']) {
   z-index: 200;
 }
@@ -75,29 +93,159 @@
   pointer-events: auto;
 }
 
-/* --- Header gauge ---------------------------------------------------------------------- */
-.pour-gauge {
+/* --- The encoded palette + the blend (live tide only) ---------------------------------- */
+.portfolio-home[data-pour='live'] :is(main > section, .site-footer) {
+  mix-blend-mode: difference;
+  --bg: #000;
+  --surface: #000;
+  --grid-dot: transparent;
+  --shadow: none;
+}
+
+[data-theme='light'] .portfolio-home[data-pour='live'] :is(main > section, .site-footer) {
+  --text: #e1ded5;
+  --dim: #bbb4a4;
+  --muted: #a49983;
+  --accent: #cbaa2d;
+  --on-accent: #000;
+  --line: #15171c;
+  --surface2: #08090b;
+  --ok: #e1ded5;
+  --bad: #e1ded5;
+  --tone-amber: #e1ded5;
+  --ok-soft: color-mix(in srgb, #e1ded5 8%, transparent);
+  --bad-soft: color-mix(in srgb, #e1ded5 8%, transparent);
+  --accent-soft: color-mix(in srgb, #cbaa2d 10%, transparent);
+  --neutral-soft: color-mix(in srgb, #e1ded5 8%, transparent);
+}
+
+[data-theme='dark'] .portfolio-home[data-pour='live'] :is(main > section, .site-footer) {
+  --text: #fefefc;
+  --dim: #d5d9e3;
+  --muted: #a6aebe;
+  --accent: #9ab3ff;
+  --on-accent: #000;
+  --line: #333843;
+  --surface: #21242c;
+  --surface2: #282c36;
+  --ok: #fefefc;
+  --bad: #fefefc;
+  --tone-amber: #fefefc;
+  --ok-soft: color-mix(in srgb, #fefefc 8%, transparent);
+  --bad-soft: color-mix(in srgb, #fefefc 8%, transparent);
+  --accent-soft: color-mix(in srgb, #9ab3ff 10%, transparent);
+  --neutral-soft: color-mix(in srgb, #fefefc 8%, transparent);
+}
+
+/* Monochrome everywhere in this concept (also when the tide is still), so the page doesn't
+   change character between motion settings. */
+.portfolio-home :is(.dot--ok) {
+  background: currentColor;
+}
+
+/* --- Hero: one column, the headline at prototype scale ------------------------------- */
+.portfolio-home .hero {
+  display: flex;
+  min-height: calc(100svh - 4.5rem);
+  align-items: center;
+  background-image: none;
+  padding-top: 0;
+}
+
+.portfolio-home .hero-grid {
+  display: block;
+  width: min(100%, var(--container));
+  padding-top: clamp(2rem, 5vh, 3.5rem);
+  padding-bottom: clamp(4.5rem, 12vh, 7rem); /* the foot of the first screen stays clear for the ink */
+}
+
+.portfolio-home .hero-copy {
+  max-width: 68rem;
+}
+
+.portfolio-home .hero-title {
+  max-width: 19ch;
+  font-size: clamp(2.6rem, 1.2rem + 4.6vw, 5.5rem);
+  letter-spacing: -0.04em;
+  line-height: 0.97;
+}
+
+.portfolio-home .hero-lede {
+  max-width: 42rem;
+  margin-top: clamp(1.25rem, 2.5vw, 1.75rem);
+}
+
+.portfolio-home .hero-proof {
+  max-width: 48rem;
+  margin-top: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.portfolio-home .hero-proof b {
+  font-size: clamp(1.875rem, 1.25rem + 2.2vw, 3rem);
+}
+
+/* --- Skills as type -------------------------------------------------------------------- */
+.type-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--dim);
+  font-size: clamp(1.0625rem, 0.95rem + 0.45vw, 1.3125rem);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.type-tools--primary {
+  gap: 0.2rem clamp(1.25rem, 2.6vw, 2.5rem);
+  margin-bottom: clamp(1.25rem, 2.5vw, 2rem);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: clamp(1.875rem, 1.2rem + 2.6vw, 3.5rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+}
+
+.type-practices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+  margin: clamp(1.75rem, 3vw, 2.5rem) 0 0;
+  border-top: 1px solid var(--line);
+  padding-top: 1.25rem;
+  color: var(--muted);
+}
+
+/* --- Tilt button (iOS-style browsers only) ---------------------------------------------- */
+.pour-tilt {
   display: inline-flex;
   min-width: 44px;
   min-height: 44px;
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  border: 0;
+  border: 1px solid var(--line);
   border-radius: 999px;
-  background: none;
-  padding: 0 0.5rem;
-  color: var(--muted);
+  background: var(--surface);
+  padding: 0 0.75rem;
+  color: var(--text);
+  cursor: pointer;
   font-family: 'IBM Plex Mono', monospace;
   font-size: var(--t-label);
-  font-variant-numeric: tabular-nums;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  line-height: 1;
-  white-space: nowrap;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
-.pour-gauge__glass {
+.pour-tilt:hover {
+  border-color: var(--muted);
+}
+
+.pour-tilt__glass {
   position: relative;
   width: 10px;
   height: 14px;
@@ -108,78 +256,46 @@
   border-radius: 0 0 3px 3px;
 }
 
-.pour-gauge__glass i {
+.pour-tilt__glass i {
   position: absolute;
-  inset: 0;
+  inset: 45% 0 0;
   background: currentColor;
-  transform: scaleY(var(--pour-fill, 0.06));
-  transform-origin: 50% 100%;
 }
 
-button.pour-gauge {
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--text);
-  cursor: pointer;
-}
-
-button.pour-gauge:hover {
-  border-color: var(--muted);
-}
-
-.pour-gauge__tilt {
-  border-left: 1px solid var(--line);
-  padding-left: 0.45rem;
-  color: var(--accent);
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-/* Small phones: the readout yields to the nav buttons; the Tilt button keeps its glass and label. */
-@media (max-width: 379px) {
-  button.pour-gauge .pour-gauge__value {
-    display: none;
-  }
-
-  button.pour-gauge .pour-gauge__tilt {
-    border-left: 0;
-    padding-left: 0;
-  }
-}
-
-@media (max-width: 359px) {
-  .pour-gauge:not(button) {
-    display: none;
-  }
-}
-
-/* --- Still fallback (reduced motion, forced colours off, low-end, Save-Data, over budget) --
-   The page's end state, composed: the contact footer sits in the tide, under a frozen
-   Motion Prompt #165 surface (tide-still.svg, generated by tools/assets/pour-scroll). */
+/* --- Still (reduced motion, forced colours, low-end, Save-Data, over budget) ------------
+   No canvas and no blend: the page's end state, composed. The contact footer sits in the ink
+   under a frozen Motion Prompt #165 surface (tide-still.svg, tools/assets/pour-scroll). */
 .portfolio-home[data-pour='still'] .site-footer {
   position: relative;
+  margin-top: 40px;
+  background: var(--pour-ink);
+  --text: var(--pour-still-text);
+  --dim: var(--pour-still-text);
+  --muted: var(--pour-still-muted);
+  --accent: var(--pour-still-accent);
+  --line: color-mix(in srgb, var(--pour-still-text) 22%, transparent);
+  color: var(--text);
 }
 
 .portfolio-home[data-pour='still'] .site-footer::before {
   position: absolute;
-  z-index: 1;
-  inset: -40px 0 0;
-  background: var(--pour-tide);
-  -webkit-mask:
-    url('./tide-still.svg') 0 0 / 3300px 40px repeat-x,
-    linear-gradient(#000, #000) 0 40px / 100% 100% no-repeat;
-  mask:
-    url('./tide-still.svg') 0 0 / 3300px 40px repeat-x,
-    linear-gradient(#000, #000) 0 40px / 100% 100% no-repeat;
+  inset: -40px 0 auto;
+  height: 41px;
+  background: var(--pour-ink);
+  -webkit-mask: url('./tide-still.svg') 0 0 / 3300px 40px repeat-x;
+  mask: url('./tide-still.svg') 0 0 / 3300px 40px repeat-x;
   pointer-events: none;
   content: '';
 }
 
 @media (forced-colors: active) {
   .pour-tide,
-  .portfolio-home .site-footer::before,
-  .pour-gauge:not(button) {
+  .portfolio-home .site-footer::before {
     display: none;
+  }
+
+  .portfolio-home[data-pour='still'] .site-footer {
+    background: Canvas;
+    color: CanvasText;
   }
 }

@@ -2,7 +2,6 @@ import { useSyncExternalStore } from 'react';
 
 // Tiny shared state for the Pour layer: whether the intro (preloader → handoff) is done,
 // whether the live tide is running, and whether the phone can be asked for tilt.
-// The FILL readout is written straight to the DOM by the tide, never through React.
 
 export const SESSION_KEY = 'aj-preloader-pour-scroll';
 const BOT = /bot|crawl|spider|slurp|lighthouse|headless|prerender|preview|facebookexternalhit|embedly|whatsapp|telegram|skype/i;
@@ -36,13 +35,24 @@ function decidePreloader() {
 }
 
 const planned = decidePreloader();
-let state = { intro: planned ? 'pending' : 'done', live: false, tilt: 'none' };
+let state = { intro: planned ? 'pending' : 'done', live: false, tilt: 'none', drain: null };
+
+const inverseEIOs = (v) => (v < 0.5 ? Math.sqrt(v / 2) : 1 - Math.sqrt(2 * (1 - v)) / 2);
+
+// When the draining surface passes the middle of an element (ms after the drain started).
+// The hero's staggered items use it so each one rises out of the ink as the ink leaves it,
+// instead of all waiting for the end. The drain moves on #019's quadratic ease-in-out.
+export function surfacePassesAt(el, drain) {
+  if (!el || !drain) return 0;
+  const r = el.getBoundingClientRect();
+  const v = (r.top + r.height * 0.5 - drain.fromY) / (drain.toY - drain.fromY);
+  return Math.max(0, Math.min(1, inverseEIOs(Math.max(0, Math.min(1, v))))) * drain.ms;
+}
 const listeners = new Set();
 
 export const pourStore = {
   planned,
   engine: null,
-  gauge: null, // { root, value } DOM nodes of the header readout
   get: () => state,
   set(patch) {
     state = { ...state, ...patch };
