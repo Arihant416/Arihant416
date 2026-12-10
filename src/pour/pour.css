@@ -8,7 +8,7 @@
 
    The tide sits UNDER the content (z 1, page shells at z 2), so it can only tint the page
    background. Measured worst cases with it (WCAG, text on the tinted page):
-   light muted 4.87:1, coral 4.70:1; dark muted 6.1:1 with the caustic streaks at peak.
+   light muted 4.87:1, coral 4.70:1; dark muted 6.0:1 with the caustic streaks at peak.
    Cards, chips and the demo console are opaque and never tinted. */
 
 :root,
