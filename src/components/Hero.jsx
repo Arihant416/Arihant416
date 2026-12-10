@@ -6,8 +6,8 @@ import { pourStore, surfacePassesAt, usePour } from '../pour/pourStore';
 // `ok` marks a healthy figure (always with its text label).
 const proof = [
   { value: '99.9%+', label: 'platform availability', ok: true },
-  { value: '7M+', label: 'daily requests' },
-  { value: '−55%', label: 'vendor spend' },
+  { value: '7M+', label: 'platform requests per day' },
+  { value: '−55%', label: 'vendor spend across 12 flagship APIs' },
 ];
 
 const EASE = [0.22, 1, 0.36, 1];
@@ -58,11 +58,11 @@ export default function Hero() {
 
           {/* No reveal on the headline: it must paint with the first frame (LCP). */}
           <h1 className="hero-title">
-            I build the shared infrastructure that 200+ production APIs run on.
+            I build the platform behind 200+ production APIs.
           </h1>
 
           <motion.p className="hero-lede" {...item('lede')}>
-            At Perfios, I scale and maintain TotalKYC's core APIs and engineer the shared layer they run on.
+            At Perfios, I build health-aware routing, Redis-backed session handling and deployment tooling for TotalKYC.
           </motion.p>
 
           <motion.ul className="hero-proof" {...item('proof')}>
@@ -76,7 +76,7 @@ export default function Hero() {
 
           <motion.div className="hero-ctas" {...item('ctas')}>
             <a href="#platform" className="hero-link">
-              See the platform
+              Explore the platform work
               <FiArrowDownRight aria-hidden="true" />
             </a>
             <a href="https://github.com/Arihant416" target="_blank" rel="noopener noreferrer" className="hero-link">
@@ -85,6 +85,22 @@ export default function Hero() {
             </a>
           </motion.div>
         </div>
+        <figure className="routing-study">
+          <figcaption>First-attempt success</figcaption>
+          <p>How TotalKYC chooses a route</p>
+          <dl>
+            {[
+              { label: 'Random selection', low: 60, high: 70 },
+              { label: 'Health-aware routing', low: 90, high: 95 },
+            ].map(({ label, low, high }) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{low}–{high}%</dd>
+                <i aria-hidden="true" style={{ '--low': low + '%', '--high': high + '%' }} />
+              </div>
+            ))}
+          </dl>
+        </figure>
       </div>
     </section>
   );
