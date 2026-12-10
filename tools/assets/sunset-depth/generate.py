@@ -54,8 +54,8 @@ PALETTE = {
         "glow": "#f6c48a", "glow_alpha": 0.55, "sky": None, "beacon": None,
     },
     "dark": {
-        "far": "#1b2440", "mid": "#151c33", "near": "#101523",
-        "glow": "#2b3a66", "glow_alpha": 0.7, "sky": ("#101523", "#1a2340"), "beacon": "#ff6a55",
+        "far": "#1c2646", "mid": "#161d37", "near": "#101523",
+        "glow": "#34467a", "glow_alpha": 0.7, "sky": ("#101523", "#26325a"), "beacon": "#ff6a55",
     },
 }
 

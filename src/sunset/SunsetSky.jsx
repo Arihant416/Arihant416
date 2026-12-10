@@ -110,10 +110,11 @@ export default function SunsetSky() {
         const lockY = sceneTop + geo.height * RIDGE + radius * HIDE_RADII;
         const below = Math.max(0, y - lockY);
         y = Math.min(y, lockY);
-        // Over the text columns the body dims (light text over the moon must stay readable);
-        // it is back at full strength once it is down in the scene's sky, where there is no text.
+        // Over the text columns the body dims to a ghost, so muted 13 px labels it passes behind
+        // keep 4.5:1 (worst case: #9aa1ae over the moon's core, #5b6578 over the sun's rim). It
+        // is back at full strength once it is down in the scene's sky, where there is no text.
         const inSky = clamp((y - sceneTop + height * 0.05) / (height * 0.09));
-        const low = isDark ? 0.22 : 0.62;
+        const low = isDark ? 0.12 : 0.16;
         const dim = 1 - (1 - low) * ease(0.04, 0.3, distance) * (1 - inSky);
         opacity = base * dim * (1 - ease(0, height * 0.22, below));
         if (!isDark) ember.style.opacity = (0.9 * ease(0.55, 1, distance)).toFixed(3);

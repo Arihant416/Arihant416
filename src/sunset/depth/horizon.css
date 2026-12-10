@@ -18,11 +18,11 @@
 }
 
 [data-theme='dark'] .portfolio-home {
-  --ridge-far: #1b2440;
-  --ridge-mid: #151c33;
+  --ridge-far: #1c2646;
+  --ridge-mid: #161d37;
   --ridge-near: var(--sunset-horizon);
-  --horizon-glow: #2b3a66b3;
-  --horizon-sky-low: #1a2340;
+  --horizon-glow: #34467ab3;
+  --horizon-sky-low: #26325a;
 }
 
 .sunset-horizon {
