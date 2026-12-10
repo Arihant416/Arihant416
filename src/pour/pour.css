@@ -79,7 +79,7 @@
 }
 
 /* --- The encoded palette + the blend (live tide only) ---------------------------------- */
-.portfolio-home[data-pour='live'] :is(main > section, .site-footer) {
+.portfolio-home[data-pour='live'] :is(main > section:not(#projects), #projects .section-head, #projects .lab-story, #projects .project-also, .site-footer) {
   mix-blend-mode: difference;
   --bg: #000;
   --surface: #000;
@@ -87,7 +87,7 @@
   --shadow: none;
 }
 
-[data-theme='light'] .portfolio-home[data-pour='live'] :is(main > section, .site-footer) {
+[data-theme='light'] .portfolio-home[data-pour='live'] :is(main > section:not(#projects), #projects .section-head, #projects .lab-story, #projects .project-also, .site-footer) {
   --text: #e1ded5;
   --dim: #bbb4a4;
   --muted: #a49983;
@@ -104,7 +104,7 @@
   --neutral-soft: color-mix(in srgb, #e1ded5 8%, transparent);
 }
 
-[data-theme='dark'] .portfolio-home[data-pour='live'] :is(main > section, .site-footer) {
+[data-theme='dark'] .portfolio-home[data-pour='live'] :is(main > section:not(#projects), #projects .section-head, #projects .lab-story, #projects .project-also, .site-footer) {
   --text: #fefefc;
   --dim: #d5d9e3;
   --muted: #afb7c6;
@@ -254,4 +254,29 @@
     background: Canvas;
     color: CanvasText;
   }
+}
+
+/* Blend the project story independently so the console keeps its native theme. */
+.portfolio-home #projects .section--lab { background-image: none; }
+.demo-question { margin: 0 0 1rem; color: var(--text); font-size: 1.25rem; }
+.routing-study { max-width: 30rem; margin: 2rem 0 0; border-top: 2px solid var(--text); padding-top: 1rem; color: var(--text); }
+.routing-study figcaption { font-size: 1.25rem; font-weight: 650; }
+.routing-study p { margin: .25rem 0 1.35rem; color: var(--dim); }
+.routing-study dl { display: grid; gap: 1rem; margin: 0; }
+.routing-study dl > div { display: grid; grid-template-columns: 1fr auto; gap: .4rem; align-items: baseline; }
+.routing-study dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 650; }
+.routing-study i {
+  grid-column: 1 / -1;
+  height: .45rem;
+  background: linear-gradient(to right, currentColor var(--low), transparent var(--low), transparent var(--high), var(--line) var(--high)),
+    repeating-linear-gradient(135deg, currentColor 0 1px, transparent 1px 3px);
+}
+.routing-study dl > div:last-child i { color: var(--accent); }
+@media (min-width: 900px) {
+  .portfolio-home .hero-grid { display: grid; grid-template-columns: 1.3fr 1fr; align-items: center; gap: clamp(3rem, 7vw, 7rem); }
+  .routing-study { width: 100%; margin: 0; }
+}
+@media (max-width: 359px) {
+  .portfolio-home .hero-proof { grid-template-columns: 1fr; gap: .5rem; }
+  .portfolio-home .hero-proof li { display: grid; grid-template-columns: 5rem 1fr; align-items: baseline; }
 }

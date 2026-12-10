@@ -8,7 +8,7 @@ import { pourStore } from '../pour/pourStore';
 const NAV = [
   { label: 'Platform', href: '#platform' },
   { label: 'Projects', href: '#projects' },
-  { label: 'Work', href: '#experience' },
+  { label: 'Experience', href: '#experience' },
   { label: 'Skills', href: '#skills' },
   { label: 'Recommendations', href: '#recommendations' },
   { label: 'Contact', href: '#contact' },

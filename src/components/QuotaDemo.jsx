@@ -79,8 +79,9 @@ export default function QuotaDemo({ flow }) {
 
   return (
     <div className="demo">
+      <h4 className="demo-question">Can a retry charge you twice?</h4>
       <div className="demo-top">
-        <p className="card-name">Try it · limit {LIMIT}</p>
+        <p className="card-name">Quota limit {LIMIT}</p>
         <p className="meter">
           <span>usage</span>
           <span className="meter-cells" aria-hidden="true">
@@ -96,6 +97,8 @@ export default function QuotaDemo({ flow }) {
         <button type="button" className="btn btn-sm" onClick={batch}>Send batch of {BATCH}</button>
         <button type="button" className="link-button" onClick={reset}>Reset</button>
       </div>
+
+      <p className={`demo-result tone-${tone}`} role="status" aria-live="polite">{result}</p>
 
       <figure className="lua-flow" aria-labelledby="lua-flow-title">
         <figcaption id="lua-flow-title" className="kicker">{flow.title}</figcaption>
@@ -116,7 +119,7 @@ export default function QuotaDemo({ flow }) {
         </ol>
       </figure>
 
-      <p className={`demo-result tone-${tone}`} role="status" aria-live="polite">{result}</p>
+
 
       {state.log.length > 0 && (
         <ol className="demo-log" aria-label="Last 4 decisions">
