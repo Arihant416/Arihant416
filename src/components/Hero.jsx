@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { FiArrowDownRight, FiArrowUpRight } from 'react-icons/fi';
 import SystemMap from './SystemMap';
+import { useIntroDone } from '../sunset/intro';
 
 // `ok` marks a healthy figure (teal dot, always with its text label).
 const proof = [
@@ -9,20 +10,23 @@ const proof = [
   { value: '−55%', label: 'vendor spend' },
 ];
 
-const reveal = (delay, reduceMotion) => ({
+// Held at its start while the sunrise preloader is up, so the stagger plays in the beat after
+// the handoff instead of invisibly underneath it.
+const reveal = (delay, reduceMotion, shown = true) => ({
   initial: reduceMotion ? false : { opacity: 0, y: 16 },
-  animate: { opacity: 1, y: 0 },
+  animate: shown ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 },
   transition: reduceMotion ? { duration: 0 } : { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] },
 });
 
 export default function Hero() {
   const reduceMotion = useReducedMotion();
+  const shown = useIntroDone();
 
   return (
     <section id="top" className="hero">
       <div className="page-shell hero-grid">
         <div className="hero-copy">
-          <motion.p className="hero-eyebrow" {...reveal(0.05, reduceMotion)}>
+          <motion.p className="hero-eyebrow" {...reveal(0.05, reduceMotion, shown)}>
             Arihant Jain · Senior Backend Engineer · Platform
           </motion.p>
 
@@ -31,11 +35,11 @@ export default function Hero() {
             I build the shared infrastructure that <em>200+ production APIs</em> run on.
           </h1>
 
-          <motion.p className="hero-lede" {...reveal(0.12, reduceMotion)}>
+          <motion.p className="hero-lede" {...reveal(0.12, reduceMotion, shown)}>
             At Perfios, I scale and maintain TotalKYC's core APIs and engineer the shared layer they run on.
           </motion.p>
 
-          <motion.ul className="hero-proof" {...reveal(0.2, reduceMotion)}>
+          <motion.ul className="hero-proof" {...reveal(0.2, reduceMotion, shown)}>
             {proof.map(({ value, label, ok }) => (
               <li key={label}>
                 <b>{value}</b>
@@ -44,7 +48,7 @@ export default function Hero() {
             ))}
           </motion.ul>
 
-          <motion.div className="hero-ctas" {...reveal(0.28, reduceMotion)}>
+          <motion.div className="hero-ctas" {...reveal(0.28, reduceMotion, shown)}>
             <a href="#platform" className="btn btn-primary">
               See the platform
               <FiArrowDownRight aria-hidden="true" />
@@ -56,7 +60,7 @@ export default function Hero() {
           </motion.div>
         </div>
 
-        <motion.div className="hero-map" {...reveal(0.2, reduceMotion)}>
+        <motion.div className="hero-map" {...reveal(0.2, reduceMotion, shown)}>
           <SystemMap />
         </motion.div>
       </div>

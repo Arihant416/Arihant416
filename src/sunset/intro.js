@@ -7,7 +7,8 @@ import { useSyncExternalStore } from 'react';
 // for the handoff instead of playing invisibly under the preloader.
 
 const STORAGE_KEY = 'aj-preloader-sunset-depth';
-const BOT = /bot|crawl|spider|slurp|lighthouse|pagespeed|prerender/i;
+// Crawlers, audits and prerender/screenshot services (HeadlessChrome) never wait on a preloader.
+const BOT = /bot|crawl|spider|slurp|lighthouse|pagespeed|prerender|headless/i;
 
 let decision;
 let done = false;

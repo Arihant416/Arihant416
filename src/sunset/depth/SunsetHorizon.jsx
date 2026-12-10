@@ -185,7 +185,10 @@ export default function SunsetHorizon() {
 
     const onOrientation = (event) => {
       if (event.gamma == null || event.beta == null) return;
-      sp.gyro = true;
+      if (!sp.gyro) {
+        sp.gyro = true;
+        setTiltAsk(false);
+      }
       // Slowly re-centre on however the phone is being held (approved prototype).
       if (sp.b0 == null) sp.b0 = event.beta;
       else sp.b0 += (event.beta - sp.b0) * 0.004;
@@ -194,9 +197,13 @@ export default function SunsetHorizon() {
       request();
     };
 
-    const canTilt = touch.matches && Orientation && gyroAllowed();
+    // Phones: listen to the gyroscope straight away where the permissions policy allows it.
+    // Where the browser also has requestPermission (iOS), data only arrives after an explicit
+    // tap, so the Tilt button is offered only if a second passes on screen with no data:
+    // Android never sees it, and a device that can never send data is not asked.
+    const canTilt = Boolean(touch.matches && Orientation && gyroAllowed());
     const asksPermission = canTilt && typeof Orientation.requestPermission === 'function';
-    let tiltGranted = canTilt && !asksPermission;
+    let askTimer = 0;
 
     function listen(on) {
       if (on === listening) return;
@@ -208,22 +215,22 @@ export default function SunsetHorizon() {
       window[method]('pointerup', onPointerUp, { passive: true });
       window[method]('pointercancel', onPointerUp, { passive: true });
       document.documentElement[method]('pointerout', onLeave, { passive: true });
-      if (tiltGranted) window[method]('deviceorientation', onOrientation);
+      if (canTilt) window[method]('deviceorientation', onOrientation);
+      window.clearTimeout(askTimer);
+      if (on && asksPermission && !sp.gyro) {
+        askTimer = window.setTimeout(() => {
+          if (!sp.gyro && !stopped) setTiltAsk(true);
+        }, 1000);
+      }
     }
 
     // iOS: only an explicit tap may ask for the gyroscope. The button calls this directly from
     // its click handler (a user gesture); whatever the answer, it goes away.
     tiltRef.current = () => {
       setTiltAsk(false);
-      Orientation.requestPermission()
-        .then((state) => {
-          if (state !== 'granted' || stopped) return;
-          tiltGranted = true;
-          if (listening) window.addEventListener('deviceorientation', onOrientation);
-        })
-        .catch(() => {});
+      // Granted: the listener already attached starts receiving data. Refused: drag + drift.
+      Orientation.requestPermission().catch(() => {});
     };
-    if (asksPermission) setTiltAsk(true);
 
     function measure() {
       band = measureBand(root);
@@ -260,6 +267,7 @@ export default function SunsetHorizon() {
     for (const section of page.querySelectorAll('main > section')) resize.observe(section);
 
     return () => {
+      window.clearTimeout(askTimer);
       observer.disconnect();
       resize.disconnect();
       stop();

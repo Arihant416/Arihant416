@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { FiArrowUpRight, FiFileText, FiMenu, FiMoon, FiSun, FiX } from 'react-icons/fi';
 import { useTheme } from '../context/ThemeContext';
 import AppLink from './AppLink';
+import { useIntroDone } from '../sunset/intro';
 
 const NAV = [
   { label: 'Platform', href: '#platform' },
@@ -41,6 +42,7 @@ export default function Header() {
   const navRef = useRef(null);
   const { isDark, toggleTheme } = useTheme();
   const reduceMotion = useReducedMotion();
+  const introDone = useIntroDone();
 
   useEffect(() => {
     let animationFrame;
@@ -92,7 +94,7 @@ export default function Header() {
         className="spatial-nav"
         aria-label="Primary navigation"
         initial={reduceMotion ? false : { opacity: 0, y: -12 }}
-        animate={{ opacity: 1, y: 0 }}
+        animate={introDone ? { opacity: 1, y: 0 } : { opacity: 0, y: -12 }}
         transition={reduceMotion ? { duration: 0 } : { duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
       >
         <a href="#top" className="site-brand" aria-label="Arihant Jain, back to top">

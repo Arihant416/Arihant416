@@ -11,6 +11,7 @@ import Testimonials from './components/Testimonials';
 import Footer from './components/Footer';
 import SunsetSky from './sunset/SunsetSky';
 import SunsetHorizon from './sunset/depth/SunsetHorizon';
+import SunsetDawn from './sunset/SunsetDawn';
 
 const BeyondWork = lazy(() => import('./components/BeyondWork'));
 
@@ -51,6 +52,8 @@ export default function App() {
             <section id="recommendations" className="sunset-night"><Testimonials /></section>
           </main>
           <Footer />
+          {/* Sunrise preloader: once per session; its disc becomes the sky's sun. */}
+          <SunsetDawn />
         </div>
       )}
     </ThemeProvider>

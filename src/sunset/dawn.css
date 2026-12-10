@@ -1,0 +1,129 @@
+/* Sunrise preloader (SunsetDawn). Colours sit next to each theme's page background so the
+   blank frame before the app mounts, the preloader and the revealed page are one light. */
+.sunset-dawn {
+  --dawn-top: #e4dfe9;
+  --dawn-mid: #f1e9e3;
+  --dawn-low: #f6f2ec;
+  --dawn-glow: #f3c79a73;
+  --dawn-ink: #15171c;
+  --dawn-dim: #3b414d;
+  --dawn-line: #5b65784d;
+  --dawn-fill: #d9894a;
+  --dawn-ring: #fff6e4e6;
+  --line-y: 46%;
+  position: fixed;
+  z-index: 200;
+  inset: 0;
+  overflow: hidden;
+}
+
+[data-theme='dark'] .sunset-dawn {
+  --dawn-top: #070a12;
+  --dawn-mid: #0d1322;
+  --dawn-low: #111a2d;
+  --dawn-glow: #5e77aa33;
+  --dawn-ink: #f2f1ec;
+  --dawn-dim: #c9ccd3;
+  --dawn-line: #a3b4ff47;
+  --dawn-fill: #a3b4ff;
+  --dawn-ring: #e4ebfae6;
+}
+
+.sunset-dawn[data-phase='handoff'] {
+  pointer-events: none;
+}
+
+/* Everything but the disc. #017: the page appears through a circle growing from the disc, its
+   edge lit by a 7 px ring while it grows (--x, --y, --r, --ring are written per frame). */
+.sunset-dawn__veil {
+  --x: 50%;
+  --y: 50%;
+  --r: 0px;
+  --ring: 0px;
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      circle at var(--x) var(--y),
+      transparent var(--r),
+      var(--dawn-ring) calc(var(--r) + 0.5px),
+      var(--dawn-ring) calc(var(--r) + var(--ring)),
+      transparent calc(var(--r) + var(--ring) + 0.5px)
+    ),
+    radial-gradient(ellipse 46% 30% at 50% var(--line-y), var(--dawn-glow), transparent),
+    linear-gradient(var(--dawn-top), var(--dawn-mid) var(--line-y), var(--dawn-low));
+  mask-image: radial-gradient(circle at var(--x) var(--y), transparent var(--r), #000 calc(var(--r) + 0.5px));
+}
+
+/* The horizon: a hairline across the screen with #089's 180 x 4 bar at its centre, which
+   fills from the sunrise point outward as the real load signals come in. */
+.sunset-dawn__line {
+  position: absolute;
+  top: var(--line-y);
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--dawn-line) 22%, var(--dawn-line) 78%, transparent);
+}
+
+.sunset-dawn__track {
+  position: absolute;
+  top: -1.5px;
+  left: 50%;
+  width: 180px;
+  height: 4px;
+  margin-left: -90px;
+  border-radius: 2px;
+  background: var(--dawn-line);
+}
+
+.sunset-dawn__fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  background: var(--dawn-fill);
+  transform: scaleX(0);
+}
+
+.sunset-dawn__name,
+.sunset-dawn__label {
+  position: absolute;
+  right: 0;
+  left: 0;
+  margin: 0;
+  text-align: center;
+}
+
+.sunset-dawn__name {
+  top: calc(var(--line-y) + 1.75rem);
+  color: var(--dawn-ink);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.sunset-dawn__label {
+  top: calc(var(--line-y) + 4.25rem);
+  color: var(--dawn-dim);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: var(--t-label);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* The disc rises behind the horizon: this layer is clipped at the line until the handoff. */
+.sunset-dawn__rise {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 calc(100% - var(--line-y)) 0);
+}
+
+/* Same element styles as the sky's sun (.sunset-orbit__body), so it lands pixel for pixel. */
+.sunset-dawn__disc {
+  opacity: 1;
+  transform: translate3d(50vw, 120vh, 0);
+  will-change: transform, opacity;
+}
