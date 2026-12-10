@@ -86,8 +86,10 @@ export default function SilkBanner() {
       </p>
       {tiltAsk && mode === 'live' && (
         <button type="button" className="silk-tilt" onClick={() => controllerRef.current?.requestTilt()}>
-          <FiSmartphone aria-hidden="true" />
-          Tilt
+          <span>
+            <FiSmartphone aria-hidden="true" />
+            Tilt
+          </span>
         </button>
       )}
     </div>

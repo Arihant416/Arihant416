@@ -112,6 +112,7 @@ export function createController(slot, { onMode, onTiltAsk, intro: useIntro }) {
       parseColor(get(name), [[0.42, 0.3, 0.13, 1], [0.78, 0.62, 0.34, 1], [0.96, 0.88, 0.66, 1]][i]).slice(0, 3)
     ));
     p.side = Number(get('--silk-light-side')) || 1;
+    p.sheen = Number(get('--silk-sheen')) || 1;
     const l = [0.55 * p.side, -0.45, 0.7];
     const len = Math.hypot(...l);
     p.light = l.map((v) => v / len);
@@ -260,11 +261,14 @@ export function createController(slot, { onMode, onTiltAsk, intro: useIntro }) {
     const b = bannerPose(false);
     const c = curtainFrom.pose;
     const o = curtainFrom.offset;
+    // #121's overshoot goes on the travel only: on a phone the cloth shrinks ~6x, and the
+    // same 4.5 % overshoot on its size would squash the print by a quarter.
+    const size = Math.min(go, 1);
     const pose = {
-      x0: lerp(c.x0, b.x0, go),
+      x0: lerp(c.x0, b.x0, go) + (lerp(c.w, b.w, go) - lerp(c.w, b.w, size)) / 2,
       top: lerp(c.top + BACK_OFF * wind, b.top, go),
-      w: lerp(c.w, b.w, go),
-      h: lerp(c.h, b.h, go),
+      w: lerp(c.w, b.w, size),
+      h: lerp(c.h, b.h, size),
     };
     applyPose(pose, { x: lerp(o.x, 0, go), y: lerp(o.y, 0, go) });
     engine.pose.billow = BILLOW * wind * (1 - smooth(P(p, 0, 0.6)));

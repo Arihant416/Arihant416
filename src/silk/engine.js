@@ -62,6 +62,7 @@ uniform vec3 u_light;
 uniform float u_fold;
 uniform float u_trim;
 uniform float u_dalpha;
+uniform float u_sheen;
 varying vec2 v_uv;
 varying vec3 v_nrm;
 const float TAU = 6.2831853;
@@ -92,7 +93,7 @@ void main() {
   vec3 h = normalize(u_light + vec3(0.0, 0.0, 1.0));
   float spec = pow(max(dot(n, h), 0.0), ${f(SHADE.shine)}) - pow(h.z, ${f(SHADE.shine)});
   // Embroidered thread is matte: no sheen on the lettering.
-  float s = 0.5 + 0.5 * (${f(SHADE.kd)} * diff + ${f(SHADE.ks)} * spec * (1.0 - ta));
+  float s = 0.5 + 0.5 * u_sheen * (${f(SHADE.kd)} * diff + ${f(SHADE.ks)} * spec * (1.0 - ta));
   float pocket = 1.0 - step(${f(SHADE.pocket)}, px.y);
   float stitch = (1.0 - smoothstep(0.35, 1.0, abs(px.y - ${f(SHADE.stitch)})))
     * step(mod(px.x, 8.0), 4.8) * step(6.0, px.x) * step(px.x, u_size.x - 6.0);
@@ -331,6 +332,7 @@ export function createSilk(canvas, { cols, rows }) {
     shadow: [0.36, 0.19, 0.12, 0.22],
     brass: [[0.42, 0.3, 0.13], [0.78, 0.62, 0.34], [0.96, 0.88, 0.66]],
     side: 1,
+    sheen: 1,
   };
   const hover = { x: 0, y: 0, vx: 0, vy: 0, in: false };
   const grab = { index: -1, x: 0, y: 0, z: 14 };
@@ -594,6 +596,7 @@ export function createSilk(canvas, { cols, rows }) {
     gl.uniform1f(loc.u_fold, look.fold);
     gl.uniform1f(loc.u_trim, look.trim);
     gl.uniform1f(loc.u_dalpha, look.designAlpha);
+    gl.uniform1f(loc.u_sheen, palette.sheen);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, designTex);
     gl.uniform1i(loc.u_design, 0);
