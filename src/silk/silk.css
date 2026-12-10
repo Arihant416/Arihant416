@@ -30,20 +30,20 @@
 /* --- Slot --------------------------------------------------------------------------- */
 .silk {
   position: relative;
-  height: clamp(7.75rem, 22vw + 2.5rem, 10rem);
+  width: min(100%, 36rem);
+  height: clamp(6.75rem, 14vw + 3rem, 8.5rem);
   container-type: inline-size;
   -webkit-user-select: none;
   user-select: none;
   touch-action: pan-y;
 }
 
-@media (min-width: 1000px) {
-  .silk {
-    width: min(100%, 26rem);
-    height: auto;
-    margin-inline: auto;
-    aspect-ratio: 4 / 5;
-  }
+/* The full banner (Beyond Work): portrait, as tall as it is wide plus a quarter. */
+.silk--full {
+  width: min(100%, 26rem);
+  height: auto;
+  margin-inline: auto;
+  aspect-ratio: 4 / 5;
 }
 
 .silk--live {
@@ -114,10 +114,8 @@
   content: '';
 }
 
-@media (min-width: 1000px) {
-  .silk-cloth::after {
-    background-image: url('./assets/silk-still-portrait.webp?no-inline');
-  }
+.silk--full .silk-cloth::after {
+  background-image: url('./assets/silk-still-portrait.webp?no-inline');
 }
 
 /* The still is lit from the sun's side; at night the moon is on the other side. */
@@ -188,27 +186,25 @@
   white-space: nowrap;
 }
 
-@media (min-width: 1000px) {
-  .silk-label {
-    top: auto;
-    bottom: calc(clamp(1.5rem, 8.5cqw, 2.25rem) + 12px);
-    left: calc(22px + clamp(1.5rem, 8cqw, 2.25rem));
-    gap: 1.125rem;
-  }
+.silk--full .silk-label {
+  top: auto;
+  bottom: calc(clamp(1.5rem, 8.5cqw, 2.25rem) + 12px);
+  left: calc(22px + clamp(1.5rem, 8cqw, 2.25rem));
+  gap: 1.125rem;
+}
 
-  .silk-label::before {
-    order: 0;
-    width: 28px;
-    height: 1.5px;
-    margin-bottom: -0.375rem;
-    background: currentColor;
-    content: '';
-  }
+.silk--full .silk-label::before {
+  order: 0;
+  width: 28px;
+  height: 1.5px;
+  margin-bottom: -0.375rem;
+  background: currentColor;
+  content: '';
+}
 
-  .silk-label__name {
-    font-size: min(5.75rem, calc((100cqw - 44px) * 0.215));
-    line-height: 0.92;
-  }
+.silk--full .silk-label__name {
+  font-size: min(5.75rem, calc((100cqw - 44px) * 0.215));
+  line-height: 0.92;
 }
 
 /* Live: the cloth prints the label; the DOM copy stays in place for assistive tech. */

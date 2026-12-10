@@ -23,11 +23,16 @@ function canAnimate() {
 //
 // Modes: 'static' (still + DOM label), 'pending' (empty: the curtain is about to land here),
 // 'live' (the cloth canvas is docked in .silk-stage).
-export default function SilkBanner() {
+//
+// Variants (an audit found the full banner pushed the platform diagram to y = 931 on a
+// 430 x 932 phone): 'plate', a shallow landscape nameplate, is the homepage's; 'full', the
+// tall draggable banner, lives on /beyond-work, where visitors have chosen to explore. Only
+// the homepage plate takes part in the curtain intro (`withIntro`).
+export default function SilkBanner({ variant = 'plate', withIntro = true }) {
   const slotRef = useRef(null);
   const controllerRef = useRef(null);
   const { isDark } = useTheme();
-  const [withCurtain] = useState(() => introWanted());
+  const [withCurtain] = useState(() => withIntro && introWanted());
   const [mode, setMode] = useState(() => (withCurtain && canAnimate() ? 'pending' : 'static'));
   const [tiltAsk, setTiltAsk] = useState(false);
 
@@ -75,7 +80,7 @@ export default function SilkBanner() {
   }, [isDark]);
 
   return (
-    <div ref={slotRef} className={`silk silk--${mode}`}>
+    <div ref={slotRef} className={`silk silk--${mode}${variant === 'full' ? ' silk--full' : ''}`}>
       <div className="silk-rail" aria-hidden="true" />
       <div className="silk-cloth" aria-hidden="true" />
       <div className="silk-stage" />

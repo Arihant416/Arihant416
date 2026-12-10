@@ -1,3 +1,4 @@
+import SilkBanner from '../silk/SilkBanner';
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { FiArrowDown, FiArrowLeft, FiArrowUpRight, FiMoon, FiSearch, FiSun } from 'react-icons/fi';
 import { useTheme } from '../context/ThemeContext';
@@ -174,6 +175,13 @@ export default function BeyondWork() {
       <BeyondHeader />
       <main>
         <RewatchSpotlight />
+
+        {/* The full silk banner: on the homepage it is a shallow nameplate; here, where
+            visitors have come to explore, it hangs at full length and can be pulled. */}
+        <section className="bw-silk bw-width" aria-label="Name banner">
+          <SilkBanner variant="full" withIntro={false} />
+          <p className="bw-silk-note">Pull the silk. It settles back on its rail.</p>
+        </section>
 
         <section className="bw-section bw-width" aria-labelledby="more-rewatches-title">
           <header className="bw-section-heading">

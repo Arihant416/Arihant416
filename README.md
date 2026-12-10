@@ -2,7 +2,7 @@
 
 **Senior Backend Engineer · Distributed Systems & Platform Infrastructure · Python · AWS**
 
-I build the shared infrastructure that 200+ production APIs run on. I work at Perfios, where I scale and maintain the core APIs of TotalKYC, an identity-verification platform.
+I build the platform behind 200+ production APIs. I work at Perfios, where I scale and maintain the core APIs of TotalKYC, an identity-verification platform.
 
 ---
 

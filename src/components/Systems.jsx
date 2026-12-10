@@ -2,7 +2,6 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { workExperience } from '../data/experience';
 import { itemIn } from './motionPresets';
 import { keepRanges } from './text';
-import SystemMap from './SystemMap';
 
 // The three shared systems under TotalKYC, laid out as a ledger: the result at display
 // size on the left, the story on the right. They come from the role flagged
@@ -16,17 +15,10 @@ export default function Systems() {
   return (
     <div className="section">
       <div className="page-shell">
-        {/* The platform map moved here from the hero (the silk banner took that slot): it
-            draws exactly what this section's title names, so it introduces the ledger. */}
-        <div className="systems-head">
-          <header className="section-head">
-            <p className="kicker">What I built</p>
-            <h2 className="section-title">The shared pieces under TotalKYC, and what they changed.</h2>
-          </header>
-          <motion.div className="systems-map" {...itemIn(0, reduceMotion)}>
-            <SystemMap />
-          </motion.div>
-        </div>
+        <header className="section-head">
+          <p className="kicker">What I built</p>
+          <h2 className="section-title">The shared pieces under TotalKYC, and what they changed.</h2>
+        </header>
 
         <ol className="ledger">
           {cardRole.built.map((item, index) => (
