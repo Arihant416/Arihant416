@@ -441,17 +441,23 @@ export function createSilk(canvas, { cols, rows }) {
         const fb = b < cols || b === gi ? 0 : 1;
         const sum = fa + fb;
         if (!sum) continue;
+        // Fabric barely resists a squeeze: between the floor and full length it buckles
+        // toward you instead. Below the floor (45 % across, 85 % down) it resists, so
+        // columns never cross (no mirrored print) and the hem never rides up into the rod.
+        const floor = len * (links[l + 2] ? 0.45 : 0.85);
+        let goal = len;
         if (dist < len) {
-          // Fabric does not push back when squeezed: it buckles toward you instead of
-          // folding through itself. (Stretch is the only thing the links resist.)
-          if (it === ITERATIONS - 1) {
-            const buckle = (len - dist) * BUCKLE;
-            if (fa) pz[a] += buckle;
-            if (fb) pz[b] += buckle;
+          if (dist >= floor) {
+            if (it === ITERATIONS - 1) {
+              const buckle = (len - dist) * BUCKLE;
+              if (fa) pz[a] += buckle;
+              if (fb) pz[b] += buckle;
+            }
+            continue;
           }
-          continue;
+          goal = floor;
         }
-        const diff = (dist - len) / dist / sum;
+        const diff = (dist - goal) / dist / sum;
         if (fa) { px[a] += ex * diff; py[a] += ey * diff; pz[a] += ez * diff; }
         if (fb) { px[b] -= ex * diff; py[b] -= ey * diff; pz[b] -= ez * diff; }
       }
