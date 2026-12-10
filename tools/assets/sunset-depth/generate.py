@@ -230,7 +230,9 @@ def static_svg(theme: str) -> str:
     box = 'x="-4%" y="0" width="108%" height="132%" viewBox="0 0 1600 330" preserveAspectRatio="none"'
     for name, fn in (("far", far_crest), ("mid", mid_crest), ("near", near_crest)):
         body.append(f'<svg {box}><path fill="{pal[name]}" d="{ridge_path(fn)}"/></svg>')
-    # Structures: same box as the live CSS (.sunset-horizon__structures): right edge at 96%,
+    # Structures: the live CSS's desktop box (.sunset-horizon__structures): right edge at 96%,
+    # (Since 2026-12-11 the live box takes the drawing's aspect, which is this same box wherever
+    # the drawing is height-limited; phones draw the still scene from the live layers instead.)
     # half the scene wide, 80% of its height, top at 8.8% so that when the drawing is
     # height-limited (desktop) its base line (0.64 of the box) lands on 0.6 B. On narrow
     # screens meet shrinks it and YMid keeps it on its plinth, which reaches below the crest.

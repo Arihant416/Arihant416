@@ -7,7 +7,7 @@ import { useIntroDone } from '../sunset/intro';
 const proof = [
   { value: '99.9%+', label: 'platform availability', ok: true },
   { value: '7M+', label: 'daily requests' },
-  { value: '−55%', label: 'vendor spend' },
+  { value: '−55%', label: 'vendor spend across 12 flagship APIs' },
 ];
 
 // Held at its start while the sunrise preloader is up, so the stagger plays in the beat after
@@ -32,23 +32,14 @@ export default function Hero() {
 
           {/* No reveal on the headline: it must paint with the first frame (LCP). */}
           <h1 className="hero-title">
-            I build the shared infrastructure that <em>200+ production APIs</em> run on.
+            I build the platform behind <em>200+ production APIs</em>.
           </h1>
 
           <motion.p className="hero-lede" {...reveal(0.12, reduceMotion, shown)}>
-            At Perfios, I scale and maintain TotalKYC's core APIs and engineer the shared layer they run on.
+            At Perfios, I build health-aware routing, Redis-backed session handling and deployment tooling for TotalKYC.
           </motion.p>
 
-          <motion.ul className="hero-proof" {...reveal(0.2, reduceMotion, shown)}>
-            {proof.map(({ value, label, ok }) => (
-              <li key={label}>
-                <b>{value}</b>
-                <span>{ok && <i className="dot dot--ok" aria-hidden="true" />}{label}</span>
-              </li>
-            ))}
-          </motion.ul>
-
-          <motion.div className="hero-ctas" {...reveal(0.28, reduceMotion, shown)}>
+          <motion.div className="hero-ctas" {...reveal(0.2, reduceMotion, shown)}>
             <a href="#platform" className="btn btn-primary">
               See the platform
               <FiArrowDownRight aria-hidden="true" />
@@ -58,6 +49,15 @@ export default function Hero() {
               <FiArrowUpRight aria-hidden="true" />
             </a>
           </motion.div>
+
+          <motion.ul className="hero-proof" {...reveal(0.28, reduceMotion, shown)}>
+            {proof.map(({ value, label, ok }) => (
+              <li key={label}>
+                <b>{value}</b>
+                <span>{ok && <i className="dot dot--ok" aria-hidden="true" />}{label}</span>
+              </li>
+            ))}
+          </motion.ul>
         </div>
 
         <motion.div className="hero-map" {...reveal(0.2, reduceMotion, shown)}>

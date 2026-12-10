@@ -37,6 +37,18 @@
   --horizon-room: clamp(9rem, 28svh, 16rem);
 }
 
+/* Phones: a shorter scene and a shorter pin. At 430 x 932 the scene and its room were 554px,
+   the longest stretch of the page without content; now 386px, so Experience arrives sooner. */
+@media (max-width: 700px) {
+  .sunset-horizon {
+    --horizon-h: clamp(11rem, 26svh, 16rem);
+  }
+
+  .sunset-horizon[data-mode='live'] {
+    --horizon-room: clamp(6rem, 16svh, 9rem);
+  }
+}
+
 [data-theme='dark'] .sunset-horizon {
   background: var(--sunset-horizon);
 }
@@ -64,6 +76,7 @@
 
 .sunset-horizon__scene {
   z-index: 3;
+  container-type: inline-size; /* cqw below: the structures box is sized from the scene width */
   touch-action: pan-y;
 }
 
@@ -109,15 +122,20 @@
   mask: url('./horizon-near.svg') 0 0 / 100% 100% no-repeat;
 }
 
-/* Data-centre roofline and radio mast: right half of the scene, drawn "contain", anchored
-   right and centred, so on desktop its base line (0.64 of the drawing) sits on 0.6 x height. */
+/* Data-centre roofline and radio mast. The box has the drawing's own aspect (400 x 250), so
+   `contain` never letterboxes it, and it is placed so the base line (0.64 of the drawing) sits
+   on 0.6 x height, the near ridge's line, at every width. It used to be a fixed 50% x 80% box
+   with the drawing centred in it: on phones the width-limited drawing rose to 0.55 x height
+   and its plinth stood above the ridge like a floating fort. Desktop is unchanged (there the
+   box resolves to the old height-limited size and position). */
 .sunset-horizon__structures,
 .sunset-horizon__beacon {
+  --sw: min(50cqw, calc(var(--horizon-h) * 1.28));
   position: absolute;
-  top: 8.8%;
-  right: 4%;
-  width: 50%;
-  height: 80%;
+  top: calc(var(--horizon-h) * 0.6 - var(--sw) * 0.4);
+  right: 4cqw;
+  width: var(--sw);
+  height: calc(var(--sw) / 1.6);
 }
 
 .sunset-horizon__structures {
@@ -174,6 +192,20 @@
 
 [data-theme='dark'] .sunset-horizon[data-mode='still'] .sunset-horizon__scene {
   background-image: url('./horizon-static-dark.svg');
+}
+
+/* The pre-composed frame letterboxes the structures the old way, so phones draw the still
+   scene from the same layers as the live one (at rest: no script moves them). */
+@media (max-width: 700px) {
+  .sunset-horizon[data-mode='still'] .sunset-horizon__sky,
+  .sunset-horizon[data-mode='still'] .sunset-horizon__art {
+    display: block;
+  }
+
+  .sunset-horizon[data-mode='still'] .sunset-horizon__scene,
+  [data-theme='dark'] .sunset-horizon[data-mode='still'] .sunset-horizon__scene {
+    background: none;
+  }
 }
 
 /* iOS asks before it shares the gyroscope; this button is that explicit tap. */
