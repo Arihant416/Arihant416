@@ -14,7 +14,9 @@ No photos, no third-party images. Outputs (written to src/sunset/depth/):
   horizon-static-light.svg  the whole horizon composed in one file, light palette
   horizon-static-dark.svg   the same, dark palette with the beacon lit
                             (used when motion is off: reduced motion, low-end, Save-Data)
-  grain.webp                96 x 96 tileable film grain (alpha), dithers the dark gradients
+
+The haze is CSS (radial glows in horizon.css and dawn.css), not a raster: a film-grain tile
+was tried on the dark scene and read as sand with a visible edge, so it was dropped.
 
 The silhouettes are pure shape (black on transparent); colour comes from CSS, so one file
 serves both themes. Geometry contract shared with src/sunset/depth/geometry.js and
@@ -37,8 +39,6 @@ from __future__ import annotations
 import math
 import random
 from pathlib import Path
-
-from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "src" / "sunset" / "depth"
@@ -251,22 +251,6 @@ def write(name: str, text: str) -> None:
     print(f"{name:26s} {path.stat().st_size:6d} B")
 
 
-def grain(size: int = 96, seed: int = 2302) -> None:
-    """Half the pixels carry a light or dark speck at 2-9% alpha; the rest are clear."""
-    rnd = random.Random(seed)
-    img = Image.new("LA", (size, size))
-    px = img.load()
-    for y in range(size):
-        for x in range(size):
-            if rnd.random() < 0.5:
-                px[x, y] = (255 if rnd.random() < 0.5 else 0, rnd.randint(6, 24))
-            else:
-                px[x, y] = (128, 0)
-    path = OUT / "grain.webp"
-    img.convert("RGBA").save(path, "WEBP", quality=40, method=6)
-    print(f"{'grain.webp':26s} {path.stat().st_size:6d} B")
-
-
 def check_contract() -> None:
     """The sun/moon hide just under 0.62 B at the scene edges; fail loudly if a crest drifts."""
     for u in [i / 100 for i in range(0, 17)] + [i / 100 for i in range(84, 101)]:
@@ -284,7 +268,6 @@ def main() -> None:
     write("horizon-structures.svg", mask_svg(400, 250, structures_body(), False))
     for theme in ("light", "dark"):
         write(f"horizon-static-{theme}.svg", static_svg(theme))
-    grain()
 
 
 if __name__ == "__main__":
