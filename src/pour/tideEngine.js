@@ -78,7 +78,7 @@ export default class Tide {
     this.tx = 0; this.tilt = 0; this.gyro = false; this.gamma = null; this.hold = false; this.lastPointer = 0;
     this.drops = []; this.bubbles = []; this.bubbleClock = 0;
     this.lastInput = performance.now();
-    this.raf = 0; this.last = 0;
+    this.raf = 0; this.last = 0; this.lastTick = 0;
     this.samples = 0; this.slow = 0; this.degraded = false;
     this.lastFill = -1;
     this.pattern = null; this.patternOffset = 0;
@@ -192,7 +192,7 @@ export default class Tide {
   // ---- loop ---------------------------------------------------------------------------
   wake() {
     if (!this.raf && !this.dead && !document.hidden) {
-      this.last = 0;
+      this.last = 0; this.lastTick = 0;
       this.raf = requestAnimationFrame(this.frame);
     }
   }
@@ -231,6 +231,13 @@ export default class Tide {
 
   frame(now) {
     this.raf = 0;
+    // The budget guard samples the display's own cadence (every callback, drawn or skipped).
+    // Sampling only drawn frames would count the deliberate 30 fps ambient frames as slow
+    // and switch the tide off on every phone a couple of seconds after the last touch.
+    const tick = this.lastTick ? now - this.lastTick : 0;
+    this.lastTick = now;
+    if (this.budget(tick)) return;
+
     const elapsed = this.last ? now - this.last : 16.7;
     const ambient = this.mode === 'live' && now - this.lastInput > AMBIENT_AFTER_MS && !this.drops.length;
     if (ambient && elapsed < 30) { // ~30 fps while nothing but the slow wave moves
@@ -238,7 +245,6 @@ export default class Tide {
       return;
     }
     this.last = now;
-    if (this.budget(elapsed)) return;
     const dt = Math.min(elapsed, 64) / 1000;
 
     if (!this.W) this.measure();

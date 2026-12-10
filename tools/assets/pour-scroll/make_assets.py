@@ -6,8 +6,8 @@
 Writes, next to the code that uses them:
   src/pour/tide-caustics.webp  256x256 tileable caustic web, white with alpha. The tide canvas
                                lays it over the liquid as a repeating pattern (lighter streaks only,
-                               so it can never lower text contrast in light mode; dark mode tints
-                               and caps it, see tideEngine.js).
+                               so it can never lower text contrast in light mode; in dark mode its
+                               strength is capped by --pour-caustic-alpha in src/pour/pour.css).
   src/pour/tide-still.svg      The static fallback frame: the tide's surface at t = 0 (Motion Prompt
                                #165 wave numbers), used as a mask on the footer's top edge when the
                                live tide is off (reduced motion, low-end, Save-Data, over budget).
