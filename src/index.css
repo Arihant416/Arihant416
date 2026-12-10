@@ -162,7 +162,7 @@ body {
   overflow-x: clip;
 }
 
-:root.theme-crossfade :is(body, .spatial-header, .spatial-desktop-nav a, .btn) {
+:root.theme-crossfade :is(body, .spatial-header, .btn) {
   transition: none;
 }
 
@@ -424,92 +424,7 @@ main {
 }
 
 /* --- Header ------------------------------------------------------------------------ */
-.spatial-header {
-  --header-background: var(--bg);
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: 100;
-}
-
-/* Solid once scrolled, at every width: text never shows through. */
-.spatial-header.is-scrolled {
-  background: var(--header-background);
-}
-
-.spatial-nav {
-  display: flex;
-  width: min(100%, var(--container));
-  height: 3.75rem;
-  margin: 0 auto;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0 var(--gutter);
-}
-
-.site-brand {
-  display: inline-flex;
-  min-width: 44px;
-  min-height: 44px;
-  align-items: center;
-  gap: 0.625rem;
-  color: var(--text);
-  text-decoration: none;
-}
-
-.site-brand-mark {
-  display: inline-grid;
-  width: 2.125rem;
-  height: 2.125rem;
-  place-items: center;
-  border-radius: 10px;
-  background: var(--text);
-  color: var(--bg);
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: var(--t-label);
-  font-weight: 600;
-}
-
-.site-brand-name {
-  font-size: 0.9375rem;
-  font-weight: 600;
-}
-
-.spatial-desktop-nav {
-  display: flex;
-  align-items: center;
-  gap: 0.125rem;
-}
-
-.spatial-desktop-nav a {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  gap: 0.35rem;
-  border-radius: 999px;
-  padding: 0 0.75rem;
-  color: var(--dim);
-  font-size: var(--t-small);
-  font-weight: 500;
-  text-decoration: none;
-  transition: background-color 150ms ease, color 150ms ease;
-}
-
-.spatial-desktop-nav a:hover {
-  color: var(--text);
-}
-
-.spatial-desktop-nav a[aria-current='location'] {
-  background: var(--surface);
-  color: var(--text);
-}
-
-.spatial-nav-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-}
-
+/* The home header is liquid glass: src/glass/glass.css. Beyond Work keeps this button. */
 .spatial-icon-button {
   display: inline-grid;
   width: 44px;
@@ -525,91 +440,6 @@ main {
 
 .spatial-icon-button:hover {
   border-color: var(--muted);
-}
-
-.spatial-resume-link {
-  display: inline-flex;
-  min-width: 44px;
-  min-height: 44px;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  padding: 0 1rem;
-  color: var(--text);
-  font-size: var(--t-small);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.spatial-resume-link:hover {
-  border-color: var(--muted);
-}
-
-.spatial-menu-button,
-.spatial-mobile-nav {
-  display: none;
-}
-
-@media (min-width: 1000px) {
-  .spatial-nav {
-    height: 4.25rem;
-  }
-}
-
-@media (max-width: 1199px) {
-  .spatial-desktop-nav {
-    display: none;
-  }
-
-  .spatial-menu-button {
-    display: inline-grid;
-  }
-
-  .spatial-mobile-nav {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    column-gap: 1rem;
-    background: var(--header-background);
-    padding: 0.5rem var(--gutter) 1rem;
-  }
-
-  .spatial-mobile-nav a {
-    display: inline-flex;
-    min-height: 48px;
-    align-items: center;
-    color: var(--dim);
-    font-size: var(--t-body);
-    text-decoration: none;
-  }
-
-  .spatial-mobile-nav .spatial-mobile-beyond {
-    grid-column: 1 / -1;
-    justify-content: space-between;
-    border-bottom: 0;
-    color: var(--text);
-  }
-}
-
-@media (max-width: 479px) {
-  .site-brand-name {
-    display: none;
-  }
-
-  .spatial-resume-link {
-    width: 44px;
-    padding: 0;
-  }
-
-  .spatial-resume-link span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-  }
 }
 
 /* --- Hero ------------------------------------------------------------------------- */
@@ -2116,13 +1946,5 @@ main {
 @media (max-width: 560px) {
   .site-footer-bottom {
     flex-direction: column;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .spatial-beyond-nav-link svg,
-  .spatial-mobile-beyond svg {
-    transition: none;
-    transform: none;
   }
 }

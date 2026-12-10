@@ -131,16 +131,6 @@
   --header-background: var(--sunset-footer);
 }
 
-.portfolio-home .spatial-desktop-nav a {
-  transition-property: background-color;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  [data-theme='dark'] .portfolio-home .spatial-header {
-    transition: background-color 220ms ease-out;
-  }
-}
-
 [data-theme='dark'] .portfolio-home #experience {
   position: relative;
   background: linear-gradient(
