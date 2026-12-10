@@ -1793,7 +1793,7 @@ main {
   font-variant-numeric: tabular-nums;
 }
 
-/* "Shoot a Hi" points at the email: right when it sits beside the heading (>=1000px),
+/* "Say hello" points at the email: right when it sits beside the heading (>=1000px),
    down when it drops below. */
 .foot-arrow {
   display: inline-flex;
@@ -1946,5 +1946,105 @@ main {
 @media (max-width: 560px) {
   .site-footer-bottom {
     flex-direction: column;
+  }
+}
+
+/* --- Audit fixes shared by every concept (2026-12-11) ------------------------------------ */
+.skip-link {
+  position: fixed;
+  z-index: 1000;
+  top: 0.75rem;
+  left: 0.75rem;
+  border-radius: 10px;
+  background: var(--text);
+  padding: 0.625rem 0.875rem;
+  color: var(--bg);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+main:focus {
+  outline: none;
+}
+
+.demo-ask {
+  margin: 0 0 0.875rem;
+  color: var(--text);
+  font-size: var(--t-body);
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.tool-list {
+  display: grid;
+  max-width: 64rem;
+  gap: 1.25rem;
+  margin: 0;
+}
+
+.tool-list dt {
+  color: var(--muted);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: var(--t-label);
+  line-height: 1.6;
+}
+
+.tool-list dd {
+  margin: 0.25rem 0 0;
+  color: var(--text);
+  font-size: var(--t-body);
+  line-height: 1.6;
+}
+
+.tool-uses {
+  display: grid;
+  gap: 0.375rem 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tool-uses b {
+  margin-right: 0.5rem;
+  font-weight: 600;
+}
+
+.tool-uses span {
+  color: var(--dim);
+}
+
+@media (min-width: 700px) {
+  .tool-list > div {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 1.5rem;
+  }
+
+  .tool-list dd {
+    margin: 0;
+  }
+}
+
+@media (min-width: 1100px) {
+  .tool-uses {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* 320-360px: three figures in a row collide. Availability takes its own row. */
+@media (max-width: 360px) {
+  .hero-proof {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hero-proof li:first-child {
+    grid-column: 1 / -1;
   }
 }

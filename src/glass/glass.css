@@ -38,8 +38,11 @@
   /* The glass. Tint = the sky colour the header floats over (sunset-sky.css, per section). */
   --header-background: var(--bg);
   --glass-tint: var(--header-background);
-  --glass-rim: 22%; /* tint alpha at the rims, where #257 bends hardest */
-  --glass-core: 54%; /* tint alpha behind the labels: >= 4.9:1 over pure black */
+  --glass-rim: 34%; /* tint alpha at the rims, where #257 bends hardest (a thin band: the core
+                      starts 16% in, so the bend shows at the edge, not under the labels) */
+  --glass-core: 93%; /* tint alpha behind the labels. Was 54%: refracted paragraph text stretched
+                       visibly behind the labels. The bend now reads at the rims (22%), not under
+                       the words. */
   --glass-film: rgba(255, 255, 255, 0.1); /* #257: a 10% white film */
   --glass-hi: rgba(255, 255, 255, 0.95); /* #257: top edge line */
   --glass-lo: rgba(255, 255, 255, 0.6); /* #257: bottom edge line */
@@ -60,8 +63,8 @@
 }
 
 [data-theme='dark'] .lg-header {
-  --glass-rim: 38%;
-  --glass-core: 70%; /* >= 5.0:1 over pure white */
+  --glass-rim: 44%;
+  --glass-core: 93%; /* was 70%: same reason as light */
   --glass-film: rgba(255, 255, 255, 0.04);
   --glass-hi: rgba(255, 255, 255, 0.5);
   --glass-lo: rgba(255, 255, 255, 0.22);
@@ -106,8 +109,8 @@
     linear-gradient(
       to bottom,
       color-mix(in srgb, var(--glass-tint) var(--glass-rim), transparent),
-      color-mix(in srgb, var(--glass-tint) var(--glass-core), transparent) 28%,
-      color-mix(in srgb, var(--glass-tint) var(--glass-core), transparent) 72%,
+      color-mix(in srgb, var(--glass-tint) var(--glass-core), transparent) 16%,
+      color-mix(in srgb, var(--glass-tint) var(--glass-core), transparent) 84%,
       color-mix(in srgb, var(--glass-tint) var(--glass-rim), transparent)
     );
   box-shadow: 0 var(--lg-sh-y) var(--lg-sh-blur) rgba(var(--glass-shadow), var(--lg-sh-a));
@@ -121,13 +124,15 @@
 
 /* Chromium: the lens itself (#257 does not blur, it bends). */
 .lg-header[data-glass='refract'] .lg-bar {
-  -webkit-backdrop-filter: url(#lg-refract) saturate(1.5) brightness(1.04);
-  backdrop-filter: url(#lg-refract) saturate(1.5) brightness(1.04);
+  /* A light blur after the bend: text passing under the bar becomes a soft smear instead of
+     stretched, legible letters competing with the labels. */
+  -webkit-backdrop-filter: url(#lg-refract) blur(3px) saturate(1.5) brightness(1.04);
+  backdrop-filter: url(#lg-refract) blur(3px) saturate(1.5) brightness(1.04);
 }
 
 [data-theme='dark'] .lg-header[data-glass='refract'] .lg-bar {
-  -webkit-backdrop-filter: url(#lg-refract) saturate(1.4);
-  backdrop-filter: url(#lg-refract) saturate(1.4);
+  -webkit-backdrop-filter: url(#lg-refract) blur(3px) saturate(1.4);
+  backdrop-filter: url(#lg-refract) blur(3px) saturate(1.4);
 }
 
 /* #257 finish: light along the top edge, a softer line along the bottom (2 px gradient
