@@ -505,9 +505,14 @@ export function createController(slot, { onMode, onTiltAsk, intro: useIntro }) {
 
   async function start() {
     readPalette();
-    const weave = await loadWeave();
-    if (destroyed) return;
-    if (weave) engine.setWeave(weave);
+    // The weave is not awaited: until it arrives both the DOM cover and the cloth are flat
+    // dye (identical), and when it lands both pick it up. Waiting here could cost the GL
+    // curtain its take-over on a slow network.
+    loadWeave().then((weave) => {
+      if (destroyed || !weave) return;
+      engine.setWeave(weave);
+      wake();
+    });
 
     const overlay = useIntro && intro.phase === 'curtain' && !intro.forceCss;
     if (overlay) {
