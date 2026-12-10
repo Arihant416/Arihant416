@@ -1,6 +1,8 @@
+import { useState, useSyncExternalStore } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { FiArrowDownRight, FiArrowUpRight } from 'react-icons/fi';
-import SystemMap from './SystemMap';
+import SilkBanner from '../silk/SilkBanner';
+import { getPhase, introWanted, subscribe } from '../silk/intro';
 
 // `ok` marks a healthy figure (teal dot, always with its text label).
 const proof = [
@@ -9,33 +11,40 @@ const proof = [
   { value: '−55%', label: 'vendor spend' },
 ];
 
-const reveal = (delay, reduceMotion) => ({
+// While the silk curtain is up, the reveal waits (hidden under it) and starts the beat after
+// the curtain lands as the banner. Without the curtain it runs on mount, as before.
+const reveal = (delay, reduceMotion, shown = true) => ({
   initial: reduceMotion ? false : { opacity: 0, y: 16 },
-  animate: { opacity: 1, y: 0 },
+  animate: shown ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 },
   transition: reduceMotion ? { duration: 0 } : { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] },
 });
 
 export default function Hero() {
   const reduceMotion = useReducedMotion();
+  const [withCurtain] = useState(introWanted);
+  const shown = useSyncExternalStore(subscribe, getPhase, () => 'done') === 'done';
 
   return (
     <section id="top" className="hero">
       <div className="page-shell hero-grid">
-        <div className="hero-copy">
-          <motion.p className="hero-eyebrow" {...reveal(0.05, reduceMotion)}>
-            Arihant Jain · Senior Backend Engineer · Platform
-          </motion.p>
+        {/* The banner carries the eyebrow's words (Arihant Jain · Senior Backend Engineer ·
+            Platform). It comes first in reading order; on desktop it hangs in the right column.
+            With the curtain it is the landing spot, so it does not run its own reveal. */}
+        <motion.div className="hero-silk" {...(withCurtain ? {} : reveal(0.05, reduceMotion))}>
+          <SilkBanner />
+        </motion.div>
 
+        <div className="hero-copy">
           {/* No reveal on the headline: it must paint with the first frame (LCP). */}
           <h1 className="hero-title">
             I build the shared infrastructure that <em>200+ production APIs</em> run on.
           </h1>
 
-          <motion.p className="hero-lede" {...reveal(0.12, reduceMotion)}>
+          <motion.p className="hero-lede" {...reveal(0.12, reduceMotion, shown)}>
             At Perfios, I scale and maintain TotalKYC's core APIs and engineer the shared layer they run on.
           </motion.p>
 
-          <motion.ul className="hero-proof" {...reveal(0.2, reduceMotion)}>
+          <motion.ul className="hero-proof" {...reveal(0.2, reduceMotion, shown)}>
             {proof.map(({ value, label, ok }) => (
               <li key={label}>
                 <b>{value}</b>
@@ -44,7 +53,7 @@ export default function Hero() {
             ))}
           </motion.ul>
 
-          <motion.div className="hero-ctas" {...reveal(0.28, reduceMotion)}>
+          <motion.div className="hero-ctas" {...reveal(0.28, reduceMotion, shown)}>
             <a href="#platform" className="btn btn-primary">
               See the platform
               <FiArrowDownRight aria-hidden="true" />
@@ -55,10 +64,6 @@ export default function Hero() {
             </a>
           </motion.div>
         </div>
-
-        <motion.div className="hero-map" {...reveal(0.2, reduceMotion)}>
-          <SystemMap />
-        </motion.div>
       </div>
     </section>
   );

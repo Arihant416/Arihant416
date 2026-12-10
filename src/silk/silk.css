@@ -1,0 +1,402 @@
+/* Silk hero banner + curtain.
+   One dye in both themes: the cloth does not change, the light does. By day the sun sits
+   upper right (the sunset orb), by night the moon sits upper left, so the sheen, the shadow
+   and the brass glint swap sides. The WebGL cloth reads these same properties. */
+:root {
+  --silk-dye: #7c2833;
+  --silk-ink: #f8efe3;
+  --silk-shadow: rgba(92, 46, 28, 0.26);
+  --silk-brass-lo: #6a4a1c;
+  --silk-brass-mid: #c09650;
+  --silk-brass-hi: #f5e2ae;
+  --silk-light-side: 1;
+}
+
+[data-theme='dark'] {
+  --silk-dye: #5c1d2a;
+  --silk-ink: #f1e7d9;
+  --silk-shadow: rgba(2, 4, 14, 0.5);
+  --silk-brass-lo: #352b1b;
+  --silk-brass-mid: #94805a;
+  --silk-brass-hi: #e6e0d0;
+  --silk-light-side: -1;
+}
+
+/* --- Slot --------------------------------------------------------------------------- */
+.silk {
+  position: relative;
+  height: clamp(7.75rem, 22vw + 2.5rem, 10rem);
+  container-type: inline-size;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+@media (min-width: 1000px) {
+  .silk {
+    width: min(100%, 26rem);
+    height: auto;
+    margin-inline: auto;
+    aspect-ratio: 4 / 5;
+  }
+}
+
+.silk--live {
+  cursor: grab;
+}
+
+.silk--live.is-grabbing {
+  cursor: grabbing;
+}
+
+/* Rod: centred 10 px down, running 8 px in from the slot's sides, finials at the ends.
+   Same geometry as the WebGL rail (controller.js SIDE/CLOTH_TOP, engine.js RAIL_*). */
+.silk-rail {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  left: 8px;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--silk-brass-hi), var(--silk-brass-mid) 45%, var(--silk-brass-lo));
+  box-shadow: calc(-3px * var(--silk-light-side)) 4px 6px var(--silk-shadow);
+}
+
+.silk-rail::before,
+.silk-rail::after {
+  position: absolute;
+  top: 50%;
+  width: 13px;
+  height: 13px;
+  margin-top: -6.5px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at calc(50% + 16% * var(--silk-light-side)) 30%,
+    var(--silk-brass-hi),
+    var(--silk-brass-mid) 45%,
+    var(--silk-brass-lo)
+  );
+  content: '';
+}
+
+.silk-rail::before {
+  left: -6.5px;
+}
+
+.silk-rail::after {
+  right: -6.5px;
+}
+
+/* The still: dye, the weave (hard-light), then the pre-rendered light map (hard-light).
+   The shader applies the same two blends in the same order. */
+.silk-cloth {
+  position: absolute;
+  inset: 6px 22px 0;
+  isolation: isolate;
+  background-color: var(--silk-dye);
+  background-image: url('./assets/silk-weave.webp?no-inline');
+  background-size: 128px 128px;
+  background-blend-mode: hard-light;
+  box-shadow: calc(-14px * var(--silk-light-side)) 22px 34px -8px var(--silk-shadow);
+}
+
+.silk-cloth::after {
+  position: absolute;
+  inset: 0;
+  background: url('./assets/silk-still-landscape.webp?no-inline') center / 100% 100% no-repeat;
+  mix-blend-mode: hard-light;
+  content: '';
+}
+
+@media (min-width: 1000px) {
+  .silk-cloth::after {
+    background-image: url('./assets/silk-still-portrait.webp?no-inline');
+  }
+}
+
+/* The still is lit from the sun's side; at night the moon is on the other side. */
+[data-theme='dark'] .silk-cloth::after {
+  transform: scaleX(-1);
+}
+
+.silk-stage {
+  position: absolute;
+  inset: 0;
+}
+
+.silk-canvas {
+  display: block;
+  pointer-events: none;
+}
+
+.silk-canvas--overlay {
+  position: fixed;
+  z-index: 1001;
+}
+
+.silk-canvas--docked {
+  position: absolute;
+  opacity: 0;
+}
+
+/* --- Label: the eyebrow's words, laid out like the cloth prints them ------------------ */
+.silk-label {
+  position: absolute;
+  top: calc(6px + clamp(1rem, 4cqw, 1.5rem));
+  right: calc(22px + 1rem);
+  left: calc(22px + clamp(1rem, 5.5cqw, 1.5rem));
+  z-index: 1;
+  display: flex;
+  margin: 0;
+  flex-direction: column;
+  gap: 0.25rem;
+  color: var(--silk-ink);
+  pointer-events: none;
+}
+
+.silk-label__title {
+  order: 1;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: var(--t-label);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  line-height: 19px;
+  text-transform: uppercase;
+}
+
+.silk-label__name {
+  order: 2;
+  font-family: var(--font-display);
+  font-size: clamp(1.875rem, 12cqw, 2.875rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.silk-label__sep {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (min-width: 1000px) {
+  .silk-label {
+    top: auto;
+    bottom: calc(clamp(1.5rem, 8.5cqw, 2.25rem) + 12px);
+    left: calc(22px + clamp(1.5rem, 8cqw, 2.25rem));
+    gap: 1.125rem;
+  }
+
+  .silk-label::before {
+    order: 0;
+    width: 28px;
+    height: 1.5px;
+    margin-bottom: -0.375rem;
+    background: currentColor;
+    content: '';
+  }
+
+  .silk-label__name {
+    font-size: min(5.75rem, calc((100cqw - 44px) * 0.215));
+    line-height: 0.92;
+  }
+}
+
+/* Live: the cloth prints the label; the DOM copy stays in place for assistive tech. */
+.silk--live .silk-label,
+.silk--pending .silk-label {
+  opacity: 0;
+}
+
+.silk--live :is(.silk-rail, .silk-cloth),
+.silk--pending :is(.silk-rail, .silk-cloth) {
+  opacity: 0;
+}
+
+.silk--live .silk-canvas--docked,
+.silk--pending .silk-canvas--docked {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .silk--live :is(.silk-rail, .silk-cloth, .silk-label) {
+    transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .silk--live .silk-canvas--docked {
+    transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+/* iOS asks before sharing motion sensors: this button is the ask. */
+.silk-tilt {
+  position: absolute;
+  right: 30px;
+  bottom: 8px;
+  z-index: 2;
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.375rem;
+  border: 1px solid color-mix(in srgb, var(--silk-ink) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--silk-dye) 78%, #000);
+  padding: 0 0.875rem;
+  color: var(--silk-ink);
+  cursor: pointer;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: var(--t-label);
+  font-weight: 500;
+}
+
+/* --- Curtain (preloader) --------------------------------------------------------------- */
+.silk-curtain {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  background-color: var(--silk-dye);
+  background-image: url('./assets/silk-weave.webp?no-inline');
+  background-position: 0 -12px;
+  background-size: 128px 128px;
+  background-blend-mode: hard-light;
+  touch-action: none;
+  transform-origin: 0 0;
+}
+
+/* The WebGL cloth has drawn itself over the cover: the cover only blocks input now. */
+.silk-curtain.is-handed {
+  background: none;
+}
+
+.silk-curtain.is-lifting {
+  pointer-events: none;
+}
+
+/* No WebGL in time: the cover carries the label itself. */
+.silk-curtain__label {
+  position: absolute;
+  left: 50%;
+  display: flex;
+  margin: 0;
+  flex-direction: column;
+  gap: 0.5rem;
+  color: var(--silk-ink);
+  opacity: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.silk-curtain.is-dom .silk-curtain__label {
+  opacity: 1;
+  transition: opacity 200ms ease-out;
+}
+
+.silk-curtain.is-lifting .silk-curtain__label {
+  opacity: 0;
+  transition: opacity var(--loader-fade, 160ms) ease-in;
+}
+
+.silk-curtain__title {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: var(--t-label);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.silk-curtain__name {
+  font-family: var(--font-display);
+  font-size: var(--curtain-name, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 0.92;
+}
+
+.silk-loader {
+  position: fixed;
+  z-index: 1002;
+  top: 60%;
+  right: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--silk-ink);
+  pointer-events: none;
+}
+
+.silk-loader.is-lifting {
+  opacity: 0;
+  transition: opacity var(--loader-fade, 160ms) ease-in;
+}
+
+/* #089: whole-number percentage at 28 px over a 180 x 4 bar. */
+.silk-loader__number {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.silk-loader__bar {
+  width: 180px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--silk-ink) 24%, transparent);
+}
+
+.silk-loader__fill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--silk-brass-mid), var(--silk-brass-hi));
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+/* --- Forced colours and print: decorative layers go, the words stay -------------------- */
+@media print, (forced-colors: active) {
+  .silk {
+    height: auto;
+    aspect-ratio: auto;
+  }
+
+  .silk-rail,
+  .silk-cloth,
+  .silk-stage,
+  .silk-curtain,
+  .silk-loader {
+    display: none;
+  }
+
+  .silk .silk-label {
+    position: static;
+    display: block;
+    color: CanvasText;
+    opacity: 1;
+  }
+
+  .silk .silk-label::before {
+    display: none;
+  }
+
+  .silk .silk-label__name,
+  .silk .silk-label__title {
+    font: inherit;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  .silk .silk-label__sep {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+}

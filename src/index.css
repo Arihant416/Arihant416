@@ -624,20 +624,20 @@ main {
   gap: 1.75rem;
   padding-top: 1.75rem;
   padding-bottom: 2.5rem;
+  grid-template-areas:
+    'silk'
+    'copy';
 }
 
-.hero-copy,
-.hero-map {
+/* The silk banner (src/silk) hangs first: it carries the name and title, then the headline. */
+.hero-silk {
+  grid-area: silk;
   min-width: 0;
 }
 
-.hero-eyebrow {
-  margin: 0 0 0.875rem;
-  color: var(--muted);
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: var(--t-label);
-  font-weight: 500;
-  line-height: 1.5;
+.hero-copy {
+  grid-area: copy;
+  min-width: 0;
 }
 
 .hero-title {
@@ -712,6 +712,7 @@ main {
 
   .hero-grid {
     grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    grid-template-areas: 'copy silk';
     align-items: center;
     gap: 4rem;
     padding-top: 4.5rem;
@@ -734,9 +735,32 @@ main {
   }
 }
 
-/* The map is the one raised object in the hero. */
-.hero-map .map {
+/* --- What I built: title beside the platform map ---------------------------------- */
+.systems-head {
+  display: grid;
+  gap: 1.5rem;
+  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.systems-head .section-head {
+  margin-bottom: 0;
+}
+
+.systems-map {
+  min-width: 0;
+}
+
+/* The map is the one raised object in this section. */
+.systems-map .map {
   box-shadow: var(--shadow);
+}
+
+@media (min-width: 1000px) {
+  .systems-head {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    align-items: start;
+    gap: 4rem;
+  }
 }
 
 /* --- Map (in the hero) ---------------------------------------------------------- */
