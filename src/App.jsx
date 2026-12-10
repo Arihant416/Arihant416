@@ -37,8 +37,9 @@ export default function App() {
       ) : (
         <div className="portfolio-home">
           <PourTide />
+          <a className="skip-link" href="#main">Skip to main content</a>
           <Header />
-          <main>
+          <main id="main" tabIndex={-1}>
             <Hero />
             {/* Order is the same at every width (Iteration 2 design). */}
             <section id="platform"><Systems /></section>

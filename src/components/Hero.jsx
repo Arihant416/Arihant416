@@ -7,14 +7,14 @@ import { pourStore, surfacePassesAt, usePour } from '../pour/pourStore';
 const proof = [
   { value: '99.9%+', label: 'platform availability', ok: true },
   { value: '7M+', label: 'daily requests' },
-  { value: '−55%', label: 'vendor spend' },
+  { value: '−55%', label: 'vendor spend across 12 flagship APIs' },
 ];
 
 const EASE = [0.22, 1, 0.36, 1];
 const HIDDEN = { opacity: 0, y: 6 };
 const SHOWN = { opacity: 1, y: 0 };
 // Without the Pour preloader: the site's usual stagger.
-const STAGGER = { eyebrow: 0.05, lede: 0.12, proof: 0.2, ctas: 0.28 };
+const STAGGER = { eyebrow: 0.05, lede: 0.12, ctas: 0.2, proof: 0.28 };
 // With it: each item starts rising a moment before the draining ink clears it.
 const LEAD_MS = 180;
 
@@ -58,21 +58,12 @@ export default function Hero() {
 
           {/* No reveal on the headline: it must paint with the first frame (LCP). */}
           <h1 className="hero-title">
-            I build the shared infrastructure that 200+ production APIs run on.
+            I build the platform behind 200+ production APIs.
           </h1>
 
           <motion.p className="hero-lede" {...item('lede')}>
-            At Perfios, I scale and maintain TotalKYC's core APIs and engineer the shared layer they run on.
+            At Perfios, I build health-aware routing, Redis-backed session handling and deployment tooling for TotalKYC.
           </motion.p>
-
-          <motion.ul className="hero-proof" {...item('proof')}>
-            {proof.map(({ value, label, ok }) => (
-              <li key={label}>
-                <b>{value}</b>
-                <span>{ok && <i className="dot dot--ok" aria-hidden="true" />}{label}</span>
-              </li>
-            ))}
-          </motion.ul>
 
           <motion.div className="hero-ctas" {...item('ctas')}>
             <a href="#platform" className="hero-link">
@@ -84,6 +75,15 @@ export default function Hero() {
               <FiArrowUpRight aria-hidden="true" />
             </a>
           </motion.div>
+
+          <motion.ul className="hero-proof" {...item('proof')}>
+            {proof.map(({ value, label, ok }) => (
+              <li key={label}>
+                <b>{value}</b>
+                <span>{ok && <i className="dot dot--ok" aria-hidden="true" />}{label}</span>
+              </li>
+            ))}
+          </motion.ul>
         </div>
       </div>
     </section>

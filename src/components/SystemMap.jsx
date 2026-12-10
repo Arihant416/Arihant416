@@ -20,24 +20,25 @@ function Wire({ delay = 0, packets }) {
   );
 }
 
-export default function SystemMap() {
+// `still`: no packets at all (the Pour concept keeps the tide as the page's one motion).
+export default function SystemMap({ still = false }) {
   const reduceMotion = useReducedMotion();
   const ref = useRef(null);
   const [live, setLive] = useState(false);
 
   useEffect(() => {
-    if (reduceMotion || !ref.current || !('IntersectionObserver' in window)) return undefined;
+    if (reduceMotion || still || !ref.current || !('IntersectionObserver' in window)) return undefined;
     const observer = new IntersectionObserver(([entry]) => setLive(entry.isIntersecting), { threshold: 0.1 });
     observer.observe(ref.current);
     return () => observer.disconnect();
-  }, [reduceMotion]);
+  }, [reduceMotion, still]);
 
-  const packets = !reduceMotion;
+  const packets = !reduceMotion && !still;
 
   return (
     <figure ref={ref} className={`map ${live ? 'is-live' : ''}`} aria-labelledby={dr?.caption ? 'map-caption' : undefined}>
       <div className="map-head">
-        <span>TotalKYC · simplified</span>
+        <span>How TotalKYC switches regions</span>
       </div>
 
       <div className="map-region">

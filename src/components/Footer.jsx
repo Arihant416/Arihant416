@@ -57,7 +57,7 @@ export default function Footer() {
         <div className="foot-grid">
           <div>
             <h2 className="section-title foot-title">
-              Shoot a Hi
+              Say hello
               <span className="foot-arrow" aria-hidden="true">
                 <FiArrowRight className="foot-arrow--right" />
                 <FiArrowDown className="foot-arrow--down" />

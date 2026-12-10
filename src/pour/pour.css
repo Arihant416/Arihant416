@@ -158,7 +158,7 @@
 
 .portfolio-home .hero-proof {
   max-width: 34rem;
-  margin-top: 1.75rem;
+  margin-top: 1.25rem;
 }
 
 .portfolio-home .hero-ctas {
@@ -183,38 +183,15 @@
   text-decoration-color: currentColor;
 }
 
-/* --- Skills: three rows of plain text ---------------------------------------------------- */
-.tool-list {
-  display: grid;
-  max-width: 60rem;
-  gap: 1rem;
-  margin: 0;
+/* --- The failover diagram, under the ledger, aligned with the story column -------------- */
+.portfolio-home .systems-map {
+  max-width: 34rem;
+  margin-top: clamp(2rem, 4vw, 3rem);
 }
 
-.tool-list dt {
-  color: var(--muted);
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: var(--t-label);
-  line-height: 1.6;
-}
-
-.tool-list dd {
-  margin: 0.125rem 0 0;
-  color: var(--text);
-  font-size: var(--t-body);
-  line-height: 1.6;
-}
-
-@media (min-width: 700px) {
-  .tool-list > div {
-    display: grid;
-    grid-template-columns: 11rem minmax(0, 1fr);
-    align-items: baseline;
-    gap: 1.5rem;
-  }
-
-  .tool-list dd {
-    margin: 0;
+@media (min-width: 900px) {
+  .portfolio-home .systems-map {
+    margin-left: calc(16rem + 3rem);
   }
 }
 

@@ -55,7 +55,7 @@ export const workExperience = [
           {
             // Rendered by SystemMap (hero), not the timeline.
             placement: 'map',
-            chip: 'under 30 min in failover tests',
+            chip: 'critical services under 30 min in failover tests',
             caption: 'I made the application layer failover-ready: CI/CD pipelines, package versions and secrets switch regions with one environment change. In failover tests, critical services came up in under 30 minutes; the slowest runs took 40–45.',
           },
           'Cut triage SLA from **3 days to 3–4 hours** by mentoring junior and support engineers on triage; reviewed 70+ pull requests.',

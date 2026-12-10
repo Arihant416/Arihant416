@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { workExperience } from '../data/experience';
 import { itemIn } from './motionPresets';
+import SystemMap from './SystemMap';
 import { keepRanges } from './text';
 
 // The three shared systems under TotalKYC, laid out as a ledger: the result in a narrow
@@ -40,6 +41,11 @@ export default function Systems() {
             </motion.li>
           ))}
         </ol>
+
+        {/* The failover story: the outcome with placement 'map' renders only here. */}
+        <div className="systems-map">
+          <SystemMap still />
+        </div>
       </div>
     </div>
   );

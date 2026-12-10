@@ -1,14 +1,10 @@
 import { tools } from '../data/skills';
 
-// Skills as a plain three-row list, set at reading size: no logo tiles, no size hierarchy.
-// Under the ink every colour on the page inverts, so brand colours would turn into their
-// opposites; text reads the same in the water and out of it. Same tools, same data, in the
-// data file's order. `primary` marks the tools used in the production work on this page.
-const groups = [
-  { label: 'In the work above', items: tools.filter((tool) => tool.primary) },
-  { label: 'Also', items: tools.filter((tool) => !tool.primary && !tool.concept) },
-  { label: 'Practices', items: tools.filter((tool) => tool.concept) },
-];
+// Skills as text, not a cloud of logo tiles: the tools behind the production work, each with
+// what it did there, then the rest, then practices. Same data, in the data file's order.
+const primary = tools.filter((tool) => tool.primary);
+const others = tools.filter((tool) => !tool.primary && !tool.concept);
+const practices = tools.filter((tool) => tool.concept);
 
 export default function Skills() {
   return (
@@ -19,12 +15,24 @@ export default function Skills() {
         </header>
 
         <dl className="tool-list">
-          {groups.map(({ label, items }) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{items.map(({ name }) => name).join(', ')}</dd>
-            </div>
-          ))}
+          <div>
+            <dt>In the work above</dt>
+            <dd>
+              <ul className="tool-uses">
+                {primary.map(({ name, use }) => (
+                  <li key={name}><b>{name}</b>{use && <span>{use}</span>}</li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+          <div>
+            <dt>Also</dt>
+            <dd>{others.map(({ name }) => name).join(', ')}</dd>
+          </div>
+          <div>
+            <dt>Practices</dt>
+            <dd>{practices.map(({ name }) => name).join(', ')}</dd>
+          </div>
         </dl>
       </div>
     </div>
