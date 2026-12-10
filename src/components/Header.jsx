@@ -3,6 +3,8 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { FiArrowUpRight, FiFileText, FiMenu, FiMoon, FiSun, FiX } from 'react-icons/fi';
 import { useTheme } from '../context/ThemeContext';
 import AppLink from './AppLink';
+import PourGauge from '../pour/PourGauge';
+import { pourStore } from '../pour/pourStore';
 
 const NAV = [
   { label: 'Platform', href: '#platform' },
@@ -85,13 +87,15 @@ export default function Header() {
     return () => window.removeEventListener('keydown', closeOnEscape);
   }, [mobileMenuOpen]);
 
+  // Under the Pour preloader (`pourStore.planned`) the nav is already in place: the preloader's
+  // AJ mark is drawn exactly over this one and the liquid uncovers it, so it must not also fade in.
   return (
     <header className={`spatial-header ${scrolled ? 'is-scrolled' : ''}`} data-section={backdrop}>
       <motion.nav
         ref={navRef}
         className="spatial-nav"
         aria-label="Primary navigation"
-        initial={reduceMotion ? false : { opacity: 0, y: -12 }}
+        initial={reduceMotion || pourStore.planned ? false : { opacity: 0, y: -12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={reduceMotion ? { duration: 0 } : { duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
       >
@@ -116,6 +120,8 @@ export default function Header() {
         </div>
 
         <div className="spatial-nav-actions">
+          <PourGauge />
+
           <button
             ref={menuButtonRef}
             type="button"
