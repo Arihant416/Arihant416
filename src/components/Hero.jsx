@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { FiArrowDownRight, FiArrowUpRight } from 'react-icons/fi';
 import SystemMap from './SystemMap';
+import { pieceId } from './pieces';
 import { useIntroDone } from '../sunset/intro';
 
 // `ok` marks a healthy figure (teal dot, always with its text label).
@@ -45,8 +46,8 @@ export default function Hero() {
           </motion.div>
 
           <motion.div className="hero-actions" {...reveal(0.14, reduceMotion, shown)}>
-            <a href="#platform" className="btn btn-primary">
-              See the platform
+            <a href={`#${pieceId('health-aware routing')}`} className="btn btn-primary">
+              Read the routing story
               <FiArrowDownRight aria-hidden="true" />
             </a>
             <a href="https://github.com/Arihant416" target="_blank" rel="noopener noreferrer" className="text-link">

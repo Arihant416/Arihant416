@@ -8,7 +8,8 @@ import { pieceId } from './pieces';
 // across 120+ APIs replace random route selection.") and its stat (90–95% first-attempt
 // success, up from 60–70%).
 
-const span = (text) => text?.match(/(\d+)–(\d+)%/)?.slice(1, 3).map(Number);
+const pct = ([low, high]) => `${low}–${high}%`;
+const isRange = (r) => Array.isArray(r) && r.length === 2 && r.every(Number.isFinite);
 
 // One 0–100 axis, one bar per policy: solid from 0 to the low end of the measured range, a
 // lighter band from there to the high end, the range printed on the row. Emphasis colouring
@@ -65,10 +66,13 @@ function RangeChart({ before, after }) {
   );
 }
 
+// The chart is drawn from `item.range` (numbers), never parsed out of display copy, so a
+// rewording can't make the story vanish. Without a valid range the story still renders (the
+// map links here), just without its chart and result sentence.
 export default function RoutingStory({ item }) {
-  const after = span(item.stat.value);
-  const before = span(item.stat.label);
-  if (!after || !before) return null;
+  const before = item.range?.before;
+  const after = item.range?.after;
+  const hasRange = isRange(before) && isRange(after);
   const title = item.name.charAt(0).toUpperCase() + item.name.slice(1);
 
   return (
@@ -76,11 +80,12 @@ export default function RoutingStory({ item }) {
       <header className="story-head">
         <h2 className="chapter-title">{title}</h2>
         <p className="story-lede">
-          {item.text} First-attempt success rose from {keepRanges(`${before[0]}–${before[1]}%`)} to {keepRanges(item.stat.value)}.
+          {item.text}
+          {hasRange && <> First-attempt success rose from {keepRanges(pct(before))} to {keepRanges(pct(after))}.</>}
         </p>
       </header>
 
-      <RangeChart before={before} after={after} />
+      {hasRange && <RangeChart before={before} after={after} />}
     </article>
   );
 }

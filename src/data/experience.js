@@ -26,6 +26,9 @@ export const workExperience = [
             tone: 'coral',
             text: 'Cooldowns across 120+ APIs replace random route selection.',
             stat: { value: '90–95%', label: 'first-attempt success, up from 60–70%', tone: 'ok' },
+            // The same two ranges as numbers, for the routing chart and the map note.
+            // tools/checks/content.mjs asserts they match the text above.
+            range: { before: [60, 70], after: [90, 95] },
           },
           {
             name: 'shared-utilities',

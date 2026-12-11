@@ -27,15 +27,17 @@ const routing = piece('health-aware routing');
 const sessions = piece('session library');
 const shared = piece('shared-utilities');
 
-// "first-attempt success, up from 60–70%" + "90–95%" -> "60–70% → 90–95% first-attempt success".
+// routing.range ([60, 70] -> [90, 95]) -> "60–70% → 90–95% first-attempt success".
 // Unbreakable pieces: each range, the arrow with the new range, and "first‑attempt" (U+2011,
 // a non-breaking hyphen). A narrow node wraps before the arrow, never after it or mid-word.
-const before = routing?.stat.label.match(/(\d+–\d+%)/)?.[1];
-const routingNote = routing && before
+const pct = (r) => (Array.isArray(r) && r.length === 2 ? `${r[0]}–${r[1]}%` : null);
+const before = pct(routing?.range?.before);
+const after = pct(routing?.range?.after);
+const routingNote = before && after
   ? (
     <>
       <span className="nowrap">{keepRanges(before)}</span>{' '}
-      <span className="nowrap">→ {keepRanges(routing.stat.value)}</span>{' '}
+      <span className="nowrap">→ {keepRanges(after)}</span>{' '}
       first{'\u2011'}attempt success
     </>
   )
