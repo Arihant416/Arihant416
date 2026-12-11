@@ -1,19 +1,10 @@
 import { FiArrowUp } from 'react-icons/fi';
 import { tools } from '../data/skills';
-import { roleId } from './pieces';
+import { SKILL_GROUPS } from './skillGroups';
 
-// Skills as evidence: the tools behind the production work, grouped under the part of the
-// platform they served, each with what it did there (the approved `use` phrases in skills.js),
-// and a link up to where the page tells that story. Then the rest, then practices.
-// Group names restate the page: map nodes ("Production APIs", "session locks"), the workers
-// in the Software Engineer I outcomes, the deployment pipeline row.
-export const SKILL_GROUPS = [
-  { label: 'Production APIs', tools: ['Python', 'Docker'], href: `#${roleId('Software Engineer I')}`, where: 'Software Engineer I' },
-  { label: 'Session locks', tools: ['Redis', 'AWS Lambda'], href: '#session-library', where: 'Session library' },
-  { label: 'Long-running workers', tools: ['Celery', 'ECS / Fargate'], href: `#${roleId('Software Engineer I')}`, where: 'Software Engineer I' },
-  { label: 'Deployment', tools: ['GitLab CI/CD'], href: '#deployment-pipeline', where: 'Deployment pipeline' },
-];
-
+// The tools behind the production work, grouped by the part of the platform they served
+// (skillGroups.js), each with what it did there (the approved `use` phrases in skills.js) and a
+// link up to its story. Then the rest, then practices.
 const byName = new Map(tools.map((tool) => [tool.name, tool]));
 const others = tools.filter((tool) => !tool.primary && !tool.concept);
 const practices = tools.filter((tool) => tool.concept);
