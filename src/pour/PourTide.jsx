@@ -63,12 +63,15 @@ function makeStage(root) {
       if (!target) { geo = null; return null; }
       const from = name.getBoundingClientRect();
       const to = target.getBoundingClientRect();
-      // Pin the name where it is: its width changes with the optical size on the way, and the
-      // centred layout must not re-centre it under the transform.
-      Object.assign(name.style, { position: 'fixed', left: `${from.left}px`, top: `${from.top}px`, margin: '0' });
+      // Fix the name's box where it is: its glyphs widen as the optical size falls on the way,
+      // and the centred layout must not re-centre it (or move the note) under the transform.
+      name.style.width = `${from.width}px`;
       const toSize = parseFloat(getComputedStyle(target).fontSize) || 18;
       const toWeight = parseFloat(getComputedStyle(target).fontWeight) || 500;
-      geo = { dx: to.left - from.left, dy: to.top - from.top, s: toSize / size, fromOpsz: Math.min(144, size), toOpsz: toSize, toWeight };
+      // The name crosses the page in the gap just under the header (never over the nav
+      // links or the claim), then rises the last few px into place.
+      const below = Math.min(44, Math.max(0, (document.querySelector('.hero-title')?.getBoundingClientRect().top ?? to.bottom + 60) - to.bottom - toSize * 1.4));
+      geo = { dx: to.left - from.left, dy: to.top - from.top, lift: below, s: toSize / size, fromOpsz: Math.min(144, size), toOpsz: toSize, toWeight };
       return geo;
     },
     render(state) {
@@ -93,11 +96,13 @@ function makeStage(root) {
         note.style.transform = `translate3d(0, ${((1 - state.note) * 6).toFixed(2)}px, 0)`;
       }
       if (state.flight != null && geo) {
-        // A curved path: the name rises (and shrinks) first and slides across last, so it
-        // clears the claim below the header instead of crossing it.
-        const { up, across } = state.flight;
+        // A curved path: the name rises (and shrinks) to just under the header, slides across
+        // there, and settles up into the wordmark's place, so it crosses neither the claim nor
+        // the nav links.
+        const { up, across, settle } = state.flight;
         const s = 1 + (geo.s - 1) * up;
-        name.style.transform = `translate3d(${(geo.dx * across).toFixed(2)}px, ${(geo.dy * up).toFixed(2)}px, 0) scale(${s.toFixed(4)})`;
+        const y = (geo.dy + geo.lift) * up - geo.lift * settle;
+        name.style.transform = `translate3d(${(geo.dx * across).toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${s.toFixed(4)})`;
         name.style.fontVariationSettings = `'opsz' ${(geo.fromOpsz + (geo.toOpsz - geo.fromOpsz) * up).toFixed(1)}, 'wght' ${(400 + (geo.toWeight - 400) * up).toFixed(0)}`;
       }
     },

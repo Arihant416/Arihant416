@@ -451,7 +451,9 @@ export default class Tide {
       if (!d.landed) {
         const fl = clamp01(u / FLIGHT_MS);
         this.stage?.render({
-          flight: { up: eIOc(clamp01(fl / 0.72)), across: eIOc(clamp01((fl - 0.22) / 0.78)) },
+          // Up (and smaller) first, to just under the header; across in the gap between the
+          // header and the claim; then the last few px up into the wordmark's place.
+          flight: { up: eIOc(clamp01(fl / 0.6)), across: eIOc(clamp01((fl - 0.25) / 0.6)), settle: eIOc(clamp01((fl - 0.7) / 0.3)) },
           note: d.noteFrom * (1 - P(u, 0, NOTE_OUT_MS)),
         });
       }
