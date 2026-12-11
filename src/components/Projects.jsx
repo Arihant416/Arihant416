@@ -15,7 +15,7 @@ export default function Projects() {
   return (
     <div className="section">
       <div className="page-shell grid12 lab">
-        <header className="ink sec-head tide-rule">
+        <header className="ink sec-head">
           <h2 className="sec-title">Projects</h2>
           <p className="sec-dek">Side projects, built in the open.</p>
         </header>

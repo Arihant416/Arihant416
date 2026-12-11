@@ -10,7 +10,7 @@ export default function Skills() {
   return (
     <div className="ink section">
       <div className="page-shell grid12">
-        <header className="sec-head tide-rule">
+        <header className="sec-head">
           <h2 className="sec-title">Skills</h2>
           <p className="sec-dek">The tools behind the work above, then the rest.</p>
         </header>

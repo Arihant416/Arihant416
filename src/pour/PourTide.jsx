@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useTheme } from '../context/ThemeContext';
 import Tide, { DRAIN_MS } from './tideEngine';
-import { measureBands } from './avoid';
 import { SESSION_KEY, pourStore, tideAllowed } from './pourStore';
 import './pour.css';
 
@@ -39,6 +38,7 @@ function readColors(el, mono) {
     fg: v('--text'),
     muted: v('--muted'),
     ink: v('--pour-ink'),
+    cover: v('--pour-cover') || v('--pour-ink'),
     meniscus: v('--pour-meniscus'),
     mono,
   };
@@ -70,9 +70,6 @@ export default function PourTide() {
     let layoutFrame = 0;
     let tide;
 
-    // Where the printed text is (the bands the tide must not rest on). Layout changes only.
-    const roots = () => [document.getElementById('main'), document.querySelector('.site-footer')];
-    const measureText = () => tide?.setBands(measureBands(roots()));
 
     const hurry = () => tide?.hurry(false);
     const hurryEvents = ['wheel', 'touchmove', 'keydown', 'pointerdown'];
@@ -90,8 +87,6 @@ export default function PourTide() {
         onIntroDone: () => {
           removeHurry();
           introTimer = window.setTimeout(() => pourStore.set({ intro: 'done' }), BEAT_MS);
-          // The opening's items finish rising ~0.7 s later; measure their resting places.
-          timers.push(window.setTimeout(measureText, 900));
         },
       });
     } catch {
@@ -104,7 +99,6 @@ export default function PourTide() {
     home.dataset.pour = 'live';
     tide.setColors(readColors(canvas, monoRef.current));
     tide.measure();
-    measureText();
     pourStore.set({ live: true });
 
     // --- preloader: once per session, honest progress, hard 2.6 s budget --------------
@@ -123,8 +117,7 @@ export default function PourTide() {
       tide.startPreload({ budgetMs: budget });
 
       // Real signals (the page itself has already mounted under the canvas: 15%).
-      // Fonts move the text, so the bands are measured again before the drain can start.
-      document.fonts?.ready.then(() => { measureText(); tide.signal(0.4); });
+      document.fonts?.ready.then(() => tide.signal(0.4));
       if (document.readyState === 'complete') tide.signal(0.45);
       else window.addEventListener('load', () => tide.signal(0.45), { once: true });
 
@@ -133,7 +126,6 @@ export default function PourTide() {
     } else if (pourStore.get().intro !== 'done') {
       pourStore.set({ intro: 'done' });
     }
-    if (!runPreloader) document.fonts?.ready.then(measureText);
 
     // --- inputs -----------------------------------------------------------------------
     const onScroll = () => tide.onScroll();
@@ -142,7 +134,6 @@ export default function PourTide() {
       layoutFrame = window.requestAnimationFrame(() => {
         layoutFrame = 0;
         tide.measure();
-        measureText();
       });
     };
     const onResize = onLayout;

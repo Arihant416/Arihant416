@@ -9,10 +9,16 @@
 // of half-inverted text along the waterline). The waterline and its slow wave are the whole
 // effect.
 //
-// The settle: the level follows reading progress while you scroll, and when you stop (which
-// is when you read) it eases into the nearest band of the page with no printed text in it,
-// and lowers its wave to fit. So the surface never rests across a line you are reading.
-// The bands come from avoid.js (measured per layout change, not per frame).
+// The level is reading progress and follows the scroll exactly: when you stop scrolling,
+// nothing moves but the slow wave. Its curve is eased (progress^2.5), so for most of the page
+// the surface stays in the lower part of the screen, where the unread page waits under the
+// ink and rises out of it into the reading area; the glass fills over the last screens and
+// the contact ends in the ink.
+//
+// Dark theme: the live ink is a light paper tone, so text really inverts (light on the night
+// page, dark under the ink). The preloader's cover is a dark slate instead, and it turns into
+// the live ink only in the last part of the drain, when the ink is a band at the foot of the
+// screen: no full-screen bright flash at night.
 //
 // Motion Prompt #089 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#089
 //   Preloader: the count runs 0 → 100 on a cubic ease-out, rounded to whole numbers, under a logo.
@@ -34,6 +40,16 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const P = (t, a, b) => clamp01((t - a) / (b - a));
 const eIOs = (x) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2); // #019: quadratic ease-in-out
 const ease = (current, target, dtMs, tauMs) => current + (target - current) * (1 - Math.exp(-dtMs / tauMs));
+const rgb = (hex) => { const h = hex.replace('#', ''); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); };
+const mixHex = (a, b, t) => {
+  if (t <= 0 || a === b) return a;
+  if (t >= 1) return b;
+  const A = rgb(a), B = rgb(b);
+  return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], t))).join(',')})`;
+};
+// The cover turns into the live ink over this stretch of the drain's (eased) progress: by then
+// the ink is a band at the foot of the screen, so a light live ink never fills the screen.
+const COVER_TO_INK = [0.62, 1];
 
 // --- #165 surface ---------------------------------------------------------------------
 // Spec loop is 4.7 s; the house rule for ambient loops is >= 6 s, so it runs at the pack's
@@ -62,21 +78,13 @@ const FULL_AT = 0.985; // with everything loaded, this close to the rim counts a
 const HEAD_FADE_MS = 320; // the drawn header strip crossfades to the real header as the drain starts
 
 const STEP = 8; // px between surface samples
-const LEVEL_TAU = 220; // ms, how fast the level follows the scroll
+// The level curve. Linear progress put the waterline mid-screen, across whatever you were
+// reading, for most of the page; progress^2.5 keeps it low until the last screens.
+const FILL_EXP = 2.5;
+const LAYOUT_TAU = 220; // ms: when the page height changes (not a scroll), the level glides
 const CALM_AFTER_MS = 8000; // no input for this long: the waves settle to a calm swell...
 const IDLE_SLEEP_MS = 12000; // ...and here the loop stops until the next input
 const AMBIENT_AFTER_MS = 2000; // no input for this long: ~30 fps is plenty for a 9.4 s wave
-
-// --- the settle --------------------------------------------------------------------------
-const SETTLE_AFTER_MS = 160; // this long after the last scroll event, the visitor is reading
-const SETTLE_TAU = 340; // ms: a slow, deliberate glide into the gap (~1 s to rest)...
-const RELEASE_TAU = 160; // ...and a quick hand-back to the progress level once scrolling resumes
-const MAX_AMP = WAVE_K * (9 + 3.5); // the front wave's peak, px
-const CLEAR = 6; // px of paper kept between the meniscus and the nearest line of text
-const MIN_FIT = 0.3; // the wave may calm to 30% (a near-flat line) to fit a narrow gap...
-const MIN_BAND = 2 * (MAX_AMP * MIN_FIT + CLEAR); // ...which sets the narrowest usable gap
-const MAX_SHIFT = 0.2; // of the viewport (at least MIN_REACH px): further, the level stays put
-const MIN_REACH = 150;
 
 export default class Tide {
   constructor(canvas, { header, onIntroDone, onDrainStart, onOverBudget, touch }) {
@@ -94,28 +102,17 @@ export default class Tide {
     this.vh = window.innerHeight; this.vhTarget = this.vh;
     this.headerH = 64;
     this.scrollMax = 1;
-    this.p = 0; this.pTarget = 0; // smoothed / target page progress
-    this.waveT = 0; this.ampK = 1; this.calm = 1; this.vel = 0;
-    this.lastScrollY = window.scrollY; this.lastScrollAt = 0; this.velInst = 0;
+    this.p = 0; this.pTarget = 0; // shown / target page progress (equal except after a layout change)
+    this.waveT = 0; this.calm = 1;
     this.lastInput = performance.now();
     this.raf = 0; this.last = 0; this.lastTick = 0;
     this.samples = 0; this.slow = 0;
-    this.bands = []; this.bandsV = 0; // text bands (document px) and their version
-    this.off = 0; this.fit = 1; this.settled = null; // settle offset (px), wave fit, cache
 
     this.frame = this.frame.bind(this);
   }
 
   // ---- setup ------------------------------------------------------------------------
   setColors(c) { this.c = c; this.drawNow(); }
-
-  // Printed-text bands in document px, sorted and merged (avoid.js).
-  setBands(bands) {
-    this.bands = bands;
-    this.bandsV += 1;
-    this.settled = null;
-    this.wake();
-  }
 
   measure() {
     const W = this.cv.clientWidth, H = this.cv.clientHeight;
@@ -129,9 +126,7 @@ export default class Tide {
     if (!this.vh || this.mode !== 'live') this.vh = this.vhTarget; // the intro never eases a resize
     this.headerH = this.header?.offsetHeight || 64;
     this.scrollMax = Math.max(1, document.documentElement.scrollHeight - this.vhTarget);
-    this.lastScrollY = window.scrollY;
     this.pTarget = clamp01(window.scrollY / this.scrollMax);
-    this.settled = null;
     const mark = document.querySelector('.site-brand-mark');
     if (mark) {
       const r = mark.getBoundingClientRect();
@@ -141,13 +136,12 @@ export default class Tide {
   }
 
   // ---- input --------------------------------------------------------------------------
+  // The level follows the scroll exactly: no easing, so nothing is left to catch up when the
+  // scrolling stops.
   onScroll() {
-    const now = performance.now(), y = window.scrollY;
-    const dt = Math.max(8, now - (this.lastScrollAt || now - 16));
-    this.velInst = ((y - this.lastScrollY) / dt) * 1000;
-    this.lastScrollY = y; this.lastScrollAt = now;
-    this.pTarget = clamp01(y / this.scrollMax);
-    this.lastInput = now;
+    this.pTarget = clamp01(window.scrollY / this.scrollMax);
+    this.p = this.pTarget;
+    this.lastInput = performance.now();
     this.wake();
   }
 
@@ -177,9 +171,6 @@ export default class Tide {
     const shown = this.pre ? this.pre.shown : 1;
     this.mode = 'drain';
     const loaded = this.pre ? this.pre.real >= 1 : true;
-    // The drain lands exactly where the live tide will rest, so nothing moves after it.
-    this.settled = this.settleFor();
-    this.off = this.settled.off; this.fit = this.settled.fit;
     this.drain = { start: now, fromFill: loaded && shown >= FULL_AT ? 1 : shown, fromY: this.fillY(shown) };
     this.cv.dataset.mode = 'drain';
     this.onDrainStart?.({ ms: DRAIN_MS, fromY: this.drain.fromY, toY: this.liveY() });
@@ -262,7 +253,7 @@ export default class Tide {
   step(now, dt) {
     const ms = dt * 1000;
     this.waveT += dt;
-    this.vh = ease(this.vh, this.vhTarget, ms, LEVEL_TAU); // phone URL bar: the level glides
+    this.vh = ease(this.vh, this.vhTarget, ms, LAYOUT_TAU); // phone URL bar: the level glides
 
     if (this.mode === 'preload') {
       const pre = this.pre;
@@ -277,21 +268,10 @@ export default class Tide {
       return true;
     }
 
-    this.p = ease(this.p, this.pTarget, ms, LEVEL_TAU);
+    // A layout change (an opened <details>, late fonts) moves the target; the level glides
+    // there. Scrolling sets p directly (onScroll).
+    this.p = ease(this.p, this.pTarget, ms, LAYOUT_TAU);
     if (Math.abs(this.pTarget - this.p) < 1e-4) this.p = this.pTarget;
-
-    // The settle: resting (reading) -> into the nearest text-free band; scrolling -> let go.
-    const rest = now - this.lastScrollAt > SETTLE_AFTER_MS;
-    if (rest) {
-      const s = this.settled;
-      if (!s || s.y !== this.lastScrollY || s.v !== this.bandsV || s.vh !== this.vhTarget) this.settled = this.settleFor();
-    }
-    const offTo = rest ? this.settled.off : 0;
-    const fitTo = rest ? this.settled.fit : 1;
-    this.off = ease(this.off, offTo, ms, rest ? SETTLE_TAU : RELEASE_TAU);
-    if (Math.abs(offTo - this.off) < 0.2) this.off = offTo;
-    this.fit = ease(this.fit, fitTo, ms, 300);
-    const settling = Math.abs(offTo - this.off) > 0 || Math.abs(fitTo - this.fit) > 0.005;
 
     if (this.mode === 'drain') {
       const t = (now - this.drain.start) / DRAIN_MS;
@@ -299,65 +279,19 @@ export default class Tide {
       return true;
     }
 
-    // live: a fast scroll lifts the waves a little (at most 1.25×); idle, they settle
+    // live: idle, the wave settles to a calm swell, then the loop sleeps
     const idle = now - this.lastInput;
-    const inst = now - this.lastScrollAt < 90 ? this.velInst : 0;
-    this.vel += (inst - this.vel) * 0.2;
-    if (Math.abs(this.vel) < 1) this.vel = 0;
-    this.ampK = ease(this.ampK, 1 + Math.min(0.25, Math.abs(this.vel) / 8000), ms, 300);
     this.calm = ease(this.calm, idle > CALM_AFTER_MS ? 0.35 : 1, ms, idle > CALM_AFTER_MS ? 1200 : 500);
-
-    return settling || this.p !== this.pTarget || Math.abs(this.ampK - 1) > 0.01
-      || Math.abs(this.vh - this.vhTarget) > 0.5 || idle < IDLE_SLEEP_MS;
+    return this.p !== this.pTarget || Math.abs(this.vh - this.vhTarget) > 0.5 || idle < IDLE_SLEEP_MS;
   }
 
-  // The progress level (px from the top of the viewport): the foot of the first screen at
-  // the top of the page, the glass's rim (just under the header) at the end.
-  levelY(p, vh) {
-    return lerp(vh * 0.94, this.headerH + 10, p);
-  }
-
-  // Waterline y for the live tide: the progress level plus the settle offset.
+  // The level (px from the top of the viewport): the foot of the first screen at the top of
+  // the page, the glass's rim (just under the header) at the end, on the eased curve.
   liveY() {
-    const y = this.levelY(this.p, this.vh) + this.off;
-    return Math.max(this.headerH + 10, Math.min(this.vh + 30, y));
+    return lerp(this.vh * 0.94, this.headerH + 10, Math.pow(this.p, FILL_EXP));
   }
 
-  // Where the surface rests for the current scroll position: the point of the nearest band
-  // free of printed text (wide enough for the meniscus and some air), as an offset from the
-  // progress level. A narrow band calms the wave to fit (fit < 1); a tight one costs a
-  // little extra distance, so a roomy gap nearby wins over a slot between two lines.
-  settleFor() {
-    const vh = this.vhTarget, sy = this.lastScrollY;
-    const at = { y: sy, v: this.bandsV, vh, off: 0, fit: 1 };
-    if (!this.bands.length) return at;
-    const Y = sy + this.levelY(this.pTarget, vh);
-    const lo = sy + this.headerH + 12, hi = sy + vh * 0.985;
-    const reach = Math.max(MIN_REACH, vh * MAX_SHIFT);
-    let best = null;
-    const consider = (a0, b0) => {
-      const a = Math.max(a0, lo), b = Math.min(b0, hi);
-      if (b - a < MIN_BAND) return;
-      const fit = Math.max(MIN_FIT, Math.min(1, ((b - a) / 2 - CLEAR) / MAX_AMP));
-      const need = MAX_AMP * fit + CLEAR;
-      const top = a + need, bottom = b - need;
-      const y = top > bottom ? (a + b) / 2 : Math.min(bottom, Math.max(top, Y));
-      const d = Math.abs(y - Y);
-      const cost = d + Math.max(0, 40 - (b - a)) * 2;
-      if (d <= reach && (!best || cost < best.cost)) best = { cost, y, fit };
-    };
-    let end = -Infinity;
-    for (const [top, bottom] of this.bands) {
-      if (top > Y + reach + 60) break;
-      if (top > end) consider(end, top);
-      end = Math.max(end, bottom);
-    }
-    consider(end, Infinity);
-    if (best) { at.off = best.y - Y; at.fit = best.fit; }
-    return at;
-  }
-
-  amp() { return this.ampK * this.calm * this.fit; }
+  amp() { return this.calm; }
 
   // ---- drawing ------------------------------------------------------------------------
   // Trace the region below (dir 1) or above (dir -1) a curve into the current path. Both
@@ -391,10 +325,10 @@ export default class Tide {
 
   // The ink itself, used by every mode so the frame after the handoff is the frame before
   // it: one solid wave and a hairline meniscus.
-  inkBody(f) {
+  inkBody(f, color = this.c.ink) {
     const { ctx, c } = this;
     this.region(f, 1);
-    ctx.fillStyle = c.ink; ctx.fill();
+    ctx.fillStyle = color; ctx.fill();
     this.line((x) => f(x) + 2);
     ctx.lineWidth = 1.25; ctx.strokeStyle = c.meniscus; ctx.stroke();
   }
@@ -408,7 +342,7 @@ export default class Tide {
       const y = this.fillY(this.pre.shown);
       ctx.fillStyle = this.c.paper; ctx.fillRect(0, 0, W, H);
       const f = (x) => y + front(x, a);
-      this.inkBody(f);
+      this.inkBody(f, this.c.cover);
       this.drawHead(1, 1, false);
       return;
     }
@@ -425,7 +359,7 @@ export default class Tide {
       const u = (now - d.start) / 1000;
       const f = (x) => y + k * front(x, a) + e * edge019(x, u, 0);
       ctx.clearRect(0, 0, W, H);
-      this.inkBody(f);
+      this.inkBody(f, mixHex(this.c.cover, this.c.ink, P(s, COVER_TO_INK[0], COVER_TO_INK[1])));
       // The count goes first, then the strip, so "100%" and the name never overlap.
       const u0 = now - d.start;
       this.drawHead(1 - P(u0, 100, 100 + HEAD_FADE_MS), 1 - P(u0, 0, 140), true);

@@ -12,7 +12,7 @@ export default function Testimonials() {
   return (
     <div className="ink section">
       <div className="page-shell grid12">
-        <header className="sec-head tide-rule">
+        <header className="sec-head">
           <h2 className="sec-title">Recommendations</h2>
           <p className="sec-dek">From people I've built with, in their own words.</p>
         </header>

@@ -55,7 +55,7 @@ export default function Footer() {
     <footer className="site-footer" id="contact">
       <div className="ink foot">
         <div className="page-shell grid12">
-          <header className="sec-head foot-head tide-rule">
+          <header className="sec-head foot-head">
             <h2 className="sec-title">Say hello</h2>
             <p className="sec-dek">I'd love to hear what you've been cooking, or an idea you want to bounce around.</p>
           </header>

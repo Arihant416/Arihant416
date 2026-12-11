@@ -59,7 +59,7 @@ export default function Experience() {
   return (
     <div className="ink section">
       <div className="page-shell grid12">
-        <header className="sec-head tide-rule">
+        <header className="sec-head">
           <h2 className="sec-title">Experience</h2>
           <p className="sec-dek">5+ years in software engineering, including 4+ in backend engineering.</p>
         </header>
