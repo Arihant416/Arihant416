@@ -73,9 +73,10 @@ const SETTLE_TAU = 340; // ms: a slow, deliberate glide into the gap (~1 s to re
 const RELEASE_TAU = 160; // ...and a quick hand-back to the progress level once scrolling resumes
 const MAX_AMP = WAVE_K * (9 + 3.5); // the front wave's peak, px
 const CLEAR = 6; // px of paper kept between the meniscus and the nearest line of text
-const MIN_FIT = 0.4; // the wave may calm to 40% to fit a narrow gap...
+const MIN_FIT = 0.3; // the wave may calm to 30% (a near-flat line) to fit a narrow gap...
 const MIN_BAND = 2 * (MAX_AMP * MIN_FIT + CLEAR); // ...which sets the narrowest usable gap
-const MAX_SHIFT = 0.2; // of the viewport: further than this, the level stays where it is
+const MAX_SHIFT = 0.2; // of the viewport (at least MIN_REACH px): further, the level stays put
+const MIN_REACH = 150;
 
 export default class Tide {
   constructor(canvas, { header, onIntroDone, onDrainStart, onOverBudget, touch }) {
@@ -332,7 +333,7 @@ export default class Tide {
     if (!this.bands.length) return at;
     const Y = sy + this.levelY(this.pTarget, vh);
     const lo = sy + this.headerH + 12, hi = sy + vh * 0.985;
-    const reach = vh * MAX_SHIFT;
+    const reach = Math.max(MIN_REACH, vh * MAX_SHIFT);
     let best = null;
     const consider = (a0, b0) => {
       const a = Math.max(a0, lo), b = Math.min(b0, hi);
