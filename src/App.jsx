@@ -12,7 +12,7 @@ import Footer from './components/Footer';
 import SunsetSky from './sunset/SunsetSky';
 import SunsetHorizon from './sunset/depth/SunsetHorizon';
 import { hashTarget } from './lib/hashTarget';
-import SunsetDawn from './sunset/SunsetDawn';
+import AlmanacIntro from './sunset/AlmanacIntro';
 
 const BeyondWork = lazy(() => import('./components/BeyondWork'));
 
@@ -67,8 +67,8 @@ export default function App() {
             <section id="recommendations" className="sunset-night"><Testimonials /></section>
           </main>
           <Footer />
-          {/* Sunrise preloader: once per session; its disc becomes the sky's sun. */}
-          <SunsetDawn />
+          {/* First-visit imprint; reduced motion and deep links skip it. */}
+          <AlmanacIntro />
         </div>
       )}
     </ThemeProvider>

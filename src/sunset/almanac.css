@@ -1,0 +1,31 @@
+.almanac { --paper:#f6efe3; --ink:#29262b; --rust:#8d392a; --rule:#cbbba7; color:var(--ink); background:var(--paper); position:relative; }
+[data-theme='dark'] .almanac { --paper:#20212a;--ink:#fcf0db;--rust:#ffb58d;--rule:#54525b; }
+.almanac-inner {width:min(100% - 2.5rem,85rem);margin:auto;padding:clamp(6rem,10vw,10rem) 0 3rem;}
+.almanac-cover {display:grid;grid-template-columns: minmax(0,.88fr) minmax(0,1.12fr);gap:clamp(2rem,5vw,6rem);align-items:center;}
+.almanac-role,.solar-print figcaption {font: 600 .78rem/1.4 ui-monospace, monospace;letter-spacing:.045em;}
+.almanac-role {margin:0 0 1rem;color:var(--rust);}
+.almanac h1 {margin:0;font:normal clamp(3.8rem,7.2vw,7.8rem)/.98 Georgia,serif;letter-spacing:-.073em;}
+.almanac h1 em {font-weight:400;color:var(--rust);}
+.almanac-claim {margin:1.35rem 0 .6rem;font-size:clamp(1.18rem,2vw,1.65rem);line-height:1.3;max-width:29ch;}
+.almanac-lede {max-width:46ch;margin:0;line-height:1.6;}
+.almanac-links {display:flex;align-items:center;flex-wrap:wrap;gap:1rem;margin-top:1.35rem;}
+.almanac-links a {display:inline-flex;align-items:center;gap:.45rem;min-height:44px;color:inherit;font-weight:600;}
+.almanac-links a:first-child {background:var(--ink);color:var(--paper);padding:.65rem 1rem;border-radius:3px;}
+.solar-print {margin:0;min-width:0;}
+.solar-print svg {display:block;width:100%;height:auto;border-radius:45% 45% 0 0 / 25% 25% 0 0;}
+.solar-print figcaption {display:flex;align-items:center;gap:.8rem;border-bottom:1px solid var(--rule);min-height:46px;}
+.solar-print input {flex:1;min-width:40px;height:44px;accent-color:var(--rust);cursor:ew-resize;}
+.solar-print figcaption span {min-width:7em;text-align:right;}
+.almanac-facts {display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--rule);padding-block:1rem;gap:1rem;margin:clamp(1.4rem,4vw,4rem) 0 1.5rem;}
+.almanac-facts div {display:flex;flex-direction:column-reverse;gap:.2rem;}
+.almanac-facts dd {margin:0;font:normal clamp(1.7rem,3vw,3rem)/1 Georgia,serif;}
+.almanac-facts dt {font-size:.84rem;}
+.almanac-intro {position:fixed;inset:0;z-index:210;background:#27242c;color:#ffdda4;display:grid;place-content:center;justify-items:center;gap:.65rem;font:italic 2rem Georgia,serif;animation:solar-open .85s ease both;pointer-events:none;}
+.almanac-intro i {display:block;width:4rem;height:2rem;border-bottom:1px solid currentColor;background:radial-gradient(circle at 50% 100%,#ffd892 0 30%,transparent 31%) no-repeat;animation:solar-rise .6s ease-out both;}
+@keyframes solar-open {0%,60% {opacity:1}100% {opacity:0}}
+@keyframes solar-rise {from {background-position:0 1.5rem}to {background-position:0 0}}
+@media(max-width:780px){.almanac-cover{grid-template-columns:1fr;gap:1.8rem}.almanac-inner{padding-top:6rem}.solar-print svg{max-height:290px}.almanac-facts{gap:.5rem}.almanac h1{font-size:clamp(3.4rem,14vw,6rem)}}
+@media(prefers-reduced-motion:reduce){.almanac-intro{display:none}}
+.almanac { z-index:3; }
+[data-theme='dark'] .solar-print { filter:saturate(.85); }
+.portfolio-home .chapter-title { font-family:Georgia,serif; font-size:clamp(1.7rem,3vw,3rem); font-weight:normal; letter-spacing:-.045em; line-height:1.1; }
