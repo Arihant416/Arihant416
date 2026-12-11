@@ -7,7 +7,8 @@ const dr = workExperience
   .find((outcome) => typeof outcome === 'object' && outcome.placement === 'map');
 
 // The platform, simplified: one active region, one passive region, and the failover
-// result. A still figure (a plate): the tide is the page's one motion.
+// result in the caption's approved wording (the data's short chip would repeat it). A still
+// figure (a plate): the tide is the page's one motion.
 export default function SystemMap() {
   return (
     <figure className="plate map" aria-labelledby={dr?.caption ? 'map-caption' : undefined}>
@@ -34,7 +35,6 @@ export default function SystemMap() {
 
       <div className="map-region map-region--passive">
         <p className="map-region-tag">Hyderabad, passive</p>
-        {dr?.chip && <span className="map-chip">{dr.chip}</span>}
       </div>
 
       {dr?.caption && (

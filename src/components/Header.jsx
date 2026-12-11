@@ -59,7 +59,10 @@ export default function Header() {
           if (top <= backdropLine) visibleBackdrop = href.slice(1);
           return top <= triggerLine ? href : current;
         }, null);
-        setActiveHref(next);
+        // At the very end the last section (Contact) can't reach the trigger line; mark it.
+        const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+        const lastHref = NAV.filter(({ isRoute }) => !isRoute).at(-1).href;
+        setActiveHref(atEnd ? lastHref : next);
         setBackdrop(visibleBackdrop);
         animationFrame = null;
       });

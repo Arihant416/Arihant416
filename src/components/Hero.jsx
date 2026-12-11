@@ -96,7 +96,7 @@ export default function Hero() {
     <section id="top" className="hero">
       <div className="page-shell grid12 hero-grid">
         <motion.p className="ink hero-by z-margin" {...item('by')}>
-          <b>Arihant Jain</b>
+          <b className="hero-name">Arihant Jain</b>{' '}
           <span>Senior Backend Engineer</span>
           <span className="hero-city">New Delhi, India</span>
         </motion.p>

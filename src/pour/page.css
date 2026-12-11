@@ -4,7 +4,7 @@
    scan: a figure, a date, a repo, a category), a reading field, and an aside for a plate.
    Text is printed (.ink: blended in pour.css, inverts under the tide); figures are plates
    (.plate: solid, real colours, the tide passes behind them). Rows are separated by
-   whitespace, not rules, so the tide has full-width gaps to rest in (avoid.js).
+   whitespace, not rules.
 
    Widths: < 900px one column in reading order; 900-1199px eight columns (margin 2, the
    rest 6, asides stack under the field); >= 1200px twelve (margin 3, field 5, aside 4, or
@@ -15,7 +15,7 @@
   --font-display: 'Host Grotesk', ui-sans-serif, system-ui, sans-serif;
   --font-code: 'IBM Plex Mono', ui-monospace, monospace;
   --t-h1: clamp(1.625rem, 1.35rem + 0.75vw, 2rem);
-  --t-h2: 1.25rem;
+  --t-h2: 1.375rem;
   --t-h3: 1.0625rem;
   --t-body: clamp(1rem, 0.96rem + 0.15vw, 1.0625rem);
   --t-lead: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
@@ -252,6 +252,11 @@
   display: none;
 }
 
+/* From 480px the header shows the name beside the mark, so the byline starts with the role. */
+@media (min-width: 480px) {
+  .hero-by .hero-name { display: none; }
+}
+
 .hero-title {
   max-width: 22ch;
   margin: 0;
@@ -442,25 +447,27 @@
 
 .ledger-row {
   display: grid;
-  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr);
 }
 
-.ledger-figure:empty {
-  display: none;
-}
-
+/* The result reads at the name's size and weight: it supports the system, it doesn't
+   out-rank the section heading. */
 .ledger-metric {
   margin: 0;
   color: var(--text);
-  font-size: var(--t-h2);
+  font-size: var(--t-h3);
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.35;
   font-variant-numeric: tabular-nums;
 }
 
+.ledger-figure {
+  margin-top: 0.625rem;
+}
+
 .ledger-label {
-  max-width: 30ch;
-  margin: 0.25rem 0 0;
+  max-width: 34ch;
+  margin: 0.125rem 0 0;
   color: var(--muted);
   font-size: var(--t-small);
   line-height: 1.45;
@@ -482,30 +489,35 @@
 
 .ledger-text {
   max-width: 56ch;
-  margin: 0.5rem 0 0;
+  margin: 0.625rem 0 0;
   color: var(--dim);
   font-size: var(--t-body);
   line-height: 1.6;
 }
 
+/* 900-1199px: the ledger sits in the field column, stacked as on phones (a ~200px margin
+   would wrap a result's label to five lines). */
 @media (min-width: 900px) {
   .ledger-row {
     grid-template-columns: repeat(8, minmax(0, 1fr));
     column-gap: var(--col-gap);
-    align-items: baseline;
   }
-  .ledger-figure { grid-column: 1 / 3; }
-  .ledger-story { grid-column: 3 / 9; }
-  .ledger-figure:empty { display: block; }
+  .ledger-row > * { grid-column: 3 / 9; }
 }
 
+/* 1200px and up: the result moves into the margin, beside the name. */
 @media (min-width: 1200px) {
-  .ledger-figure { grid-column: 1 / 4; }
-  .ledger-story { grid-column: 4 / 9; }
+  .ledger-row { grid-template-rows: auto auto 1fr; }
+  .ledger-row > * { grid-column: 4 / 9; }
+  .ledger-row > .ledger-figure { grid-column: 1 / 4; grid-row: 1 / span 3; margin-top: 0; }
 }
 
 .systems-map {
   margin-top: clamp(2rem, 4vw, 3rem);
+}
+
+@media (min-width: 900px) and (max-width: 1199px) {
+  .systems-map .map { max-width: 32rem; }
 }
 
 @media (min-width: 1200px) {
@@ -587,15 +599,6 @@
   background: color-mix(in srgb, var(--text) 35%, transparent);
 }
 
-.map-chip {
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 0.2rem 0.65rem;
-  color: var(--dim);
-  font-size: var(--t-label);
-  line-height: 1.4;
-}
-
 .map-note {
   margin: 0.875rem 0 0;
   color: var(--dim);
@@ -662,8 +665,9 @@
 }
 
 @media (min-width: 1200px) {
+  .lab { grid-template-rows: auto auto 1fr; }
   .lab .lab-console { grid-row: 2 / span 2; margin-top: 0; }
-  .lab .project-also { align-self: end; }
+  .lab .project-also { align-self: start; margin-top: 1.75rem; }
 }
 
 /* The console: a solid plate, its own colours, controls inside. */
