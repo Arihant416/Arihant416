@@ -132,6 +132,7 @@
 .portfolio-home[data-pour='still'] .site-footer {
   position: relative;
   margin-top: 40px;
+  padding-top: clamp(1.5rem, 4vw, 3rem);
   background: var(--pour-ink);
   --text: var(--pour-still-text);
   --dim: var(--pour-still-text);

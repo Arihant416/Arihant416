@@ -90,7 +90,6 @@ export default function QuotaDemo({ flow }) {
             {Array.from({ length: LIMIT }, (_, i) => <i key={i} className={i < usage ? 'is-used' : ''} />)}
           </span>
           <span className="meter-count">{usage} / {LIMIT} used</span>
-          <button type="button" className="ctl ctl--quiet" onClick={reset}>Reset</button>
         </p>
       </div>
 
@@ -98,6 +97,7 @@ export default function QuotaDemo({ flow }) {
         <button type="button" className="ctl ctl--primary" onClick={send}>Send request</button>
         <button type="button" className="ctl" onClick={retry}>Retry same key</button>
         <button type="button" className="ctl" onClick={batch}>Send batch of {BATCH}</button>
+        <button type="button" className="ctl ctl--quiet" onClick={reset}>Reset</button>
       </div>
 
       <p key={state.seq} className={`demo-result tone-${tone}`} role="status" aria-live="polite">{result}</p>
