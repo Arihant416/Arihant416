@@ -1,0 +1,377 @@
+/* Pour Drop's navigation (Header.jsx): one centred pill of its own width in both states, so no
+   layout property ever animates. At the top of the page: no plate, the wordmark and links sit
+   on the paper. Past 24 px: a paper plate settles in under them (opacity + transform, 220 ms),
+   dense enough that text scrolling under the bar is a soft smear, never a second line.
+   The header is never blended and the ink never rises into it. */
+
+.pd-nav {
+  --pd-h: 52px;
+  --pd-top: 8px;
+  --pd-tint: color-mix(in srgb, var(--bg) 86%, transparent);
+  --pd-rim: color-mix(in srgb, var(--text) 10%, transparent);
+  --pd-shadow: 0 8px 24px -10px rgba(60, 40, 20, 0.22), 0 1px 2px rgba(60, 40, 20, 0.06);
+  position: fixed;
+  z-index: 100;
+  inset: 0 0 auto;
+  height: calc(var(--pd-top) + var(--pd-h) + 8px);
+  pointer-events: none;
+}
+
+[data-theme='dark'] .pd-nav {
+  --pd-tint: color-mix(in srgb, var(--bg) 88%, transparent);
+  --pd-rim: rgba(255, 245, 230, 0.09);
+  --pd-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.6), 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+@media (min-width: 1000px) {
+  .pd-nav {
+    --pd-top: 10px;
+  }
+}
+
+.pd-bar {
+  position: absolute;
+  top: var(--pd-top);
+  right: 0;
+  left: 0;
+  display: flex;
+  width: fit-content;
+  max-width: calc(100% - 1rem);
+  height: var(--pd-h);
+  margin-inline: auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 4px 0 1.125rem;
+  isolation: isolate;
+  pointer-events: auto;
+}
+
+.pd-plate {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--pd-tint);
+  box-shadow: inset 0 0 0 1px var(--pd-rim), var(--pd-shadow);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  opacity: 0;
+  transform: scale(0.96, 0.9);
+  transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+}
+
+.pd-nav[data-floating] .pd-plate {
+  opacity: 1;
+  transform: none;
+}
+
+/* The wordmark: Fraunces, the preloader's name at reading size. */
+.pd-brand {
+  display: inline-flex;
+  min-height: 44px;
+  flex: none;
+  align-items: center;
+  gap: 0.3em;
+  margin-right: 0.75rem;
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: 1.125rem;
+  font-weight: 500;
+  font-optical-sizing: auto;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.pd-brand-rest {
+  transition: opacity 260ms var(--ease-out) 60ms;
+}
+
+.pd-brand[data-awaiting] .pd-brand-first {
+  visibility: hidden;
+}
+
+.pd-brand[data-awaiting] .pd-brand-rest {
+  opacity: 0;
+  transition: none;
+}
+
+.pd-links {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+}
+
+.pd-link {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.3rem;
+  border-radius: 999px;
+  padding: 0 0.75rem;
+  color: var(--dim);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 150ms ease;
+}
+
+.pd-link[aria-current='location'] {
+  color: var(--text);
+}
+
+.pd-link svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pd-link:hover {
+    color: var(--text);
+  }
+}
+
+/* #150 marker: a 100 px cobalt bar, placed by translateX and sized by scaleX. */
+.pd-marker {
+  position: absolute;
+  bottom: 6px;
+  left: 0;
+  width: 100px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 0 50%;
+  transition:
+    transform 250ms cubic-bezier(0.33, 1, 0.68, 1),
+    opacity 200ms ease;
+}
+
+.pd-marker[data-on] {
+  opacity: 1;
+}
+
+.pd-marker[data-jump] {
+  transition: opacity 200ms ease;
+}
+
+.pd-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+  margin-left: 0.5rem;
+}
+
+/* Controls are opaque beads: their contrast never depends on what is under the bar. */
+.pd-bead {
+  display: inline-flex;
+  min-width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  padding: 0;
+  color: var(--text);
+  cursor: pointer;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  transition: border-color 150ms ease, transform 120ms var(--ease-out);
+}
+
+.pd-bead:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pd-bead:hover {
+    border-color: var(--muted);
+  }
+}
+
+.pd-bead svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.pd-resume {
+  padding: 0 1rem;
+}
+
+.pd-menu-button {
+  display: none;
+}
+
+/* --- Phones and tablets: the pill keeps the wordmark and controls; links live in a sheet --- */
+.pd-sheet {
+  position: fixed;
+  top: calc(var(--pd-top) + var(--pd-h) + 8px);
+  right: 0;
+  left: 0;
+  display: grid;
+  width: min(calc(100vw - 2rem), 27.5rem);
+  margin-inline: auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 0.375rem;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--bg) 96%, transparent);
+  padding: 0.5rem;
+  box-shadow: inset 0 0 0 1px var(--pd-rim), 0 18px 44px -12px rgba(40, 25, 10, 0.35);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-6px) scale(0.98);
+  transform-origin: 50% 0;
+  visibility: hidden;
+  transition:
+    opacity 160ms var(--ease-out),
+    transform 160ms var(--ease-out),
+    visibility 0s linear 160ms;
+}
+
+.pd-sheet[data-open] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+  visibility: visible;
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out),
+    visibility 0s;
+}
+
+.pd-sheet-link {
+  position: relative;
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 999px;
+  padding: 0 0.875rem;
+  color: var(--text);
+  font-size: 1rem;
+  text-decoration: none;
+}
+
+.pd-sheet-link[aria-current='location'] {
+  background: var(--neutral-soft);
+}
+
+.pd-sheet-link[aria-current='location']::before {
+  position: absolute;
+  top: 50%;
+  left: 0.375rem;
+  width: 3px;
+  height: 3px;
+  margin-top: -1.5px;
+  border-radius: 50%;
+  background: var(--accent);
+  content: '';
+}
+
+.pd-sheet-link--route {
+  grid-column: 1 / -1;
+}
+
+.pd-sheet-link svg {
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+}
+
+@media (max-width: 1199px) {
+  .pd-links {
+    display: none;
+  }
+
+  .pd-menu-button {
+    display: inline-flex;
+  }
+}
+
+@media (min-width: 1200px) {
+  .pd-sheet {
+    display: none;
+  }
+}
+
+@media (max-width: 479px) {
+  .pd-bar {
+    padding-left: 0.875rem;
+  }
+
+  .pd-brand {
+    margin-right: auto;
+    font-size: 1.0625rem;
+  }
+
+  .pd-resume {
+    width: 44px;
+    padding: 0;
+  }
+
+  .pd-resume span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+}
+
+/* --- Accessibility fallbacks ------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .pd-nav,
+  .pd-nav * {
+    transition-duration: 0s !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .pd-plate,
+  .pd-sheet {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .pd-nav .pd-plate {
+    opacity: 1;
+  }
+
+  .pd-marker {
+    display: none;
+  }
+
+  .pd-link[aria-current='location'],
+  .pd-sheet-link[aria-current='location'] {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+}
+
+@media print {
+  .pd-nav {
+    display: none;
+  }
+}

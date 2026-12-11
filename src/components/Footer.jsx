@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { FaGithub, FaInstagram, FaLinkedinIn, FaXTwitter } from 'react-icons/fa6';
-import { FiArrowUpRight, FiCheck, FiCopy } from 'react-icons/fi';
+import { FiArrowUp, FiArrowUpRight, FiCheck, FiCopy } from 'react-icons/fi';
 
 const EMAIL = 'arihantjain416@gmail.com';
 
@@ -60,7 +60,7 @@ export default function Footer() {
             <p className="sec-dek">I'd love to hear what you've been cooking, or an idea you want to bounce around.</p>
           </header>
 
-          <div className="foot-mail z-field">
+          <div className="foot-mail">
             <a className="foot-email" href={`mailto:${EMAIL}?subject=Hello%20Arihant`}>{EMAIL}</a>
             <div className="foot-row">
               <button
@@ -77,7 +77,7 @@ export default function Footer() {
             </div>
           </div>
 
-          <nav className="foot-links z-aside" aria-label="Elsewhere">
+          <nav className="foot-links" aria-label="Elsewhere">
             <ul className="socials">
               {SOCIALS.map(({ label, href, Icon }) => (
                 <li key={label}>
@@ -100,9 +100,9 @@ export default function Footer() {
             </a>
           </nav>
 
-          <div className="foot-legal z-all">
+          <div className="foot-legal">
             <p>&copy; {new Date().getFullYear()} Arihant Jain</p>
-            <a href="#top">Back to top <span aria-hidden="true">&uarr;</span></a>
+            <a href="#top">Back to top <FiArrowUp aria-hidden="true" /></a>
           </div>
         </div>
       </div>

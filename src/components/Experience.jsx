@@ -1,5 +1,6 @@
 import { workExperience } from '../data/experience';
 import { keepRanges, outcomeText, rich } from './text';
+import { roleId } from './pieces';
 
 // Newest role first, one row per role in three zones: when (margin), the role (field), what
 // came of it (aside). Each fact appears once on the page:
@@ -16,9 +17,9 @@ function Role({ role, company }) {
   const hasMore = built.length > 0 || metrics.length > 0;
 
   return (
-    <li className="role">
-      <p className="role-when z-margin">{keepRanges(role.date)}</p>
-      <div className="role-what z-field-n">
+    <li id={roleId(role.title)} className="role">
+      <p className="role-when">{keepRanges(role.date)}</p>
+      <div className="role-what">
         <h3 className="role-title">{role.title}</h3>
         {role.org ? <p className="role-org">{role.org}</p> : (
           <p className="role-org">{company}<span>{role.location}</span></p>
@@ -26,7 +27,7 @@ function Role({ role, company }) {
         {role.promotedFrom && <p className="role-promo">Promoted from {role.promotedFrom}</p>}
         <p className="role-summary">{rich(role.summary)}</p>
       </div>
-      <div className="role-results z-aside-w">
+      <div className="role-results">
         {outcomes.length > 0 && (
           <ul className="role-points" aria-label={`Outcomes as ${role.title}`}>
             {outcomes.map((text) => <li key={text}>{rich(text)}</li>)}
@@ -64,7 +65,7 @@ export default function Experience() {
           <p className="sec-dek">5+ years in software engineering, including 4+ in backend engineering.</p>
         </header>
 
-        <ol className="roles z-all">
+        <ol className="roles">
           {roles.map(({ role, company }) => (
             <Role key={`${company}-${role.title}`} role={role} company={company} />
           ))}

@@ -20,12 +20,12 @@ export default function Projects() {
           <p className="sec-dek">Side projects, built in the open.</p>
         </header>
 
-        <div className="ink lab-meta z-margin">
+        <div className="ink lab-meta">
           <p><code>quota-meter</code></p>
           <p className="lab-meta-note">Open source</p>
         </div>
 
-        <div className="ink lab-story z-field-n">
+        <div className="ink lab-story">
           <h3 className="lab-title">{flagship.name}</h3>
           <p className="lab-text">{flagship.problem} {flagship.solution}</p>
           <p className="lab-text">{flagship.tested} {retryLine}</p>
@@ -35,22 +35,23 @@ export default function Projects() {
               <FiArrowUpRight aria-hidden="true" />
             </a>
           </p>
+          {/* "Also" follows the story it belongs with (Pour review P2-4: it used to drop into the
+              grid row after the tall console and leave a hole). */}
+          {others.map((project) => (
+            <p key={project.name} className="project-also">
+              Also:{' '}
+              <a href={project.url} target="_blank" rel="noopener noreferrer" className="ink-link">
+                {project.name}
+                <FiArrowUpRight aria-hidden="true" />
+              </a>
+              <span>{project.solution}</span>
+            </p>
+          ))}
         </div>
 
-        <div className="plate lab-console z-aside-w">
+        <div className="plate lab-console">
           {flagship.flow && <QuotaDemo flow={flagship.flow} />}
         </div>
-
-        {others.map((project) => (
-          <p key={project.name} className="ink project-also z-field-n">
-            Also:{' '}
-            <a href={project.url} target="_blank" rel="noopener noreferrer" className="ink-link">
-              {project.name}
-              <FiArrowUpRight aria-hidden="true" />
-            </a>
-            <span>{project.solution}</span>
-          </p>
-        ))}
       </div>
     </div>
   );

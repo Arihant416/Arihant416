@@ -10,6 +10,7 @@ import Skills from './components/Skills';
 import Testimonials from './components/Testimonials';
 import Footer from './components/Footer';
 import PourTide from './pour/PourTide';
+import { hashTarget } from './lib/hashTarget';
 import './pour/page.css';
 
 const BeyondWork = lazy(() => import('./components/BeyondWork'));
@@ -18,6 +19,20 @@ const getPathname = () => window.location.pathname.replace(/\/(index\.html)?$/, 
 
 export default function App() {
   const [pathname, setPathname] = useState(getPathname);
+
+  // A deep link (/#projects) is resolved after the page has rendered: the browser's own
+  // fragment scroll runs before React has put the target in the document. hashTarget treats a
+  // fragment that can't be decoded as no fragment (a malformed one used to blank the page).
+  useEffect(() => {
+    const id = hashTarget(window.location.hash);
+    if (!id || pathname !== '/') return undefined;
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+    // Only on first render of the home page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     const updatePathname = () => setPathname(getPathname());
