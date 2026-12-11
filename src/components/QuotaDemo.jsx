@@ -97,10 +97,12 @@ export default function QuotaDemo({ flow }) {
         <button type="button" className="ctl ctl--primary" onClick={send}>Send request</button>
         <button type="button" className="ctl" onClick={retry}>Retry same key</button>
         <button type="button" className="ctl" onClick={batch}>Send batch of {BATCH}</button>
-        <button type="button" className="ctl ctl--quiet" onClick={reset}>Reset</button>
       </div>
 
-      <p key={state.seq} className={`demo-result tone-${tone}`} role="status" aria-live="polite">{result}</p>
+      <div className="demo-status">
+        <p key={state.seq} className={`demo-result tone-${tone}`} role="status" aria-live="polite">{result}</p>
+        <button type="button" className="ctl ctl--quiet" onClick={reset}>Reset</button>
+      </div>
 
       <figure className="lua-flow" aria-labelledby="lua-flow-title">
         <figcaption id="lua-flow-title" className="lua-title">{flow.title}</figcaption>
