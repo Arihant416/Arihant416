@@ -1,58 +1,50 @@
-/* Pour scroll — the page fills like a glass as you read.
+/* Pour Drop: the page fills like a glass as you read.
 
-   The ink is full strength. It sits BEHIND the content (canvas at z -1 inside the isolated
-   home page). Printed text (every .ink block) is blended onto it with mix-blend-mode:
-   difference; figures (.plate) are solid and keep the real palette, so the ink passes
-   behind them and a chart or a control never changes colour under the visitor.
-   For that to read normally on paper, every colour inside a section is ENCODED so that
-   |encoded − paper| = the real colour (light: encoded = paper − colour; dark: colour + paper).
-   On paper you see exactly today's palette; under the ink the same pixels invert:
+   The ink is the other theme's paper: by day the night paper (#1a1714) pools under the ivory
+   page; by night a bone ink (#e6dfd2, a touch under the day paper) pools under the charcoal
+   page. It sits BEHIND the content (canvas at z -1 inside the isolated home page). Printed text
+   (every .ink block) is blended onto it with mix-blend-mode: difference; figures (.plate) are
+   solid and keep the real palette, so a chart, the map, the console or a quote card never
+   changes colour under the visitor.
 
-     light (ink #15171c)            on paper         under the ink
-     text    #15171c → enc #e1ded5   16.4:1           #ccc7b9 10.6:1
-     dim     #3b414d → enc #bbb4a4    9.4:1           #a69d88  6.7:1
-     muted   #525c6e → enc #a49983    6.2:1           #8f8267  4.7:1  (muted is a step darker
-                                                                     than main's #5b6578 here,
-                                                                     which falls to 4.2:1 inked)
-     accent  #2b4bc4 → enc #cbaa2d    6.6:1           gold #b69311 6.1:1
+   For that to read normally on paper, every colour inside an .ink block is ENCODED so that
+   |encoded - paper| = the real colour (day: encoded = paper - colour; night: colour + paper,
+   every channel inside 0-255). On paper you see the palette exactly; under the ink the same
+   pixels invert:
 
-     dark (ink = paper tone #e4e1d8: the night page fills with paper, 14.9:1 against it)
-     text    #f2f1ec → enc #fefefc   17.2:1           #1a1d24 12.9:1
-     dim     #c9ccd3 → enc #d5d9e3   12.1:1           #0f080b 15.2:1
-     muted   #a3aab6 → enc #afb7c6    8.3:1           #352a12 10.8:1
-     accent  #8ea6ff → enc #9ab3ff    8.2:1           #4a2e27  9.4:1
+     day (ink #1a1714)              on paper        under the ink
+     text    #1f1a15 -> #d6d5cf     15.08:1         #bcbebb  9.54:1
+     dim     #3f3831 -> #b6b7b3     10.07:1         #9ca09f  6.75:1
+     muted   #59534b -> #9c9c99      6.64:1         #828585  4.80:1
+     accent  #2b4cc0 -> #caa324      6.33:1         #b08c10  5.61:1 (only underlines and arrows)
 
-   A slate ink (#22252d, 1.27:1 against the page) hardly showed in dark mode: text dimmed
-   instead of inverting. A light ink inverts it for real. The preloader still covers the
-   screen in slate (--pour-cover), which turns into the light ink only when the drain has
-   brought it down to a band at the foot of the screen: no full-screen bright flash at night.
+     night (ink #e6dfd2)
+     text    #e4dccf -> #fef3e3     13.12:1         #181411 13.82:1
+     dim     #cdc4b5 -> #e7dbc9     10.33:1         #010409 15.50:1
+     muted   #a49c90 -> #beb3a4      6.58:1         #282c2e 10.64:1
+     accent  #8ea4ea -> #a8bbfe      7.35:1         #3e242c 10.61:1
 
-   The page is monochrome in this concept, with one accent: cobalt in the air, gold in the
-   ink (light theme). Teal and coral would flip to pink and cyan under the ink, so healthy and incident
-   figures keep their text labels and lose their hue here. Pure white cannot be produced by
-   difference over paper, so cards lose their white fill and keep their hairline (the encoded
-   #000 is "transparent": it renders as whatever is behind it).
+   The paper is the warmest colour on the page and each text colour is less warm than paper
+   minus ink, so the negatives come out neutral (no khaki, no blue-grey).
+
+   The preloader's pool by night is --pour-cover (#3a322b, 1.42:1 against the paper), which
+   turns into the bone ink only in the last part of the drain, when the ink is a band at the
+   foot of the screen: never a full-screen bright flash at night.
 
    The header is not blended; the ink never rises above it. An .ink block never contains a
    .plate (a blended group would trap it), so plates are always siblings of .ink blocks. */
 
 :root,
 [data-theme='dark'] {
-  --pour-ink: #e4e1d8;
-  --pour-cover: #22252d;
-  --pour-meniscus: rgba(12, 13, 16, 0.22);
-  --pour-still-text: #1a1d24;
-  --pour-still-muted: #4f5360;
-  --pour-still-accent: #2b4bc4;
+  --pour-ink: #e6dfd2;
+  --pour-cover: #3a322b;
+  --pour-meniscus: rgba(26, 23, 20, 0.22);
 }
 
 [data-theme='light'] {
-  --pour-ink: #15171c;
-  --pour-cover: #15171c;
-  --pour-meniscus: rgba(246, 245, 241, 0.22);
-  --pour-still-text: #ccc7b9;
-  --pour-still-muted: #8f8267;
-  --pour-still-accent: #d9b23a;
+  --pour-ink: #1a1714;
+  --pour-cover: #1a1714;
+  --pour-meniscus: rgba(245, 239, 228, 0.24);
 }
 
 /* --- Layering ------------------------------------------------------------------------ */
@@ -83,64 +75,113 @@
   pointer-events: auto;
 }
 
-/* --- The encoded palette + the blend (live tide only) ---------------------------------- */
-
-.portfolio-home[data-pour='live'] .ink {
+/* --- The encoded palette + the blend (live tide and the preloader's name) -------------- */
+.portfolio-home[data-pour='live'] .ink,
+.pour-drop {
   mix-blend-mode: difference;
   --bg: #000;
   --surface: #000;
-  --grid-dot: transparent;
   --shadow: none;
 }
 
-[data-theme='light'] .portfolio-home[data-pour='live'] .ink {
-  --text: #e1ded5;
-  --dim: #bbb4a4;
-  --muted: #a49983;
-  --accent: #cbaa2d;
+[data-theme='light'] :is(.portfolio-home[data-pour='live'] .ink, .pour-drop) {
+  --text: #d6d5cf;
+  --dim: #b6b7b3;
+  --muted: #9c9c99;
+  --accent: #caa324;
   --on-accent: #000;
-  --line: #15171c;
-  --surface2: #08090b;
-  --ok: #e1ded5;
-  --bad: #e1ded5;
-  --tone-amber: #e1ded5;
-  --ok-soft: color-mix(in srgb, #e1ded5 8%, transparent);
-  --bad-soft: color-mix(in srgb, #e1ded5 8%, transparent);
-  --accent-soft: color-mix(in srgb, #cbaa2d 10%, transparent);
-  --neutral-soft: color-mix(in srgb, #e1ded5 8%, transparent);
+  --line: #181c22;
+  --neutral-soft: color-mix(in srgb, #d6d5cf 7%, transparent);
 }
 
-[data-theme='dark'] .portfolio-home[data-pour='live'] .ink {
-  --text: #fefefc;
-  --dim: #d5d9e3;
-  --muted: #afb7c6;
-  --accent: #9ab3ff;
+[data-theme='dark'] :is(.portfolio-home[data-pour='live'] .ink, .pour-drop) {
+  --text: #fef3e3;
+  --dim: #e7dbc9;
+  --muted: #beb3a4;
+  --accent: #a8bbfe;
   --on-accent: #000;
-  --line: #333843;
-  --surface: #21242c;
-  --surface2: #282c36;
-  --ok: #fefefc;
-  --bad: #fefefc;
-  --tone-amber: #fefefc;
-  --ok-soft: color-mix(in srgb, #fefefc 8%, transparent);
-  --bad-soft: color-mix(in srgb, #fefefc 8%, transparent);
-  --accent-soft: color-mix(in srgb, #9ab3ff 10%, transparent);
-  --neutral-soft: color-mix(in srgb, #fefefc 8%, transparent);
+  --line: #554b41;
+  --neutral-soft: color-mix(in srgb, #fef3e3 7%, transparent);
+}
+
+/* --- The preloader's name and note ("Pour Drop") ------------------------------------- */
+.pour-drop {
+  --drop-size: clamp(4rem, 12vw, 8.5rem);
+  position: fixed;
+  z-index: 201;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  color: var(--text);
+  pointer-events: none;
+  /* Centre the name's cap height on the screen: the note hangs beneath it. */
+  padding-bottom: calc(var(--drop-size) * 0.2);
+}
+
+.pour-drop-name {
+  display: flex;
+  align-items: baseline;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--drop-size);
+  font-weight: 400;
+  font-optical-sizing: auto;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  transform-origin: 0 0;
+  white-space: nowrap;
+}
+
+.pour-drop-name > span {
+  display: inline-block;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.pour-drop-base {
+  width: 0;
+  height: 0;
+}
+
+.pour-drop-note {
+  margin: calc(var(--drop-size) * 0.24) 0 0;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: clamp(0.875rem, 0.8rem + 0.35vw, 1.0625rem);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  opacity: 0;
 }
 
 /* --- Still (reduced motion, forced colours, low-end, Save-Data, over budget) ------------
    No canvas and no blend: the page's end state, composed. The contact footer sits in the ink
-   under a frozen Motion Prompt #165 surface (tide-still.svg, tools/assets/pour-scroll). */
+   under a frozen Motion Prompt #165 surface (tide-still.svg), and inside it the page takes the
+   other theme's palette: the ink is the other theme's paper. */
+[data-theme='light'] .portfolio-home[data-pour='still'] .site-footer {
+  --text: #e4dccf;
+  --dim: #cdc4b5;
+  --muted: #a49c90;
+  --accent: #8ea4ea;
+  --on-accent: #1a1714;
+  --line: #3b342d;
+  --surface: #231f1b;
+}
+
+[data-theme='dark'] .portfolio-home[data-pour='still'] .site-footer {
+  --text: #1f1a15;
+  --dim: #3f3831;
+  --muted: #59534b;
+  --accent: #2b4cc0;
+  --on-accent: #f5efe4;
+  --line: #cbbfac;
+  --surface: #efe8dc;
+}
+
 .portfolio-home[data-pour='still'] .site-footer {
   position: relative;
   margin-top: 40px;
-  padding-top: clamp(1.5rem, 4vw, 3rem);
   background: var(--pour-ink);
-  --text: var(--pour-still-text);
-  --dim: var(--pour-still-text);
-  --muted: var(--pour-still-muted);
-  --accent: var(--pour-still-accent);
-  --line: color-mix(in srgb, var(--pour-still-text) 22%, transparent);
   color: var(--text);
 }
 
@@ -157,6 +198,7 @@
 
 @media (forced-colors: active) {
   .pour-tide,
+  .pour-drop,
   .portfolio-home .site-footer::before {
     display: none;
   }

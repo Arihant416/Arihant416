@@ -4,8 +4,8 @@
 		<meta charset="utf-8" />
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta name="theme-color" content="#0c0d10" media="(prefers-color-scheme: dark)" />
-		<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#1a1714" media="(prefers-color-scheme: dark)" />
+		<meta name="theme-color" content="#f5efe4" media="(prefers-color-scheme: light)" />
 		<meta name="color-scheme" content="dark light" />
 		<!-- Apply the saved/system theme before first paint to avoid a flash -->
 		<script>
@@ -19,7 +19,7 @@
 				root.setAttribute('data-theme', theme);
 				if (theme === 'dark') root.classList.add('dark');
 				// Browser chrome follows the chosen theme, not just the OS setting.
-				var chrome = theme === 'dark' ? '#0c0d10' : '#f6f5f1';
+				var chrome = theme === 'dark' ? '#1a1714' : '#f5efe4';
 				var metas = document.querySelectorAll('meta[name="theme-color"]');
 				for (var i = 0; i < metas.length; i++) metas[i].setAttribute('content', chrome);
 			})();
@@ -47,20 +47,10 @@
 		<meta name="twitter:site" content="@Arihant2302" />
 		<meta name="twitter:creator" content="@Arihant2302" />
 
-		<!-- Preconnect -->
-		<link rel="preconnect" href="https://fonts.googleapis.com" />
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-
-		<!-- Fonts: Bricolage Grotesque (display), Host Grotesk (body), IBM Plex Mono (labels) -->
-		<link
-			rel="preload"
-			as="style"
-			href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Host+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
-		/>
-		<link
-			rel="stylesheet"
-			href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Host+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
-		/>
+		<!-- Fonts: self-hosted (public/fonts). Only the two faces above the fold are preloaded:
+		     Fraunces (the name, the claim) and Geist (reading). Geist Mono loads on use. -->
+		<link rel="preload" href="/fonts/fraunces-latin-opsz-wght.woff2" as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href="/fonts/geist-latin-wght.woff2" as="font" type="font/woff2" crossorigin />
 
 		<!-- Canonical URL -->
 		<link rel="canonical" href="https://arihant416.vercel.app/" />

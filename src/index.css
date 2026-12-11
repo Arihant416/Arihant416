@@ -2,27 +2,100 @@
 @tailwind components;
 @tailwind utilities;
 
-:root,
-[data-theme="dark"] {
-  /* Palette (Iteration 2 design): one page background, one raised surface, hairlines.
-     Cobalt (--accent) is for links and controls only. Teal (--ok) marks healthy
-     figures, coral (--bad) incident/bad figures; both always sit next to a text label.
-     Every text pair here is checked at >= 4.5:1 in both themes. */
-  --bg: #0c0d10;
-  --surface: #15171c;
-  --surface2: #1c1f26;
-  --line: #272b33;
-  --text: #f2f1ec;
-  --dim: #c9ccd3;
-  --muted: #9aa1ae;
-  --accent: #8ea6ff;
-  --on-accent: #0c0d10;
-  --ok: #5ed3ba;
-  --bad: #ff8a70;
-  --grid-dot: rgba(255, 255, 255, 0.05);
-  --shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+/* ==========================================================================
+   Pour Drop: type and palette (design notes: PR body, "Palette" and "Type").
+   Warm neutrals for everything structural, one cobalt accent for what you can
+   act on and what changed. The ink (src/pour/pour.css) is the other theme's paper.
+   ========================================================================== */
 
-  /* Legacy names used by Beyond Work and older rules, mapped onto the palette */
+/* --- Self-hosted faces (public/fonts, OFL; FONTS.txt says where they come from) ----- */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 350 560;
+  font-display: swap;
+  src: url('/fonts/fraunces-latin-opsz-wght.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 400 650;
+  font-display: swap;
+  src: url('/fonts/geist-latin-wght.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('/fonts/geist-mono-latin-wght.woff2') format('woff2');
+}
+
+/* Metric-matched fallbacks: the swap to the web font moves nothing. size-adjust is the
+   ratio of the English-weighted average lowercase advance (web font / local font);
+   ascent and descent are the web font's, divided by that ratio. */
+@font-face {
+  font-family: 'Geist Fallback';
+  src: local('Arial'), local('Liberation Sans'), local('Helvetica Neue');
+  size-adjust: 105.86%;
+  ascent-override: 94.94%;
+  descent-override: 27.87%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Fraunces Fallback';
+  src: local('Georgia'), local('Gelasio');
+  size-adjust: 105.49%;
+  ascent-override: 92.71%;
+  descent-override: 24.17%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Fraunces Fallback TNR';
+  src: local('Times New Roman'), local('Liberation Serif');
+  size-adjust: 116.08%;
+  ascent-override: 84.25%;
+  descent-override: 21.97%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Geist Mono Fallback';
+  src: local('Courier New'), local('Liberation Mono');
+  size-adjust: 100%;
+  ascent-override: 100.5%;
+  descent-override: 29.5%;
+  line-gap-override: 0%;
+}
+
+:root,
+[data-theme='dark'] {
+  /* Night: warm charcoal paper, bone text. */
+  --bg: #1a1714;
+  --surface: #231f1b;
+  --surface2: #2b2621;
+  --line: #3b342d;
+  --text: #e4dccf;
+  --dim: #cdc4b5;
+  --muted: #a49c90;
+  --accent: #8ea4ea;
+  --on-accent: #1a1714;
+  /* Status colours: the quota console only. */
+  --ok: #6fcfb8;
+  --bad: #f08f74;
+  --shadow: 0 20px 44px -28px rgba(0, 0, 0, 0.7);
+  --plate-edge: #403830;
+
+  --font-serif: 'Fraunces', 'Fraunces Fallback', 'Fraunces Fallback TNR', Georgia, serif;
+  --font-sans: 'Geist', 'Geist Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-code: 'Geist Mono', 'Geist Mono Fallback', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-display: var(--font-serif);
+
+  /* Legacy names still read by Beyond Work and older rules */
   --bg-card: var(--surface);
   --bg-card2: var(--surface2);
   --border: var(--line);
@@ -30,106 +103,41 @@
   --text-dim: var(--dim);
   --muted2: var(--line);
   --accent2: var(--bad);
-  --nav-bg: var(--bg);
-  --grid-line: var(--grid-dot);
-  --panel-shadow: var(--shadow);
-  --tone-cobalt: var(--accent);
-  --tone-coral: var(--bad);
-  --tone-teal: var(--ok);
-  --tone-amber: #e8b75a;
 
-  --site-max-width: 1240px;
-  --section-padding: 5rem;
-  --sidebar-width: 248px;
-
-  --fs-display: 4.75rem;
-  --fs-h2: 2.75rem;
-  --fs-h3: 1.4rem;
-  --fs-body: 1rem;
-  --fs-mono: 0.72rem;
-
-  --lh-display: 0.94;
-  --lh-heading: 1.1;
-  --lh-body: 1.65;
-
-  /* Home-page type scale. Nothing on the home page goes under --t-label (13px). */
-  --font-display: 'Bricolage Grotesque', 'Host Grotesk', sans-serif;
-  --t-h1: clamp(2.5rem, 1.6rem + 3.2vw, 4rem);
-  --t-h2: clamp(1.875rem, 1.3rem + 2vw, 2.75rem);
-  --t-h3: clamp(1.5rem, 1.15rem + 1.2vw, 2.125rem);
-  --t-metric: clamp(2.125rem, 1.6rem + 1.6vw, 2.75rem);
-  --t-quote: clamp(1.3125rem, 1.1rem + 0.6vw, 1.625rem);
-  --t-email: clamp(1.1875rem, 0.93rem + 1.1vw, 1.65rem);
-  --t-lead: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
-  --t-title: 1.25rem;
-  --t-body: 1rem;
-  --t-small: 0.875rem;
-  --t-label: 0.8125rem;
-  --measure: 68ch;
-
-  /* Layout */
   --container: 1440px;
   --gutter: clamp(1.25rem, 5vw, 4.5rem);
-  --section-space: clamp(3rem, 7vw, 6rem);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-[data-theme="light"] {
-  --bg: #f6f5f1;
-  --surface: #ffffff;
-  --surface2: #eeece6;
-  --line: #e1ded5;
-  --text: #15171c;
-  --dim: #3b414d;
-  --muted: #5b6578;
-  --accent: #2b4bc4;
-  --on-accent: #ffffff;
-  --ok: #0a6857;
-  --bad: #b3412a;
-  --grid-dot: rgba(21, 23, 28, 0.07);
-  --shadow: 0 24px 60px rgba(20, 20, 30, 0.08);
-  --tone-amber: #8c5b06;
+[data-theme='light'] {
+  /* Day: warm ivory paper, warm near-black text. */
+  --bg: #f5efe4;
+  --surface: #fbf8f2;
+  --surface2: #eee7da;
+  --line: #ddd3c2;
+  --text: #1f1a15;
+  --dim: #3f3831;
+  --muted: #59534b;
+  --accent: #2b4cc0;
+  --on-accent: #f5efe4;
+  --ok: #0b6656;
+  --bad: #a8402a;
+  --shadow: 0 1px 0 rgba(60, 40, 20, 0.04), 0 20px 44px -28px rgba(60, 40, 20, 0.3);
+  --plate-edge: #ddd3c2;
 }
 
-/* Soft tints are derived, so they follow whichever palette is active (8% keeps
-   coral-on-tint at 4.66:1 on the light page). */
+/* Soft tints follow whichever palette is active. */
 :root {
-  --ok-soft: color-mix(in srgb, var(--ok) 8%, transparent);
-  --bad-soft: color-mix(in srgb, var(--bad) 8%, transparent);
-  --accent-soft: color-mix(in srgb, var(--accent) 8%, transparent);
-  --neutral-soft: color-mix(in srgb, var(--text) 8%, transparent);
-}
-
-@media (min-width: 768px) {
-  :root {
-    --fs-display: 5.8rem;
-    --fs-h2: 3.25rem;
-    --fs-h3: 1.55rem;
-    --fs-body: 1rem;
-    --fs-mono: 0.75rem;
-  }
-}
-
-@media (min-width: 1280px) {
-  :root {
-    --site-max-width: 1320px;
-    --section-padding: 6rem;
-    --fs-display: 6.6rem;
-  }
-}
-
-@media (max-width: 767px) {
-  :root {
-    --section-padding: 2.75rem;
-    --fs-display: 3.05rem;
-    --fs-h2: 1.85rem;
-    --fs-h3: 1.08rem;
-    --fs-body: 1rem;
-  }
+  --ok-soft: color-mix(in srgb, var(--ok) 9%, transparent);
+  --bad-soft: color-mix(in srgb, var(--bad) 9%, transparent);
+  --accent-soft: color-mix(in srgb, var(--accent) 9%, transparent);
+  --neutral-soft: color-mix(in srgb, var(--text) 7%, transparent);
 }
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 96px;
+  scroll-padding-top: 88px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -149,12 +157,12 @@ html {
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: 'Host Grotesk', sans-serif;
-  font-size: var(--fs-body);
-  line-height: var(--lh-body);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  font-synthesis-weight: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition: background-color 0.28s ease, color 0.28s ease;
   overflow-x: hidden;
 }
 
@@ -162,7 +170,7 @@ body {
   overflow-x: clip;
 }
 
-:root.theme-crossfade :is(body, .spatial-header, .spatial-desktop-nav a, .btn) {
+:root.theme-crossfade :is(body, .pd-nav *) {
   transition: none;
 }
 
@@ -182,25 +190,11 @@ main {
 
 ::selection {
   background: var(--accent);
-  color: var(--bg);
+  color: var(--on-accent);
 }
 
-::-webkit-scrollbar {
-  width: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--bg);
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--muted2);
-  border: 2px solid var(--bg);
-  border-radius: 999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--muted);
+html {
+  scrollbar-color: color-mix(in srgb, var(--text) 28%, transparent) var(--bg);
 }
 
 :focus-visible {
@@ -208,105 +202,19 @@ main {
   outline-offset: 2px;
 }
 
-/* ==========================================================================
-   Home page shell. The page's own grid, sections and components live in
-   src/pour/page.css (layout) and src/pour/pour.css (the tide and its blend).
-   ========================================================================== */
-
 .page-shell {
   width: min(100%, var(--container));
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
 
-
-/* --- Header ------------------------------------------------------------------------ */
-.spatial-header {
-  --header-background: var(--bg);
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: 100;
+/* Beyond Work route fallback */
+.bw-route-loading {
+  min-height: 100svh;
+  background: var(--bg);
 }
 
-/* Solid once scrolled, at every width: text never shows through. */
-.spatial-header.is-scrolled {
-  background: var(--header-background);
-}
-
-.spatial-nav {
-  display: flex;
-  width: min(100%, var(--container));
-  height: 3.75rem;
-  margin: 0 auto;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0 var(--gutter);
-}
-
-.site-brand {
-  display: inline-flex;
-  min-width: 44px;
-  min-height: 44px;
-  align-items: center;
-  gap: 0.625rem;
-  color: var(--text);
-  text-decoration: none;
-}
-
-.site-brand-mark {
-  display: inline-grid;
-  width: 2.125rem;
-  height: 2.125rem;
-  place-items: center;
-  border-radius: 10px;
-  background: var(--text);
-  color: var(--bg);
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: var(--t-label);
-  font-weight: 600;
-}
-
-.site-brand-name {
-  font-size: 0.9375rem;
-  font-weight: 600;
-}
-
-.spatial-desktop-nav {
-  display: flex;
-  align-items: center;
-  gap: 0.125rem;
-}
-
-.spatial-desktop-nav a {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  gap: 0.35rem;
-  border-radius: 999px;
-  padding: 0 0.75rem;
-  color: var(--dim);
-  font-size: var(--t-small);
-  font-weight: 500;
-  text-decoration: none;
-  transition: background-color 150ms ease, color 150ms ease;
-}
-
-.spatial-desktop-nav a:hover {
-  color: var(--text);
-}
-
-.spatial-desktop-nav a[aria-current='location'] {
-  background: var(--surface);
-  color: var(--text);
-}
-
-.spatial-nav-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-}
-
+/* Shared by Beyond Work's header */
 .spatial-icon-button {
   display: inline-grid;
   width: 44px;
@@ -320,116 +228,12 @@ main {
   cursor: pointer;
 }
 
-.spatial-icon-button:hover {
-  border-color: var(--muted);
-}
-
-.spatial-resume-link {
-  display: inline-flex;
-  min-width: 44px;
-  min-height: 44px;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  padding: 0 1rem;
-  color: var(--text);
-  font-size: var(--t-small);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.spatial-resume-link:hover {
-  border-color: var(--muted);
-}
-
-.spatial-menu-button,
-.spatial-mobile-nav {
-  display: none;
-}
-
-@media (min-width: 1000px) {
-  .spatial-nav {
-    height: 4.25rem;
+@media (hover: hover) and (pointer: fine) {
+  .spatial-icon-button:hover {
+    border-color: var(--muted);
   }
 }
 
-@media (max-width: 1199px) {
-  .spatial-desktop-nav {
-    display: none;
-  }
-
-  .spatial-menu-button {
-    display: inline-grid;
-  }
-
-  .spatial-mobile-nav {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    column-gap: 1rem;
-    background: var(--header-background);
-    padding: 0.5rem var(--gutter) 1rem;
-  }
-
-  .spatial-mobile-nav a {
-    display: inline-flex;
-    min-height: 48px;
-    align-items: center;
-    color: var(--dim);
-    font-size: var(--t-body);
-    text-decoration: none;
-  }
-
-  .spatial-mobile-nav .spatial-mobile-beyond {
-    grid-column: 1 / -1;
-    justify-content: space-between;
-    border-bottom: 0;
-    color: var(--text);
-  }
-}
-
-@media (max-width: 479px) {
-  .site-brand-name {
-    display: none;
-  }
-
-  .spatial-resume-link {
-    width: 44px;
-    padding: 0;
-  }
-
-  .spatial-resume-link span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-  }
-}
-
-/* Beyond Work route fallback */
-.bw-route-loading {
-  min-height: 100svh;
-  background: var(--bg);
-}
-
-@media (max-width: 560px) {
-  .site-footer-bottom {
-    flex-direction: column;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .spatial-beyond-nav-link svg,
-  .spatial-mobile-beyond svg {
-    transition: none;
-    transform: none;
-  }
-}
-
-/* --- Audit fixes shared by every concept (2026-12-11) ------------------------------------ */
 .skip-link {
   position: fixed;
   z-index: 1000;
