@@ -14,7 +14,7 @@
     "start": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/checks/content.mjs"
+    "check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/checks/content.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/checks/tide-frames.mjs"
   },
   "overrides": {
     "rolldown": "1.1.3"

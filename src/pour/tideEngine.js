@@ -187,6 +187,11 @@ export default class Tide {
   }
 
   // ---- loop ---------------------------------------------------------------------------
+  // Exactly one frame is ever pending, and this.raf is its handle. frame() clears the handle
+  // when it runs and reschedules only if nothing inside it (beginDrain, finishDrain, signal ->
+  // wake) already has. Before this, a transition inside frame() woke a second loop and frame()
+  // then scheduled its own: after the intro three loops drew every frame, and destroy() could
+  // only cancel the last of them.
   wake() {
     if (!this.raf && !this.dead && !document.hidden) {
       this.last = 0; this.lastTick = 0;
@@ -227,6 +232,7 @@ export default class Tide {
 
   frame(now) {
     this.raf = 0;
+    if (this.dead) return;
     // The budget guard samples the display's own cadence (every callback, drawn or skipped).
     // Sampling only drawn frames would count the deliberate 30 fps ambient frames as slow
     // and switch the tide off on every phone a couple of seconds after the last touch.
@@ -237,7 +243,7 @@ export default class Tide {
     const elapsed = this.last ? now - this.last : 16.7;
     const ambient = this.mode === 'live' && now - this.lastInput > AMBIENT_AFTER_MS;
     if (ambient && elapsed < 30) { // ~30 fps while nothing but the slow wave moves
-      this.raf = requestAnimationFrame(this.frame);
+      this.schedule();
       return;
     }
     this.last = now;
@@ -246,7 +252,12 @@ export default class Tide {
     if (!this.W) this.measure();
     const keep = this.step(now, dt);
     if (this.W && this.c) this.draw(now);
-    if (keep || this.mode !== 'live') this.raf = requestAnimationFrame(this.frame);
+    if (keep || this.mode !== 'live') this.schedule();
+  }
+
+  // The loop's own reschedule: a no-op when a frame is already pending.
+  schedule() {
+    if (!this.raf && !this.dead) this.raf = requestAnimationFrame(this.frame);
   }
 
   // Advance everything; returns whether another frame is needed.
