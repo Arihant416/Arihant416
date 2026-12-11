@@ -1,6 +1,10 @@
 // Regression check for the tide's frame scheduling (plain Node, no dependencies).
-// Drives the real engine through preload -> drain -> live with a fake frame clock and
-// asserts that at most one frame callback is ever pending, and none after destroy().
+// Drives the real engine through the Pour Drop preloader (pool -> letters drop -> note) ->
+// drain (the name's flight) -> live with a fake frame clock, and asserts that:
+// - at most one frame callback is ever pending (one scheduler, also for the DOM name),
+// - the letters land in order and each landing raises the pool,
+// - the handoff waits for the real loading signals, and never passes the cap,
+// - the name lands (onLanded) before the intro is done, and nothing is pending after destroy().
 import assert from 'node:assert/strict';
 
 let clock = 0;
@@ -22,30 +26,84 @@ const ctx = new Proxy({}, { get: (target, key) => (key in target ? target[key] :
 const canvas = { getContext: () => ctx, clientWidth: 1440, clientHeight: 900, width: 0, height: 0, dataset: {} };
 const colors = new Proxy({}, { get: () => '#000000' });
 
-const { default: Tide } = await import('../../src/pour/tideEngine.js');
-const tide = new Tide(canvas, { header: { offsetHeight: 64 }, touch: false });
+// A fake stage: seven letters, and a record of what the engine asked it to show.
+const renders = [];
+const stage = {
+  layout: () => ({ size: 120, baseline: 480, letters: Array.from({ length: 7 }, (_, i) => ({ x: 500 + i * 60 })) }),
+  flight: () => ({ dx: -400, dy: -420, s: 0.15 }),
+  render: (state) => renders.push({ t: clock, ...state }),
+};
+
+const { default: Tide, DRAIN_MS, dropLength } = await import('../../src/pour/tideEngine.js');
+
+function run(tide, frames, onFrame) {
+  let worst = 0;
+  const modes = new Set();
+  for (let i = 0; i < frames; i += 1) {
+    clock += 16.7;
+    const due = [...pending.entries()];
+    pending.clear();
+    for (const [, cb] of due) cb(clock);
+    modes.add(tide.mode);
+    onFrame?.(tide);
+    worst = Math.max(worst, pending.size);
+    assert.ok(pending.size <= 1, `frame ${i} (${tide.mode}): ${pending.size} callbacks pending`);
+  }
+  return { worst, modes };
+}
+
+// 1. A normal first visit: everything loads early.
+let landed = 0;
+let done = 0;
+let drainAt = 0;
+const levels = [];
+const tide = new Tide(canvas, {
+  header: { offsetHeight: 68 },
+  touch: false,
+  onDrainStart: () => { drainAt = clock; },
+  onLanded: () => { landed += 1; },
+  onIntroDone: () => { done += 1; },
+});
 tide.setColors(colors);
 tide.measure();
-tide.startPreload({ budgetMs: 2600 });
-tide.signal(0.85); // fonts, decode and load all arrived: real progress is 1
+const t0 = clock;
+tide.startPreload({ budgetMs: 2600, stage });
+tide.signal(0.85); // fonts and load both arrived: real progress is 1
+tide.beginDrop();
+const { worst, modes } = run(tide, 260, (t) => { if (t.mode === 'preload') levels.push([t.pre.landed, t.pre.levelTarget]); });
 
-const modes = new Set();
-let worst = 0;
-for (let i = 0; i < 400; i += 1) {
-  clock += 16.7;
-  const due = [...pending.entries()];
-  pending.clear();
-  for (const [, cb] of due) cb(clock);
-  modes.add(tide.mode);
-  worst = Math.max(worst, pending.size);
-  assert.ok(pending.size <= 1, `frame ${i} (${tide.mode}): ${pending.size} callbacks pending`);
+assert.ok(modes.has('preload') && modes.has('drain') && modes.has('live'), `went through preload, drain and live (saw ${[...modes]})`);
+const landings = [...new Set(levels.map(([n]) => n))];
+assert.deepEqual(landings, [0, 1, 2, 3, 4, 5, 6, 7], 'the seven letters land one by one');
+for (let n = 1; n <= 7; n += 1) {
+  const before = levels.find(([k]) => k === n - 1)[1];
+  const after = levels.find(([k]) => k === n)[1];
+  assert.ok(after < before, `landing ${n} raises the pool`);
 }
-assert.ok(modes.has('drain') && modes.has('live'), `went through drain and live (saw ${[...modes]})`);
+assert.ok(drainAt - t0 >= dropLength(7) - 20, `the handoff waited for the name and note (${Math.round(drainAt - t0)} ms)`);
+assert.equal(landed, 1, 'the name landed once');
+assert.equal(done, 1, 'the intro finished once');
+assert.ok(renders.some((r) => r.flight != null), 'the name flew');
+assert.ok(renders.some((r) => r.done), 'the stage was told the name landed');
 
-// Wake it again from live (a scroll), then tear down: nothing may be left pending.
 tide.onScroll();
 assert.ok(pending.size <= 1, 'one frame pending after a scroll');
 tide.destroy();
 assert.equal(pending.size, 0, 'nothing pending after destroy()');
 
-console.log(`tide frame checks: ok (max pending ${worst}, modes ${[...modes].join(' -> ')})`);
+// 2. A slow load: the signals never arrive. The handoff still starts by the cap.
+pending.clear();
+let slowDrain = 0;
+const slow = new Tide(canvas, { header: { offsetHeight: 68 }, touch: false, onDrainStart: () => { slowDrain = clock; } });
+slow.setColors(colors);
+slow.measure();
+const s0 = clock;
+slow.startPreload({ budgetMs: 2600, stage });
+slow.beginDrop();
+run(slow, 220);
+assert.ok(slowDrain > 0, 'the handoff started without the signals');
+assert.ok(slowDrain - s0 <= 2600 - DRAIN_MS + 20, `...and by the cap (${Math.round(slowDrain - s0)} ms)`);
+slow.destroy();
+assert.equal(pending.size, 0, 'nothing pending after destroy() (slow load)');
+
+console.log(`tide frame checks: ok (max pending ${worst}, modes ${[...modes].join(' -> ')}, handoff at ${Math.round(drainAt - t0)} ms, capped handoff at ${Math.round(slowDrain - s0)} ms)`);
