@@ -11,6 +11,7 @@ import Testimonials from './components/Testimonials';
 import Footer from './components/Footer';
 import SunsetSky from './sunset/SunsetSky';
 import SunsetHorizon from './sunset/depth/SunsetHorizon';
+import { hashTarget } from './lib/hashTarget';
 import SunsetDawn from './sunset/SunsetDawn';
 
 const BeyondWork = lazy(() => import('./components/BeyondWork'));
@@ -23,7 +24,7 @@ export default function App() {
   // A deep link (/#projects) is resolved after the page has rendered: the browser's own
   // fragment scroll runs before React has put the target in the document.
   useEffect(() => {
-    const id = decodeURIComponent(window.location.hash.slice(1));
+    const id = hashTarget(window.location.hash);
     if (!id || pathname !== '/') return undefined;
     const frame = window.requestAnimationFrame(() => {
       document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'instant' });
