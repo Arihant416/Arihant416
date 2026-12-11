@@ -1,45 +1,52 @@
-import { motion, useReducedMotion } from 'framer-motion';
 import { workExperience } from '../data/experience';
-import { itemIn } from './motionPresets';
 import { keepRanges } from './text';
+import { pieceId } from './pieces';
+import RoutingStory from './RoutingStory';
 
-// The three shared systems under TotalKYC, laid out as a ledger: the result at display
-// size on the left, the story on the right. They come from the role flagged
-// `systemCards` in experience.js, which then does not repeat them in the timeline.
+// The shared systems under TotalKYC come from the role flagged `systemCards` in
+// experience.js (the timeline then does not repeat them). Routing leads as a full case
+// study; the others follow as a list, results inline at reading size.
 const cardRole = workExperience.flatMap((employer) => employer.roles).find((role) => role.systemCards);
 
+// Names that are package names are set as code; the others are plain words.
+const CODE_NAMES = new Set(['shared-utilities']);
+
+function Piece({ item }) {
+  const { stat } = item;
+  return (
+    <li id={pieceId(item.name)} className="piece">
+      <div className="piece-name">
+        <h3 className={CODE_NAMES.has(item.name) ? 'is-code' : undefined}>{item.name}</h3>
+        {item.verb && <p>{item.verb.charAt(0).toUpperCase() + item.verb.slice(1)}</p>}
+      </div>
+      <div className="piece-body">
+        {stat && (
+          <p className="piece-result">
+            <strong>{keepRanges(stat.value)}</strong> {keepRanges(stat.label)}
+            {stat.sub && <>; {keepRanges(stat.sub)}</>}.
+          </p>
+        )}
+        <p className="piece-text">{keepRanges(item.text)}</p>
+      </div>
+    </li>
+  );
+}
+
 export default function Systems() {
-  const reduceMotion = useReducedMotion();
   if (!cardRole) return null;
+  const [lead, ...rest] = cardRole.built;
 
   return (
-    <div className="section">
+    <div className="chapter chapter--platform">
       <div className="page-shell">
-        <header className="section-head">
-          <p className="kicker">What I built</p>
-          <h2 className="section-title">The shared pieces under TotalKYC, and what they changed.</h2>
-        </header>
+        <RoutingStory item={lead} />
 
-        <ol className="ledger">
-          {cardRole.built.map((item, index) => (
-            <motion.li key={item.name} className={`ledger-row ${item.stat ? '' : 'ledger-row--story'}`} {...itemIn(index, reduceMotion)}>
-              {item.stat && (
-                <div className="ledger-figure">
-                  <p className={`ledger-metric ${item.stat.tone === 'ok' ? 'is-ok' : ''}`}>{keepRanges(item.stat.value)}</p>
-                  <p className="ledger-label">{keepRanges(item.stat.label)}</p>
-                  {item.stat.sub && <p className="ledger-label">{keepRanges(item.stat.sub)}</p>}
-                </div>
-              )}
-              <div className="ledger-story">
-                <div className="ledger-name">
-                  <h3>{item.name}</h3>
-                  {item.verb && <span className="chip">{item.verb}</span>}
-                </div>
-                <p className="ledger-text">{keepRanges(item.text)}</p>
-              </div>
-            </motion.li>
-          ))}
-        </ol>
+        <section className="pieces" aria-labelledby="pieces-title">
+          <h2 id="pieces-title" className="chapter-title">The other shared pieces under TotalKYC.</h2>
+          <ol className="piece-list">
+            {rest.map((item) => <Piece key={item.name} item={item} />)}
+          </ol>
+        </section>
       </div>
     </div>
   );
