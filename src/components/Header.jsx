@@ -2,12 +2,14 @@
 // Motion Prompt #150 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#150
 //
 // Sunset's compact navigation, after Liquid Glass (#40 / #47), in the sky's palette:
-// - #245 Shrinking header: docked, the bar spans the page column with no glass, so the hero
-//   sky reads as one picture. Past 24 px of scroll it gathers into a floating pill of its
-//   own width and a frosted plate fades in under it. The plate's tint is the colour of the
-//   sky it floats over (data-section, sunset-sky.css), dense enough behind the labels that
-//   text passing under the bar becomes a soft smear instead of competing letters.
-// - #150 Scrollspy: a brighter bead slides to the section you are reading (0.25 s, cubic out).
+// - #245 Shrinking header, adapted: the bar is one compact pill, centred, in both states, so
+//   nothing in it moves. At the top of the page it has no glass and the hero sky reads as one
+//   picture. Past 24 px of scroll a frosted plate settles in under it (opacity and a 0.96 ->
+//   1 scale, 220 ms: transform only, no layout). The plate's tint is the colour of the sky it
+//   floats over (data-section, sunset-sky.css), dense enough behind the labels that text
+//   passing under the bar becomes a soft smear instead of competing letters.
+// - #150 Scrollspy: a brighter bead slides to the section you are reading (0.25 s, cubic out),
+//   drawn by clip-path on a full-width strip rather than by animating its width.
 // No droplet and no refraction filter: the sunrise is the only intro, and frost renders the
 // same in every engine.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -113,9 +115,9 @@ function useScrollState() {
 }
 
 // #150: the bead sits behind the active link. Measured from the links themselves, so it
-// follows font loading and the bar's width change.
+// follows font loading. `left` and `right` are the clip-path insets of a track-wide strip.
 function useLens(trackRef, activeHref) {
-  const [lens, setLens] = useState({ x: 0, w: 0, on: false, jump: true });
+  const [lens, setLens] = useState({ left: 0, right: 0, on: false, jump: true });
 
   useLayoutEffect(() => {
     const track = trackRef.current;
@@ -124,7 +126,12 @@ function useLens(trackRef, activeHref) {
       const link = activeHref ? track.querySelector(`a[href="${activeHref}"]`) : null;
       setLens((previous) => {
         if (!link || !link.offsetWidth) return { ...previous, on: false };
-        return { x: link.offsetLeft, w: link.offsetWidth, on: true, jump: jump || !previous.on };
+        return {
+          left: link.offsetLeft,
+          right: track.offsetWidth - link.offsetLeft - link.offsetWidth,
+          on: true,
+          jump: jump || !previous.on,
+        };
       });
     };
     place(false);
@@ -197,7 +204,7 @@ export default function Header() {
             aria-hidden="true"
             data-on={lens.on ? '' : undefined}
             data-jump={lens.jump ? '' : undefined}
-            style={{ transform: `translateX(${lens.x}px)`, width: `${lens.w}px` }}
+            style={{ clipPath: `inset(0 ${lens.right}px 0 ${lens.left}px round 999px)` }}
           />
           {NAV.map(({ label, href, isRoute }) => (
             isRoute ? (
