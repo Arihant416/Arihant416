@@ -43,11 +43,11 @@
   --font-display: 'Bricolage Grotesque', 'Host Grotesk', sans-serif;
   --font-text: 'Host Grotesk', sans-serif;
   --font-code: 'IBM Plex Mono', monospace;
-  --t-h1: clamp(2.5rem, 1.6rem + 3.2vw, 4rem);
-  --t-h2: clamp(1.75rem, 1.25rem + 1.6vw, 2.5rem);
-  --t-h3: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
-  --t-quote: clamp(1.3125rem, 1.1rem + 0.6vw, 1.625rem);
-  --t-email: clamp(1.1875rem, 0.93rem + 1.1vw, 1.65rem);
+  --t-h1: clamp(1.75rem, 1.45rem + 1vw, 2.25rem); /* 28-36px */
+  --t-h2: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem); /* 20-24px */
+  --t-h3: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem); /* 17-19px */
+  --t-quote: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --t-email: clamp(1.125rem, 1rem + 0.4vw, 1.375rem);
   --t-lead: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
   --t-body: 1rem;
   --t-small: 0.9375rem;
@@ -191,14 +191,14 @@ main {
 }
 
 .chapter-title {
-  max-width: 26ch;
+  max-width: 40ch;
   margin: 0;
   color: var(--text);
   font-family: var(--font-display);
   font-size: var(--t-h2);
   font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.1;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
   text-wrap: balance;
 }
 
@@ -347,7 +347,7 @@ main {
   border-color: var(--muted);
 }
 
-/* --- Hero: the afternoon sky is the picture -------------------------------------------- */
+/* --- Hero: the afternoon sky is the picture; the type stays at reading scale ------------ */
 .hero {
   padding-top: 3.75rem;
 }
@@ -361,23 +361,24 @@ main {
   min-width: 0;
 }
 
+/* 28-36px: about 2.25x the body, not a display headline. */
 .hero-title {
-  max-width: 16ch;
+  max-width: 24ch;
   margin: 0;
   color: var(--text);
   font-family: var(--font-display);
   font-size: var(--t-h1);
   font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.04;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
   text-wrap: balance;
 }
 
 .hero-dek {
   display: grid;
-  max-width: 44ch;
-  gap: 0.75rem;
-  margin-top: 1.125rem;
+  max-width: 46ch;
+  gap: 0.625rem;
+  margin-top: 0.875rem;
 }
 
 .hero-lede {
@@ -395,9 +396,20 @@ main {
 }
 
 .hero-byline b {
-  margin-right: 0.25rem;
   color: var(--text);
   font-weight: 600;
+}
+
+/* From 480px the header shows the name; the byline keeps it for screen readers only. */
+@media (min-width: 480px) {
+  .hero-byline b {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
 }
 
 .hero-actions {
@@ -405,52 +417,60 @@ main {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 1.25rem;
-  margin-top: 1.375rem;
+  margin-top: 1.25rem;
 }
 
-/* Three facts at reading size, between hairlines: a spec line, not a stat display. */
+/* Three facts under the claim they support, at reading size: figure, then label. */
 .hero-facts {
-  display: grid;
-  max-width: 34rem;
-  margin: 1.5rem 0 0;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  margin: 1.25rem 0 0;
   padding: 0;
   list-style: none;
 }
 
 .hero-facts li {
   min-width: 0;
-  border-left: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
-  padding: 0.125rem 0.75rem 0.125rem 0.75rem;
-}
-
-.hero-facts li:first-child {
-  border-left: 0;
-  padding-left: 0;
+  max-width: 15rem;
 }
 
 .hero-facts b {
   display: block;
   color: var(--text);
-  font-family: var(--font-display);
-  font-size: 1.375rem;
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  line-height: 1.15;
+  font-size: var(--t-body);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
 }
 
 .hero-facts span {
   display: flex;
   align-items: baseline;
   gap: 0.375rem;
-  margin-top: 0.125rem;
   color: var(--muted);
   font-size: var(--t-label);
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
 .hero-facts .dot {
   transform: translateY(-1px);
+}
+
+/* Phones: one fact per row, figure then label. */
+@media (max-width: 559px) {
+  .hero-facts {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .hero-facts li {
+    display: grid;
+    max-width: none;
+    grid-template-columns: 4.25rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.5rem;
+  }
 }
 
 .hero-map {
@@ -470,53 +490,10 @@ main {
   }
 }
 
-/* Wide: the headline across the sky; lede and actions left, the facts under the sun. */
-@media (min-width: 1200px) {
-  .hero-copy {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--col-gap);
-    align-items: end;
-  }
-
-  .hero-title {
-    grid-column: 1 / span 9;
-    font-size: min(3.75rem, 4.4vw);
-  }
-
-  .hero-dek,
-  .hero-actions {
-    grid-column: 1 / span 6;
-  }
-
-  .hero-facts {
-    grid-column: 8 / span 5;
-    grid-row: 2 / span 2;
-    align-self: end;
-    margin-bottom: 0.375rem;
-  }
-}
-
-/* Small phones: 2.25rem keeps the headline to 5 lines at 320px. */
-@media (max-width: 340px) {
-  .hero-title {
-    font-size: 2.25rem;
-  }
-
-  .hero-facts li {
-    padding-inline: 0.5rem;
-  }
-
-  .hero-facts b {
-    font-size: 1.1875rem;
-  }
-}
-
 /* --- System map: the platform, and what changed at each node --------------------------- */
 .map {
   --wire: 18px;
   --wire-color: color-mix(in srgb, var(--text) 32%, transparent);
-  max-width: 36rem;
   margin: 0;
   border: 1px solid var(--line);
   border-radius: 20px;
@@ -651,12 +628,25 @@ main {
   border-color: color-mix(in srgb, var(--text) 70%, transparent);
 }
 
-.map-sub,
-.map-note {
+.map-sub {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.25rem;
+}
+
+.map-note {
+  display: block;
+}
+
+.map-note svg {
+  display: inline-block;
+  margin-left: 0.25rem;
+  vertical-align: -0.125em;
+}
+
+.nowrap {
+  white-space: nowrap;
 }
 
 .map-node svg {
@@ -733,11 +723,17 @@ main {
   }
 }
 
+/* Small phones: a little more room inside the two branch nodes. */
+@media (max-width: 399px) {
+  .map-fork .map-node {
+    padding-inline: 0.5rem;
+  }
+}
+
 /* From 880px the request path runs left to right, like a horizon. */
 @media (min-width: 880px) {
   .map {
     --wire: 28px;
-    max-width: none;
     padding: 1.25rem 1.5rem 1.125rem;
   }
 
@@ -802,40 +798,28 @@ main {
   }
 }
 
-/* --- Routing story: the result and the decision behind it ------------------------------ */
+/* --- Routing story: the decision, the result, one proof --------------------------------- */
 .chapter--platform {
   padding-top: clamp(3.5rem, 8vw, 7rem);
 }
 
 .story-head {
-  max-width: 52rem;
-}
-
-.story-title {
-  max-width: 24ch;
-  margin: 0;
-  color: var(--text);
-  font-family: var(--font-display);
-  font-size: var(--t-h2);
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.1;
-  text-wrap: balance;
+  max-width: 40rem;
 }
 
 .story-lede {
-  max-width: 44ch;
-  margin: 1rem 0 0;
+  max-width: 52ch;
+  margin: 0.75rem 0 0;
   color: var(--dim);
   font-size: var(--t-lead);
   line-height: 1.55;
 }
 
-/* Range chart (one 0-100 axis). Gridlines live on each track so names never cross them. */
+/* The proof: one bar per policy on a 0-100 axis, solid to the low end of the measured range
+   and lighter to the high end, the range printed on its row. */
 .range {
-  --name-w: 100%;
-  max-width: 60rem;
-  margin: clamp(2rem, 4vw, 3rem) 0 0;
+  max-width: 36rem;
+  margin: clamp(1.5rem, 3vw, 2rem) 0 0;
 }
 
 .range-title {
@@ -844,320 +828,91 @@ main {
   font-weight: 600;
 }
 
-.range-plot {
+.range-rows {
   display: grid;
-  gap: 0.75rem;
-  margin-top: 1rem;
+  gap: 0.875rem;
+  margin: 0.875rem 0 0;
 }
 
 .range-row {
+  --bar: color-mix(in srgb, var(--text) 50%, transparent);
   display: grid;
-  grid-template-columns: var(--name-w);
-  align-items: center;
-  gap: 0.375rem 1.25rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.375rem 0.75rem;
 }
 
-.range-name {
-  margin: 0;
+.range-row--after {
+  --bar: var(--ok);
+}
+
+.range-row dt {
   color: var(--dim);
   font-size: var(--t-small);
-  line-height: 1.35;
 }
 
-.range-row--after .range-name {
+.range-row--after dt {
   color: var(--text);
   font-weight: 600;
 }
 
-.range-track,
-.range-ticks {
-  margin-right: 4.5rem; /* room for the value labels after the axis end */
-}
-
-.range-track {
-  position: relative;
-  height: 32px;
-  background:
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 25% 100% repeat-x,
-    linear-gradient(var(--grid), var(--grid)) 100% 0 / 1px 100% no-repeat;
-  --grid: color-mix(in srgb, var(--text) 12%, transparent);
-}
-
-.range-band {
-  position: absolute;
-  top: 9px;
-  height: 14px;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--muted) 60%, transparent);
-}
-
-.range-row--after .range-band {
-  background: var(--ok);
-}
-
-.range-value {
-  position: absolute;
-  top: 50%;
-  left: calc(100% + 0.625rem);
+.range-row dd {
+  margin: 0;
   color: var(--text);
   font-size: var(--t-small);
   font-weight: 600;
-  line-height: 1;
-  white-space: nowrap;
-  translate: 0 -50%;
+  font-variant-numeric: tabular-nums;
 }
 
-/* The distance the range moved, from where the old one ended to where the new one starts. */
-.range-gap {
-  position: absolute;
-  top: 50%;
-  height: 0;
-  border-top: 1px dashed color-mix(in srgb, var(--text) 38%, transparent);
-}
-
-.range-ticks {
+.range-bar {
   position: relative;
-  height: 1.25rem;
+  grid-column: 1 / -1;
+  height: 12px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+
+.range-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--high) * 1%);
+  border-radius: 0 4px 4px 0;
+  background: linear-gradient(
+    90deg,
+    var(--bar) 0 calc(var(--low) / var(--high) * 100%),
+    color-mix(in srgb, var(--bar) 38%, transparent) 0
+  );
+  transform-origin: left center;
+}
+
+.range-axis {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.5rem 0 0;
   color: var(--muted);
   font-size: var(--t-label);
   font-variant-numeric: tabular-nums;
 }
 
-.range-ticks span {
-  position: absolute;
-  top: 0;
-  line-height: 1;
-  translate: -50% 0;
+/* Armed only by script, below the fold: the new bar starts at the old bar's end and grows to
+   its own. Without script the true lengths show. */
+.range[data-armed]:not([data-seen]) .range-row--after .range-bar i {
+  transform: scaleX(var(--from-scale));
 }
 
-.range-ticks span:first-child {
-  translate: 0 0;
-}
-
-.range-ticks span:last-child {
-  translate: -100% 0;
-}
-
-/* Armed only by script, below the fold: the after range starts on top of the before range,
-   then slides to where it is. Without script the composed state shows. */
-.range[data-armed]:not([data-seen]) .range-row--after .range-band {
-  transform: translateX(var(--travel));
-}
-
-.range[data-armed]:not([data-seen]) .range-row--after :is(.range-value, .range-gap) {
+.range[data-armed]:not([data-seen]) .range-row--after dd {
   opacity: 0;
 }
 
-.range[data-armed] .range-row--after .range-band {
-  transition: transform 700ms var(--ease) 150ms;
+.range[data-armed] .range-row--after .range-bar i {
+  transition: transform 600ms var(--ease) 150ms;
 }
 
-.range[data-armed] .range-row--after :is(.range-value, .range-gap) {
-  transition: opacity 240ms ease-out 760ms;
+.range[data-armed] .range-row--after dd {
+  transition: opacity 200ms ease-out 650ms;
 }
 
-/* The mechanism: the same request under each policy (an illustration, no data). */
-.story-mechanism {
-  max-width: 60rem;
-  margin-top: clamp(2.5rem, 5vw, 3.5rem);
-}
-
-.story-aside {
-  margin: 0;
-  color: var(--muted);
-  font-size: var(--t-label);
-}
-
-.route-pair {
-  display: grid;
-  gap: 1.5rem;
-  margin-top: 1rem;
-}
-
-.route {
-  margin: 0;
-  border-top: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
-  padding-top: 1rem;
-}
-
-.route-title {
-  color: var(--text);
-  font-size: var(--t-small);
-  font-weight: 600;
-}
-
-.route-diagram {
-  --bus: 2rem;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  column-gap: var(--bus);
-  margin-top: 1rem;
-}
-
-.route-request {
-  position: relative;
-  border: 1px solid color-mix(in srgb, var(--text) 70%, transparent);
-  border-radius: 999px;
-  background: var(--surface);
-  padding: 0.375rem 0.75rem;
-  color: var(--text);
-  font-size: var(--t-label);
-  font-weight: 600;
-}
-
-/* From the request to the bus. */
-.route-request::after {
-  position: absolute;
-  top: 50%;
-  left: 100%;
-  width: calc(var(--bus) / 2);
-  height: 1px;
-  background: var(--wire);
-  content: '';
-}
-
-.route {
-  --wire: color-mix(in srgb, var(--text) 30%, transparent);
-}
-
-.route-list {
-  position: relative;
-  display: grid;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* The bus, from the first route's centre to the last one's. */
-.route-list::before {
-  position: absolute;
-  top: 1.0625rem;
-  bottom: 1.0625rem;
-  left: calc(-1 * var(--bus) / 2);
-  width: 1px;
-  background: var(--wire);
-  content: '';
-}
-
-.route-option {
-  position: relative;
-  display: flex;
-  min-height: 2.125rem;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
-  padding: 0.25rem 0.625rem;
-  color: var(--dim);
-  font-size: var(--t-label);
-  line-height: 1.3;
-}
-
-.route-option::before {
-  position: absolute;
-  top: 50%;
-  left: calc(-1 * var(--bus) / 2 - 1px);
-  width: calc(var(--bus) / 2);
-  height: 1px;
-  background: var(--wire);
-  content: '';
-}
-
-.route-option em {
-  font-style: normal;
-  font-weight: 600;
-}
-
-/* Where the first attempt goes: the heavier line. */
-.route--before .route-option.is-failing::before,
-.route-option.is-picked::before {
-  height: 2px;
-  margin-top: -0.5px;
-  background: var(--text);
-}
-
-.route-option.is-failing {
-  border-color: var(--bad);
-  color: var(--text);
-}
-
-.route-option.is-failing em {
-  color: var(--bad);
-}
-
-.route-option.is-cooling {
-  border-style: dashed;
-  background: transparent;
-  color: var(--muted);
-}
-
-.route-option.is-cooling::before {
-  background: repeating-linear-gradient(90deg, var(--wire) 0 3px, transparent 3px 6px);
-}
-
-.route-option.is-picked {
-  border-color: var(--ok);
-  color: var(--text);
-}
-
-.route-option.is-picked em {
-  color: var(--ok);
-}
-
-.route-note {
-  max-width: 40ch;
-  margin: 0.875rem 0 0;
-  color: var(--dim);
-  font-size: var(--t-small);
-  line-height: 1.5;
-}
-
-@media (min-width: 700px) {
-  .route-pair {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2rem;
-  }
-}
-
-/* Phones: the two policies side by side, routes only. The first attempt is the route with
-   the 2px border (coral: failing; teal: healthy); the notes say it in words. */
-@media (max-width: 699px) {
-  .route-pair {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
-  }
-
-  .route-diagram {
-    grid-template-columns: minmax(0, 1fr);
-    margin-top: 0.75rem;
-  }
-
-  .route-request,
-  .route-list::before,
-  .route-option::before {
-    display: none;
-  }
-
-  .route-option {
-    flex-wrap: wrap;
-    row-gap: 0;
-  }
-
-  .route--before .route-option.is-failing,
-  .route-option.is-picked {
-    border-width: 2px;
-  }
-
-  .route-note {
-    font-size: var(--t-label);
-  }
-}
-
-/* Wide: the claim and its evidence side by side, the mechanism across the page below. */
+/* Wide: the decision and its result beside the proof. */
 @media (min-width: 1100px) {
   .story {
     display: grid;
@@ -1173,30 +928,6 @@ main {
   .story .range {
     grid-column: 7 / span 6;
     margin-top: 0;
-  }
-
-  .story-mechanism {
-    grid-column: 1 / -1;
-    max-width: none;
-  }
-
-  .route-pair {
-    column-gap: calc(var(--col-gap) * 2 + 8.33%);
-  }
-
-  .route {
-    display: grid;
-    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
-    align-items: center;
-    column-gap: 2rem;
-  }
-
-  .route-title {
-    grid-column: 1 / -1;
-  }
-
-  .route-note {
-    margin-top: 1rem;
   }
 }
 
@@ -1243,15 +974,14 @@ main {
 }
 
 .piece-result {
-  max-width: 52ch;
+  max-width: 58ch;
   margin: 0;
   color: var(--text);
-  font-size: var(--t-lead);
-  line-height: 1.5;
+  font-size: var(--t-body);
+  line-height: 1.55;
 }
 
 .piece-result strong {
-  font-family: var(--font-display);
   font-weight: 700;
 }
 
@@ -1339,8 +1069,8 @@ main {
   display: flex;
   min-height: 44px;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
+  justify-content: flex-start;
+  gap: 0.5rem;
   margin-top: 2rem;
   border-top: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
   padding-top: 0.875rem;
@@ -1923,10 +1653,9 @@ main {
 }
 
 .quote--lead blockquote {
-  max-width: 32ch;
-  font-size: clamp(1.5rem, 1.1rem + 1.5vw, 2.25rem);
-  letter-spacing: -0.02em;
-  line-height: 1.22;
+  max-width: 40ch;
+  font-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.5rem);
+  line-height: 1.3;
   text-wrap: pretty;
 }
 
@@ -2224,34 +1953,26 @@ main:focus {
    meaning (the request path, the Lua decision path, the chart's scale), so they opt into
    system colours instead of disappearing. */
 @media (forced-colors: active) {
-  :is(.map-flow > li + li, .map-fork > .map-node, .route-option, .lua-flow-steps > li + li,
+  :is(.map-flow > li + li, .map-fork > .map-node, .lua-flow-steps > li + li,
     .lua-node--exit, .lua-branches .lua-node)::before,
-  :is(.map-fork, .route-request, .lua-label, .lua-start, .lua-exit-row, .lua-branches .lua-node)::after,
-  .route-list::before,
+  :is(.map-fork, .lua-label, .lua-start, .lua-exit-row, .lua-branches .lua-node)::after,
   .lua-branches ul::before,
   .lua-branches ul::after {
     forced-color-adjust: none;
     background: CanvasText;
   }
 
-  .range-track {
+  .range-bar {
     forced-color-adjust: none;
-    --grid: GrayText;
+    background: Canvas;
+    outline: 1px solid CanvasText;
   }
 
-  .range-band {
+  .range-bar i {
     background: GrayText;
   }
 
-  .range-row--after .range-band {
+  .range-row--after .range-bar i {
     background: Highlight;
-  }
-
-  .range-value {
-    color: CanvasText;
-  }
-
-  .range-gap {
-    border-color: CanvasText;
   }
 }

@@ -27,9 +27,19 @@ const routing = piece('health-aware routing');
 const sessions = piece('session library');
 const shared = piece('shared-utilities');
 
-// "first-attempt success, up from 60–70%" + "90–95%" -> "60–70% → 90–95% first-attempt success"
+// "first-attempt success, up from 60–70%" + "90–95%" -> "60–70% → 90–95% first-attempt success".
+// Unbreakable pieces: each range, the arrow with the new range, and "first‑attempt" (U+2011,
+// a non-breaking hyphen). A narrow node wraps before the arrow, never after it or mid-word.
 const before = routing?.stat.label.match(/(\d+–\d+%)/)?.[1];
-const routingNote = routing && before ? `${before} → ${routing.stat.value} first-attempt success` : null;
+const routingNote = routing && before
+  ? (
+    <>
+      <span className="nowrap">{keepRanges(before)}</span>{' '}
+      <span className="nowrap">→ {keepRanges(routing.stat.value)}</span>{' '}
+      first{'\u2011'}attempt success
+    </>
+  )
+  : null;
 const sessionNote = sessions ? `${sessions.stat.value} ${sessions.stat.label}` : null;
 
 // A node that carries a result links to the story that explains it.
@@ -45,7 +55,7 @@ function Node({ name, sub, note, href, core }) {
       )}
       {note && (
         <span className="map-note">
-          {keepRanges(note)}
+          {note}
           <FiArrowDown aria-hidden="true" />
         </span>
       )}
@@ -55,13 +65,14 @@ function Node({ name, sub, note, href, core }) {
   return href ? <a className={className} href={href}>{body}</a> : <div className={className}>{body}</div>;
 }
 
-// The platform at a glance: the request path in the active region, the passive region it
-// fails over to (with the failover story), and what changed at each node. Horizontal across
+// The platform at a glance (a neutral title: it is the index, not only the failover story):
+// the request path in the active region, the passive region it fails over to (with the
+// failover story), and what changed at each node. Horizontal across
 // the page from 880 px, vertical on phones. Static: nothing loops while you read beside it.
 export default function SystemMap() {
   return (
     <figure className="map">
-      <figcaption className="map-title">How TotalKYC switches regions</figcaption>
+      <figcaption className="map-title">TotalKYC: Mumbai active, Hyderabad passive</figcaption>
 
       <div className="map-body">
         <div className="map-region map-region--active">

@@ -38,8 +38,9 @@ export default function Hero() {
             <p className="hero-lede">
               At Perfios, I build health-aware routing, Redis-backed session handling and deployment tooling for TotalKYC.
             </p>
+            {/* The name shows here only where the header shows just "AJ" (under 480px). */}
             <p className="hero-byline">
-              <b>Arihant Jain</b> <span>Senior Backend Engineer · Platform</span>
+              <b>Arihant Jain,</b> <span>Senior Backend Engineer</span>
             </p>
           </motion.div>
 
