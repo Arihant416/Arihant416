@@ -1,13 +1,31 @@
 .portfolio-home {
   isolation: isolate;
+  /* Light: a bright afternoon haze at the top (the page background, so the preloader and
+     browser chrome match), gold, then apricot and rose toward the horizon, lilac evening. */
   --sunset-paper: #f6f5f1;
-  --sunset-gold: #f1e9df;
-  --sunset-dusk: #eae1da;
-  --sunset-footer: #e5ded7;
+  --sunset-gold: #f3ead9;
+  --sunset-dusk: #f0ddd2;
+  --sunset-rose: #ebdde0;
+  --sunset-evening-light: #e6dfe8;
+  --sunset-footer: #e1dbe6;
+  --sunset-zenith: #dfe6ef;
   --sunset-light-x: 82%;
   --sunset-glow: #e9aa5840;
   --sunset-cloud-top: #fff8e9;
   --sunset-cloud-base: #cba4a1a6;
+}
+
+/* Inks one notch deeper on the home page, so every pair stays >= 5:1 (4.75 coral) on the
+   deepest sky stop (#dcd5e1 worst case; tools/assets/sunset-v4 contrast table in the PR). */
+[data-theme='light'] .portfolio-home {
+  --dim: #353b47;
+  --muted: #4f586a;
+  --accent: #2843b5;
+  --ok: #095c4d;
+  --bad: #a03823;
+  --ok-soft: color-mix(in srgb, var(--ok) 8%, transparent);
+  --bad-soft: color-mix(in srgb, var(--bad) 8%, transparent);
+  --accent-soft: color-mix(in srgb, var(--accent) 8%, transparent);
 }
 
 [data-theme='dark'] .portfolio-home {
@@ -28,10 +46,6 @@
   --sunset-cloud-base: #25354c9c;
 }
 
-.portfolio-home main .section {
-  border-top: 0;
-}
-
 .portfolio-home .hero {
   background: none;
 }
@@ -40,8 +54,16 @@
   position: relative;
   background:
     radial-gradient(ellipse 56% 48svh at var(--sunset-light-x) 18svh, var(--sunset-glow), transparent),
-    radial-gradient(ellipse 52% 21% at 100% 60%, #ca8b6138, transparent),
-    linear-gradient(var(--sunset-paper), var(--sunset-gold) 28%, var(--sunset-dusk) 63%, var(--sunset-footer) 83%);
+    radial-gradient(ellipse 70% 70svh at 0% 0%, var(--sunset-zenith), transparent),
+    radial-gradient(ellipse 52% 18% at 100% 46%, #ca8b6130, transparent),
+    linear-gradient(
+      var(--sunset-paper),
+      var(--sunset-gold) 20%,
+      var(--sunset-dusk) 40%,
+      var(--sunset-rose) 54%,
+      var(--sunset-evening-light) 72%,
+      var(--sunset-footer) 90%
+    );
 }
 
 [data-theme='dark'] .portfolio-home .hero {
@@ -110,8 +132,12 @@
   --header-background: var(--sunset-dusk);
 }
 
-[data-theme='light'] .portfolio-home .spatial-header:is([data-section='experience'], [data-section='skills']) {
-  --header-background: var(--sunset-dusk);
+[data-theme='light'] .portfolio-home .spatial-header[data-section='experience'] {
+  --header-background: var(--sunset-rose);
+}
+
+[data-theme='light'] .portfolio-home .spatial-header[data-section='skills'] {
+  --header-background: var(--sunset-evening-light);
 }
 
 [data-theme='dark'] .portfolio-home .spatial-header[data-section='experience'] {
@@ -129,16 +155,6 @@
 .portfolio-home .spatial-header[data-section='contact'],
 [data-theme='light'] .portfolio-home .spatial-header[data-section='recommendations'] {
   --header-background: var(--sunset-footer);
-}
-
-.portfolio-home .spatial-desktop-nav a {
-  transition-property: background-color;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  [data-theme='dark'] .portfolio-home .spatial-header {
-    transition: background-color 220ms ease-out;
-  }
 }
 
 [data-theme='dark'] .portfolio-home #experience {

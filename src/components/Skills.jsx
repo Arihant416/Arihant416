@@ -8,10 +8,10 @@ const practices = tools.filter((tool) => tool.concept);
 
 export default function Skills() {
   return (
-    <div className="section section--tools">
+    <div className="chapter chapter--tools">
       <div className="page-shell">
-        <header className="section-head">
-          <h2 className="section-title">Skills</h2>
+        <header className="chapter-head">
+          <h2 className="chapter-title">Skills</h2>
         </header>
 
         <dl className="tool-list">

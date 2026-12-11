@@ -1,52 +1,40 @@
-import { motion, useReducedMotion } from 'framer-motion';
 import { FiArrowUpRight } from 'react-icons/fi';
 import { projects } from '../data/experience';
-import { itemIn } from './motionPresets';
 import QuotaDemo from './QuotaDemo';
 
-// The quota-meter as a "lab": the story and its proof on the left, the live demo as the
-// one elevated console on the right. No outer card, so nothing is a box inside a box.
+// Bold the figures inside the tested sentence (they used to be repeated as a stat bar).
+const figures = (text) => text.split(/(\d[\d,]*|zero)/).map((part, index) => (
+  index % 2 === 1 ? <strong key={index}>{part}</strong> : part
+));
+
+// The quota-meter as a lab: the story on the left, the working demo as the one raised
+// console on the right. The h2 is the project's name; no stat bar.
 export default function Projects() {
-  const reduceMotion = useReducedMotion();
   const flagship = projects.find((project) => project.flagship);
   const others = projects.filter((project) => !project.flagship);
   if (!flagship) return null;
 
   return (
-    <div className="section section--lab">
+    <div className="chapter chapter--lab">
       <div className="page-shell">
-        <header className="section-head">
-          <p className="kicker">Projects</p>
-          <h2 className="section-title">Side projects, built in the open.</h2>
-        </header>
-
         <article className="lab">
-          <motion.div className="lab-story" {...itemIn(0, reduceMotion)}>
-            <p className="card-name">quota-meter · open source</p>
-            <h3 className="project-title">{flagship.name}</h3>
-            <p className="lab-text">{flagship.problem} {flagship.solution}</p>
+          <div className="lab-story">
+            <h2 className="chapter-title">{flagship.name}</h2>
+            <p className="lab-context">Side project, open source</p>
+            <p className="lab-lede">{flagship.problem}</p>
+            <p className="lab-text">{flagship.solution}</p>
+            <p className="lab-text">
+              {figures(flagship.tested)} Same-key retries consume quota once.
+            </p>
+            <a href={flagship.url} target="_blank" rel="noopener noreferrer" className="btn lab-github">
+              View on GitHub
+              <FiArrowUpRight aria-hidden="true" />
+            </a>
+          </div>
 
-            <dl className="stat-bar">
-              {flagship.metrics.map(({ value, label }) => (
-                <div key={label}>
-                  <dt>{value}</dt>
-                  <dd>{label}</dd>
-                </div>
-              ))}
-            </dl>
-            <p className="lab-text">{flagship.tested}</p>
-
-            <div className="lab-actions">
-              <a href={flagship.url} target="_blank" rel="noopener noreferrer" className="btn">
-                View on GitHub
-                <FiArrowUpRight aria-hidden="true" />
-              </a>
-            </div>
-          </motion.div>
-
-          <motion.div className="lab-console" {...itemIn(1, reduceMotion)}>
+          <div className="lab-console">
             {flagship.flow && <QuotaDemo flow={flagship.flow} />}
-          </motion.div>
+          </div>
         </article>
 
         {others.map((project) => (

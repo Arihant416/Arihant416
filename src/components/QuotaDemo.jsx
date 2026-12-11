@@ -81,7 +81,7 @@ export default function QuotaDemo({ flow }) {
     <div className="demo">
       <p className="demo-ask">Can you charge the same request twice? Send one, then retry the same key.</p>
       <div className="demo-top">
-        <p className="card-name">Try it · limit {LIMIT}</p>
+        <p className="demo-label">Try it, limit {LIMIT}</p>
         <p className="meter">
           <span>usage</span>
           <span className="meter-cells" aria-hidden="true">
@@ -99,7 +99,7 @@ export default function QuotaDemo({ flow }) {
       </div>
 
       <figure className="lua-flow" aria-labelledby="lua-flow-title">
-        <figcaption id="lua-flow-title" className="kicker">{flow.title}</figcaption>
+        <figcaption id="lua-flow-title" className="lua-flow-title">{flow.title}</figcaption>
         <ol className="lua-flow-steps">
           <li className="lua-start" aria-hidden="true" />
           <li className="lua-exit-row">

@@ -56,15 +56,14 @@ export default function Footer() {
       <div className="page-shell">
         <div className="foot-grid">
           <div>
-            <p className="kicker">Contact</p>
-            <h2 className="section-title foot-title">
+            <h2 className="chapter-title foot-title">
               Say hello
               <span className="foot-arrow" aria-hidden="true">
                 <FiArrowRight className="foot-arrow--right" />
                 <FiArrowDown className="foot-arrow--down" />
               </span>
             </h2>
-            <p className="section-dek">I'd love to hear what you've been cooking, or an idea you want to bounce around.</p>
+            <p className="chapter-dek">I'd love to hear what you've been cooking, or an idea you want to bounce around.</p>
           </div>
 
           <div>
