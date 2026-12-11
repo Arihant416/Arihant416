@@ -18,38 +18,42 @@ const lead = workExperience
   .flatMap((role) => role.built || [])
   .find((item) => item.placement === 'hero');
 
-const range = (text) => {
-  const m = text?.match(/(\d+)–(\d+)%/);
-  return m ? [Number(m[1]), Number(m[2])] : null;
-};
+const isRange = (r) => Array.isArray(r) && r.length === 2 && r.every(Number.isFinite);
 
+// The chart is drawn from `item.range` (numbers), never parsed out of display copy, so a
+// rewording can't make it vanish. Without a valid range the plate keeps the decision and
+// drops only the chart.
 function RoutingPlate({ item }) {
-  const after = range(item.stat.value);
-  const before = range(item.stat.label);
-  if (!after || !before) return null;
-  const rows = [
+  const before = item.range?.before;
+  const after = item.range?.after;
+  const hasRange = isRange(before) && isRange(after);
+  const rows = hasRange ? [
     { name: 'Random route selection', span: before },
     { name: 'Health-aware routing', span: after, isNew: true },
-  ];
+  ] : [];
   return (
     <>
       <figcaption className="route-head">
         <span className="route-title">Health-aware routing</span>
         <span className="route-text">{item.text}</span>
       </figcaption>
-      <p className="route-measure" id="route-measure">First-attempt success</p>
-      <dl className="route-rows" aria-describedby="route-measure">
-        {rows.map(({ name, span: [low, high], isNew }) => (
-          <div key={name} className={`route-row ${isNew ? 'is-new' : ''}`}>
-            <dt>{name}</dt>
-            <dd>{keepRanges(`${low}–${high}%`)}</dd>
-            <span className="route-bar" aria-hidden="true">
-              <i style={{ '--low': low, '--high': high }} />
-            </span>
-          </div>
-        ))}
-      </dl>
-      <p className="route-axis" aria-hidden="true"><span>0</span><span>50</span><span>100%</span></p>
+      {hasRange && (
+        <>
+          <p className="route-measure" id="route-measure">First-attempt success</p>
+          <dl className="route-rows" aria-describedby="route-measure">
+            {rows.map(({ name, span: [low, high], isNew }) => (
+              <div key={name} className={`route-row ${isNew ? 'is-new' : ''}`}>
+                <dt>{name}</dt>
+                <dd>{keepRanges(`${low}–${high}%`)}</dd>
+                <span className="route-bar" aria-hidden="true">
+                  <i style={{ '--low': low, '--high': high }} />
+                </span>
+              </div>
+            ))}
+          </dl>
+          <p className="route-axis" aria-hidden="true"><span>0</span><span>50</span><span>100%</span></p>
+        </>
+      )}
     </>
   );
 }
