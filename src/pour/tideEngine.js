@@ -9,6 +9,11 @@
 // of half-inverted text along the waterline). The waterline and its slow wave are the whole
 // effect.
 //
+// The settle: the level follows reading progress while you scroll, and when you stop (which
+// is when you read) it eases into the nearest band of the page with no printed text in it,
+// and lowers its wave to fit. So the surface never rests across a line you are reading.
+// The bands come from avoid.js (measured per layout change, not per frame).
+//
 // Motion Prompt #089 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#089
 //   Preloader: the count runs 0 → 100 on a cubic ease-out, rounded to whole numbers, under a logo.
 //   Here the count is small, set beside the header's mark where the name will appear, and the
@@ -62,6 +67,16 @@ const CALM_AFTER_MS = 8000; // no input for this long: the waves settle to a cal
 const IDLE_SLEEP_MS = 12000; // ...and here the loop stops until the next input
 const AMBIENT_AFTER_MS = 2000; // no input for this long: ~30 fps is plenty for a 9.4 s wave
 
+// --- the settle --------------------------------------------------------------------------
+const SETTLE_AFTER_MS = 160; // this long after the last scroll event, the visitor is reading
+const SETTLE_TAU = 340; // ms: a slow, deliberate glide into the gap (~1 s to rest)...
+const RELEASE_TAU = 160; // ...and a quick hand-back to the progress level once scrolling resumes
+const MAX_AMP = WAVE_K * (9 + 3.5); // the front wave's peak, px
+const CLEAR = 6; // px of paper kept between the meniscus and the nearest line of text
+const MIN_FIT = 0.4; // the wave may calm to 40% to fit a narrow gap...
+const MIN_BAND = 2 * (MAX_AMP * MIN_FIT + CLEAR); // ...which sets the narrowest usable gap
+const MAX_SHIFT = 0.2; // of the viewport: further than this, the level stays where it is
+
 export default class Tide {
   constructor(canvas, { header, onIntroDone, onDrainStart, onOverBudget, touch }) {
     this.cv = canvas;
@@ -84,12 +99,22 @@ export default class Tide {
     this.lastInput = performance.now();
     this.raf = 0; this.last = 0; this.lastTick = 0;
     this.samples = 0; this.slow = 0;
+    this.bands = []; this.bandsV = 0; // text bands (document px) and their version
+    this.off = 0; this.fit = 1; this.settled = null; // settle offset (px), wave fit, cache
 
     this.frame = this.frame.bind(this);
   }
 
   // ---- setup ------------------------------------------------------------------------
   setColors(c) { this.c = c; this.drawNow(); }
+
+  // Printed-text bands in document px, sorted and merged (avoid.js).
+  setBands(bands) {
+    this.bands = bands;
+    this.bandsV += 1;
+    this.settled = null;
+    this.wake();
+  }
 
   measure() {
     const W = this.cv.clientWidth, H = this.cv.clientHeight;
@@ -103,7 +128,9 @@ export default class Tide {
     if (!this.vh || this.mode !== 'live') this.vh = this.vhTarget; // the intro never eases a resize
     this.headerH = this.header?.offsetHeight || 64;
     this.scrollMax = Math.max(1, document.documentElement.scrollHeight - this.vhTarget);
+    this.lastScrollY = window.scrollY;
     this.pTarget = clamp01(window.scrollY / this.scrollMax);
+    this.settled = null;
     const mark = document.querySelector('.site-brand-mark');
     if (mark) {
       const r = mark.getBoundingClientRect();
@@ -149,6 +176,9 @@ export default class Tide {
     const shown = this.pre ? this.pre.shown : 1;
     this.mode = 'drain';
     const loaded = this.pre ? this.pre.real >= 1 : true;
+    // The drain lands exactly where the live tide will rest, so nothing moves after it.
+    this.settled = this.settleFor();
+    this.off = this.settled.off; this.fit = this.settled.fit;
     this.drain = { start: now, fromFill: loaded && shown >= FULL_AT ? 1 : shown, fromY: this.fillY(shown) };
     this.cv.dataset.mode = 'drain';
     this.onDrainStart?.({ ms: DRAIN_MS, fromY: this.drain.fromY, toY: this.liveY() });
@@ -249,6 +279,19 @@ export default class Tide {
     this.p = ease(this.p, this.pTarget, ms, LEVEL_TAU);
     if (Math.abs(this.pTarget - this.p) < 1e-4) this.p = this.pTarget;
 
+    // The settle: resting (reading) -> into the nearest text-free band; scrolling -> let go.
+    const rest = now - this.lastScrollAt > SETTLE_AFTER_MS;
+    if (rest) {
+      const s = this.settled;
+      if (!s || s.y !== this.lastScrollY || s.v !== this.bandsV || s.vh !== this.vhTarget) this.settled = this.settleFor();
+    }
+    const offTo = rest ? this.settled.off : 0;
+    const fitTo = rest ? this.settled.fit : 1;
+    this.off = ease(this.off, offTo, ms, rest ? SETTLE_TAU : RELEASE_TAU);
+    if (Math.abs(offTo - this.off) < 0.2) this.off = offTo;
+    this.fit = ease(this.fit, fitTo, ms, 300);
+    const settling = Math.abs(offTo - this.off) > 0 || Math.abs(fitTo - this.fit) > 0.005;
+
     if (this.mode === 'drain') {
       const t = (now - this.drain.start) / DRAIN_MS;
       if (t >= 1) this.finishDrain();
@@ -263,19 +306,57 @@ export default class Tide {
     this.ampK = ease(this.ampK, 1 + Math.min(0.25, Math.abs(this.vel) / 8000), ms, 300);
     this.calm = ease(this.calm, idle > CALM_AFTER_MS ? 0.35 : 1, ms, idle > CALM_AFTER_MS ? 1200 : 500);
 
-    const settling = this.p !== this.pTarget || Math.abs(this.ampK - 1) > 0.01
-      || Math.abs(this.vh - this.vhTarget) > 0.5;
-    return settling || idle < IDLE_SLEEP_MS;
+    return settling || this.p !== this.pTarget || Math.abs(this.ampK - 1) > 0.01
+      || Math.abs(this.vh - this.vhTarget) > 0.5 || idle < IDLE_SLEEP_MS;
   }
 
-  // Waterline y (px from the top of the visible viewport) for the live tide.
+  // The progress level (px from the top of the viewport): the foot of the first screen at
+  // the top of the page, the glass's rim (just under the header) at the end.
+  levelY(p, vh) {
+    return lerp(vh * 0.94, this.headerH + 10, p);
+  }
+
+  // Waterline y for the live tide: the progress level plus the settle offset.
   liveY() {
-    const low = this.vh * 0.94; // where the preloader drains to: the foot of the first screen
-    const high = this.headerH + 10; // full: just under the header, the glass's rim
-    return lerp(low, high, this.p);
+    const y = this.levelY(this.p, this.vh) + this.off;
+    return Math.max(this.headerH + 10, Math.min(this.vh + 30, y));
   }
 
-  amp() { return this.ampK * this.calm; }
+  // Where the surface rests for the current scroll position: the point of the nearest band
+  // free of printed text (wide enough for the meniscus and some air), as an offset from the
+  // progress level. A narrow band calms the wave to fit (fit < 1); a tight one costs a
+  // little extra distance, so a roomy gap nearby wins over a slot between two lines.
+  settleFor() {
+    const vh = this.vhTarget, sy = this.lastScrollY;
+    const at = { y: sy, v: this.bandsV, vh, off: 0, fit: 1 };
+    if (!this.bands.length) return at;
+    const Y = sy + this.levelY(this.pTarget, vh);
+    const lo = sy + this.headerH + 12, hi = sy + vh * 0.985;
+    const reach = vh * MAX_SHIFT;
+    let best = null;
+    const consider = (a0, b0) => {
+      const a = Math.max(a0, lo), b = Math.min(b0, hi);
+      if (b - a < MIN_BAND) return;
+      const fit = Math.max(MIN_FIT, Math.min(1, ((b - a) / 2 - CLEAR) / MAX_AMP));
+      const need = MAX_AMP * fit + CLEAR;
+      const top = a + need, bottom = b - need;
+      const y = top > bottom ? (a + b) / 2 : Math.min(bottom, Math.max(top, Y));
+      const d = Math.abs(y - Y);
+      const cost = d + Math.max(0, 40 - (b - a)) * 2;
+      if (d <= reach && (!best || cost < best.cost)) best = { cost, y, fit };
+    };
+    let end = -Infinity;
+    for (const [top, bottom] of this.bands) {
+      if (top > Y + reach + 60) break;
+      if (top > end) consider(end, top);
+      end = Math.max(end, bottom);
+    }
+    consider(end, Infinity);
+    if (best) { at.off = best.y - Y; at.fit = best.fit; }
+    return at;
+  }
+
+  amp() { return this.ampK * this.calm * this.fit; }
 
   // ---- drawing ------------------------------------------------------------------------
   // Trace the region below (dir 1) or above (dir -1) a curve into the current path. Both
