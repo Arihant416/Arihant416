@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { FaGithub, FaInstagram, FaLinkedinIn, FaXTwitter } from 'react-icons/fa6';
-import { FiArrowDown, FiArrowRight, FiArrowUpRight, FiCheck, FiCopy } from 'react-icons/fi';
+import { FiArrowUpRight, FiCheck, FiCopy } from 'react-icons/fi';
 
 const EMAIL = 'arihantjain416@gmail.com';
 
@@ -53,63 +53,57 @@ export default function Footer() {
 
   return (
     <footer className="site-footer" id="contact">
-      <div className="page-shell">
-        <div className="foot-grid">
-          <div>
-            <h2 className="section-title foot-title">
-              Say hello
-              <span className="foot-arrow" aria-hidden="true">
-                <FiArrowRight className="foot-arrow--right" />
-                <FiArrowDown className="foot-arrow--down" />
-              </span>
-            </h2>
-            <p className="section-dek">I'd love to hear what you've been cooking, or an idea you want to bounce around.</p>
-          </div>
+      <div className="ink foot">
+        <div className="page-shell grid12">
+          <header className="sec-head foot-head tide-rule">
+            <h2 className="sec-title">Say hello</h2>
+            <p className="sec-dek">I'd love to hear what you've been cooking, or an idea you want to bounce around.</p>
+          </header>
 
-          <div>
+          <div className="foot-mail z-field">
             <a className="foot-email" href={`mailto:${EMAIL}?subject=Hello%20Arihant`}>{EMAIL}</a>
             <div className="foot-row">
               <button
                 type="button"
                 onClick={copyEmail}
-                className={`btn btn-sm btn-ghost ${copied ? 'is-copied' : ''}`}
+                className={`ctl ${copied ? 'is-copied' : ''}`}
                 aria-label={copied ? 'Email address copied' : 'Copy email address'}
               >
                 {copied ? <FiCheck aria-hidden="true" /> : <FiCopy aria-hidden="true" />}
                 {copied ? 'Copied' : 'Copy email'}
               </button>
               <span className="sr-only" aria-live="polite">{copied ? 'Email address copied' : ''}</span>
-              <span className="foot-where">New Delhi, India · {time} IST</span>
+              <span className="foot-where">It's {time} in New Delhi</span>
             </div>
           </div>
-        </div>
 
-        <nav className="foot-links" aria-label="Elsewhere">
-          <ul className="socials">
-            {SOCIALS.map(({ label, href, Icon }) => (
-              <li key={label}>
-                <a
-                  className="social"
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  title={label}
-                >
-                  <Icon aria-hidden="true" />
-                </a>
-              </li>
-            ))}
-          </ul>
-          <a className="foot-resume" href={RESUME} target="_blank" rel="noopener noreferrer">
-            Resume
-            <FiArrowUpRight aria-hidden="true" />
-          </a>
-        </nav>
+          <nav className="foot-links z-aside" aria-label="Elsewhere">
+            <ul className="socials">
+              {SOCIALS.map(({ label, href, Icon }) => (
+                <li key={label}>
+                  <a
+                    className="social"
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    title={label}
+                  >
+                    <Icon aria-hidden="true" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <a className="ink-link" href={RESUME} target="_blank" rel="noopener noreferrer">
+              Resume
+              <FiArrowUpRight aria-hidden="true" />
+            </a>
+          </nav>
 
-        <div className="foot-legal">
-          <p>&copy; {new Date().getFullYear()} Arihant Jain</p>
-          <a href="#top">Back to top <span aria-hidden="true">&uarr;</span></a>
+          <div className="foot-legal z-all">
+            <p>&copy; {new Date().getFullYear()} Arihant Jain</p>
+            <a href="#top">Back to top <span aria-hidden="true">&uarr;</span></a>
+          </div>
         </div>
       </div>
     </footer>

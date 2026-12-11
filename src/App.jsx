@@ -10,6 +10,7 @@ import Skills from './components/Skills';
 import Testimonials from './components/Testimonials';
 import Footer from './components/Footer';
 import PourTide from './pour/PourTide';
+import './pour/page.css';
 
 const BeyondWork = lazy(() => import('./components/BeyondWork'));
 
@@ -41,7 +42,7 @@ export default function App() {
           <Header />
           <main id="main" tabIndex={-1}>
             <Hero />
-            {/* Order is the same at every width (Iteration 2 design). */}
+            {/* Order is the same at every width; see src/pour/page.css for the grid. */}
             <section id="platform"><Systems /></section>
             <section id="projects"><Projects /></section>
             <section id="experience"><Experience /></section>

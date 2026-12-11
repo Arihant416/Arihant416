@@ -7,6 +7,8 @@
 // - systemCards: this role's `built` items render as the system cards, not in the timeline.
 // - an outcome may be { placement: 'map', chip, caption }: SystemMap renders it, the timeline skips it.
 // - stat.tone 'ok' marks a healthy figure (teal, always with its text label).
+// - a built item with placement 'hero' leads the page (the opening's figure) and is not
+//   repeated in the systems ledger.
 export const workExperience = [
   {
     company: 'Perfios (Karza Technologies)',
@@ -23,6 +25,7 @@ export const workExperience = [
           {
             name: 'health-aware routing',
             verb: 'built',
+            placement: 'hero',
             tone: 'coral',
             text: 'Cooldowns across 120+ APIs replace random route selection.',
             stat: { value: '90–95%', label: 'first-attempt success, up from 60–70%', tone: 'ok' },

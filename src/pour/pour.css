@@ -1,7 +1,9 @@
 /* Pour scroll — the page fills like a glass as you read.
 
    The ink is full strength. It sits BEHIND the content (canvas at z -1 inside the isolated
-   home page), and each page section is blended onto it with mix-blend-mode: difference.
+   home page). Printed text (every .ink block) is blended onto it with mix-blend-mode:
+   difference; figures (.plate) are solid and keep the real palette, so the ink passes
+   behind them and a chart or a control never changes colour under the visitor.
    For that to read normally on paper, every colour inside a section is ENCODED so that
    |encoded − paper| = the real colour (light: encoded = paper − colour; dark: colour + paper).
    On paper you see exactly today's palette; under the ink the same pixels invert:
@@ -31,7 +33,8 @@
    difference over paper, so cards lose their white fill and keep their hairline (the encoded
    #000 is "transparent": it renders as whatever is behind it).
 
-   The header is not blended; the ink never rises above it. */
+   The header is not blended; the ink never rises above it. An .ink block never contains a
+   .plate (a blended group would trap it), so plates are always siblings of .ink blocks. */
 
 :root,
 [data-theme='dark'] {
@@ -79,7 +82,8 @@
 }
 
 /* --- The encoded palette + the blend (live tide only) ---------------------------------- */
-.portfolio-home[data-pour='live'] :is(main > section, .site-footer) {
+
+.portfolio-home[data-pour='live'] .ink {
   mix-blend-mode: difference;
   --bg: #000;
   --surface: #000;
@@ -87,7 +91,7 @@
   --shadow: none;
 }
 
-[data-theme='light'] .portfolio-home[data-pour='live'] :is(main > section, .site-footer) {
+[data-theme='light'] .portfolio-home[data-pour='live'] .ink {
   --text: #e1ded5;
   --dim: #bbb4a4;
   --muted: #a49983;
@@ -104,7 +108,7 @@
   --neutral-soft: color-mix(in srgb, #e1ded5 8%, transparent);
 }
 
-[data-theme='dark'] .portfolio-home[data-pour='live'] :is(main > section, .site-footer) {
+[data-theme='dark'] .portfolio-home[data-pour='live'] .ink {
   --text: #fefefc;
   --dim: #d5d9e3;
   --muted: #afb7c6;
@@ -120,130 +124,6 @@
   --bad-soft: color-mix(in srgb, #fefefc 8%, transparent);
   --accent-soft: color-mix(in srgb, #9ab3ff 10%, transparent);
   --neutral-soft: color-mix(in srgb, #fefefc 8%, transparent);
-}
-
-/* Monochrome everywhere in this concept (also when the tide is still), so the page doesn't
-   change character between motion settings. */
-.portfolio-home :is(.dot--ok) {
-  background: currentColor;
-}
-
-/* --- Hero: one column at reading scale ----------------------------------------------
-   No full-screen hero: the first screen shows the introduction and the start of the work,
-   with the waterline across the foot of it, the way the rest of the page reads. */
-.portfolio-home .hero {
-  background-image: none;
-  padding-top: 0;
-}
-
-.portfolio-home .hero-grid {
-  display: block;
-  width: min(100%, var(--container));
-  padding-top: clamp(3rem, 14vh, 8rem);
-  padding-bottom: clamp(2.5rem, 6vh, 4rem);
-}
-
-.portfolio-home .hero-copy {
-  max-width: 40rem;
-}
-
-.portfolio-home .hero-title {
-  max-width: 30ch;
-}
-
-.portfolio-home .hero-lede {
-  max-width: 38rem;
-  margin-top: 0.875rem;
-}
-
-.portfolio-home .hero-proof {
-  max-width: 34rem;
-  margin-top: 1.25rem;
-}
-
-.portfolio-home .hero-ctas {
-  gap: 0.25rem 1.75rem;
-  margin-top: 1.25rem;
-}
-
-.hero-link {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  gap: 0.35rem;
-  color: var(--accent);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
-  text-underline-offset: 4px;
-}
-
-.hero-link:hover {
-  text-decoration-color: currentColor;
-}
-
-/* --- The quota demo: an opaque card the ink passes behind --------------------------------
-   Inside a blended section every colour inverts under the ink, so the demo's "Allow", "Deny"
-   and result line went faint as the waterline crossed it. Projects is the one section that is
-   not blended as a whole: its heading, story and links blend one by one, and the console keeps
-   the real palette on a solid card that simply covers the ink. The real values are captured
-   on .portfolio-home, before any section re-encodes them. */
-.portfolio-home {
-  --real-bg: var(--bg);
-  --real-surface: var(--surface);
-  --real-surface2: var(--surface2);
-  --real-line: var(--line);
-  --real-text: var(--text);
-  --real-dim: var(--dim);
-  --real-muted: var(--muted);
-  --real-accent: var(--accent);
-  --real-on-accent: var(--on-accent);
-  --real-ok: var(--ok);
-  --real-bad: var(--bad);
-  --real-amber: var(--tone-amber);
-  --real-shadow: var(--shadow);
-}
-
-.portfolio-home[data-pour='live'] #projects {
-  mix-blend-mode: normal;
-}
-
-.portfolio-home[data-pour='live'] #projects :is(.section-head, .lab-story, .project-also) {
-  mix-blend-mode: difference;
-}
-
-.portfolio-home[data-pour='live'] #projects .lab-console {
-  --bg: var(--real-bg);
-  --surface: var(--real-surface);
-  --surface2: var(--real-surface2);
-  --line: var(--real-line);
-  --text: var(--real-text);
-  --dim: var(--real-dim);
-  --muted: var(--real-muted);
-  --accent: var(--real-accent);
-  --on-accent: var(--real-on-accent);
-  --ok: var(--real-ok);
-  --bad: var(--real-bad);
-  --tone-amber: var(--real-amber);
-  --ok-soft: color-mix(in srgb, var(--real-ok) 8%, transparent);
-  --bad-soft: color-mix(in srgb, var(--real-bad) 8%, transparent);
-  --accent-soft: color-mix(in srgb, var(--real-accent) 8%, transparent);
-  --neutral-soft: color-mix(in srgb, var(--real-text) 8%, transparent);
-  --shadow: var(--real-shadow);
-  color: var(--text);
-}
-
-/* --- The failover diagram, under the ledger, aligned with the story column -------------- */
-.portfolio-home .systems-map {
-  max-width: 34rem;
-  margin-top: clamp(2rem, 4vw, 3rem);
-}
-
-@media (min-width: 900px) {
-  .portfolio-home .systems-map {
-    margin-left: calc(16rem + 3rem);
-  }
 }
 
 /* --- Still (reduced motion, forced colours, low-end, Save-Data, over budget) ------------

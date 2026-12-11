@@ -8,30 +8,31 @@ const practices = tools.filter((tool) => tool.concept);
 
 export default function Skills() {
   return (
-    <div className="section section--tools">
-      <div className="page-shell">
-        <header className="section-head">
-          <h2 className="section-title">Skills</h2>
+    <div className="ink section">
+      <div className="page-shell grid12">
+        <header className="sec-head tide-rule">
+          <h2 className="sec-title">Skills</h2>
+          <p className="sec-dek">The tools behind the work above, then the rest.</p>
         </header>
 
-        <dl className="tool-list">
-          <div>
-            <dt>In the work above</dt>
-            <dd>
-              <ul className="tool-uses">
+        <dl className="kit z-all">
+          <div className="kit-row">
+            <dt className="z-margin">In the work above</dt>
+            <dd className="z-body">
+              <ul className="kit-uses">
                 {primary.map(({ name, use }) => (
                   <li key={name}><b>{name}</b>{use && <span>{use}</span>}</li>
                 ))}
               </ul>
             </dd>
           </div>
-          <div>
-            <dt>Also</dt>
-            <dd>{others.map(({ name }) => name).join(', ')}</dd>
+          <div className="kit-row">
+            <dt className="z-margin">Also</dt>
+            <dd className="z-body">{others.map(({ name }) => name).join(', ')}</dd>
           </div>
-          <div>
-            <dt>Practices</dt>
-            <dd>{practices.map(({ name }) => name).join(', ')}</dd>
+          <div className="kit-row">
+            <dt className="z-margin">Practices</dt>
+            <dd className="z-body">{practices.map(({ name }) => name).join(', ')}</dd>
           </div>
         </dl>
       </div>

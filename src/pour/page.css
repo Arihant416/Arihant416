@@ -1,0 +1,1314 @@
+/* Pour v4: the home page as a case file.
+
+   One grid for every section: a margin column (the section's name, then the thing you
+   scan: a figure, a date, a repo, a category), a reading field, and an aside for a plate.
+   Text is printed (.ink: blended in pour.css, inverts under the tide); figures are plates
+   (.plate: solid, real colours, the tide passes behind them). Rows are separated by
+   whitespace, not rules, so the tide has full-width gaps to rest in (avoid.js).
+
+   Widths: < 900px one column in reading order; 900-1199px eight columns (margin 2, the
+   rest 6, asides stack under the field); >= 1200px twelve (margin 3, field 5, aside 4, or
+   field 4 / aside 5 where the aside is the heavier side). */
+
+.portfolio-home {
+  --col-gap: clamp(1rem, 2vw, 1.5rem);
+  --font-display: 'Host Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-code: 'IBM Plex Mono', ui-monospace, monospace;
+  --t-h1: clamp(1.625rem, 1.35rem + 0.75vw, 2rem);
+  --t-h2: 1.25rem;
+  --t-h3: 1.0625rem;
+  --t-body: clamp(1rem, 0.96rem + 0.15vw, 1.0625rem);
+  --t-lead: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --t-quote: 1.125rem;
+  --t-small: 0.9375rem;
+  --t-label: 0.8125rem;
+  --section-space: clamp(3.5rem, 7vw, 6rem);
+  --plate-radius: 14px;
+  --plate-pad: clamp(1rem, 1.6vw, 1.375rem);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.portfolio-home code {
+  font-family: var(--font-code);
+  font-size: 0.92em;
+  font-weight: 500;
+}
+
+/* --- The grid ------------------------------------------------------------------------ */
+.grid12 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: var(--col-gap);
+  align-items: start;
+}
+
+.grid12 > * {
+  min-width: 0;
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 900px) {
+  .grid12 { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .grid12 > .z-margin, .z-margin { grid-column: 1 / 3; }
+  .grid12 > :is(.z-field, .z-field-n, .z-aside, .z-aside-w, .z-body), :is(.z-field, .z-field-n, .z-aside, .z-aside-w, .z-body) { grid-column: 3 / 9; }
+  .grid12 > :is(.z-main, .z-all), :is(.z-main, .z-all) { grid-column: 1 / -1; }
+}
+
+@media (min-width: 1200px) {
+  .grid12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .grid12 > .z-margin, .z-margin { grid-column: 1 / 4; }
+  .grid12 > .z-field, .z-field { grid-column: 4 / 9; }
+  .grid12 > .z-aside, .z-aside { grid-column: 9 / 13; }
+  .grid12 > .z-field-n, .z-field-n { grid-column: 4 / 8; }
+  .grid12 > .z-aside-w, .z-aside-w { grid-column: 8 / 13; }
+  .grid12 > .z-body, .z-body { grid-column: 4 / 13; }
+  .grid12 > .z-main, .z-main { grid-column: 1 / 9; }
+}
+
+/* Rows that carry their own zones (a role, a skills row) repeat the parent's columns. */
+@media (min-width: 900px) {
+  :is(.role, .kit-row) {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    align-items: start;
+  }
+}
+
+@media (min-width: 1200px) {
+  :is(.role, .kit-row) { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+}
+
+/* --- Sections ------------------------------------------------------------------------ */
+.portfolio-home .section {
+  border: 0;
+  padding-block: var(--section-space) 0;
+}
+
+.sec-head {
+  display: grid;
+  gap: 0.25rem;
+  margin-bottom: clamp(1.75rem, 3vw, 2.5rem);
+  border-top: 1px solid var(--line);
+  padding-top: 0.875rem;
+}
+
+.sec-title {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: var(--t-h2);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 1.3;
+}
+
+.sec-dek {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--t-body);
+  line-height: 1.55;
+}
+
+@media (min-width: 900px) {
+  .sec-head {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    align-items: baseline;
+  }
+  .sec-title { grid-column: 1 / 3; }
+  .sec-dek { grid-column: 3 / 9; }
+}
+
+@media (min-width: 1200px) {
+  .sec-head { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .sec-title { grid-column: 1 / 4; }
+  .sec-dek { grid-column: 4 / 13; }
+}
+
+/* --- Links and controls ---------------------------------------------------------------- */
+.ink-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--accent);
+  font-size: var(--t-small);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 150ms ease;
+}
+
+.ink-link svg {
+  flex: none;
+}
+
+.ink-link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Controls live on plates only (the console, the footer's copy button). */
+.ctl {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  padding: 0 0.95rem;
+  color: var(--text);
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition: transform 120ms var(--ease-out), border-color 150ms ease, background-color 150ms ease;
+}
+
+.ctl svg {
+  width: 16px;
+  height: 16px;
+}
+
+.ctl:active {
+  transform: scale(0.97);
+}
+
+.ctl--primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.ctl--quiet {
+  min-height: 44px;
+  border-color: transparent;
+  padding-inline: 0.375rem;
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ctl:hover { border-color: var(--muted); }
+  .ctl--primary:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 88%, var(--text)); }
+  .ctl--quiet:hover { border-color: transparent; text-decoration-color: currentColor; }
+}
+
+/* --- Plates: figures mounted on the page ------------------------------------------------ */
+.plate {
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--plate-radius);
+  background: var(--surface);
+  padding: var(--plate-pad);
+  color: var(--text);
+  box-shadow: 0 1px 0 rgba(20, 20, 30, 0.03), 0 20px 44px -28px rgba(20, 20, 30, 0.28);
+}
+
+[data-theme='dark'] .plate {
+  border-color: #2a2e37;
+  box-shadow: 0 20px 44px -28px rgba(0, 0, 0, 0.7);
+}
+
+/* --- Opening --------------------------------------------------------------------------- */
+.portfolio-home .hero {
+  background-image: none;
+  padding-top: 3.75rem; /* the fixed header */
+}
+
+.hero-grid {
+  row-gap: 1.25rem;
+  padding-block: clamp(1.5rem, 6vh, 4.5rem) 0;
+}
+
+.hero-by {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--t-small);
+  line-height: 1.5;
+}
+
+.hero-by b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.hero-by b::after {
+  content: ', ';
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.hero-city {
+  display: none;
+}
+
+.hero-title {
+  max-width: 22ch;
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: var(--t-h1);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.hero-lede {
+  max-width: 44ch;
+  margin: 0.875rem 0 0;
+  color: var(--dim);
+  font-size: var(--t-lead);
+  line-height: 1.5;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+  margin: 0.875rem 0 0;
+}
+
+.hero-facts {
+  display: grid;
+  gap: 0.375rem;
+  margin: 0.25rem 0 0;
+}
+
+.hero-facts > div {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.hero-facts dt {
+  color: var(--text);
+  font-size: var(--t-body);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hero-facts dd {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--t-small);
+  line-height: 1.4;
+}
+
+.hero-grid .route {
+  margin-top: 0.75rem;
+}
+
+@media (min-width: 900px) {
+  .hero-by b,
+  .hero-by span {
+    display: block;
+  }
+
+  .hero-by b::after {
+    content: none;
+  }
+
+  .hero-city {
+    display: block;
+  }
+
+  .hero-grid > .hero-by { grid-row: 1; padding-top: 0.5rem; }
+  .hero-grid > .hero-main { grid-row: 1 / span 2; }
+  .hero-grid > .hero-facts { grid-row: 2; align-self: end; margin: 0; padding-bottom: 0.5rem; }
+  .hero-grid > .route { grid-row: 3; margin-top: 1.5rem; }
+}
+
+@media (min-width: 1200px) {
+  .hero-grid > .route { grid-row: 1 / span 2; align-self: center; margin-top: 0; }
+}
+
+/* The routing plate: one axis (0-100% first-attempt success), thin bars with a rounded
+   data end, the value as text beside the name. A range is drawn honestly: solid to the low
+   end, a lighter band to the high end. */
+.route-head {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.route-title {
+  color: var(--text);
+  font-size: var(--t-h3);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.route-text {
+  color: var(--dim);
+  font-size: var(--t-small);
+  line-height: 1.5;
+}
+
+.route-measure {
+  margin: 1.125rem 0 0.75rem;
+  color: var(--muted);
+  font-size: var(--t-label);
+  line-height: 1.4;
+}
+
+.route-rows {
+  display: grid;
+  gap: 0.875rem;
+  margin: 0;
+}
+
+.route-row {
+  --bar: color-mix(in srgb, var(--text) 42%, var(--surface));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.375rem 0.75rem;
+}
+
+.route-row.is-new {
+  --bar: var(--accent);
+}
+
+.route-row dt {
+  color: var(--dim);
+  font-size: var(--t-small);
+}
+
+.route-row.is-new dt {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.route-row dd {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--t-small);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.route-bar {
+  position: relative;
+  grid-column: 1 / -1;
+  height: 10px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+
+.route-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--high) * 1%);
+  border-radius: 0 4px 4px 0;
+  background: linear-gradient(90deg,
+    var(--bar) 0 calc(var(--low) / var(--high) * 100%),
+    color-mix(in srgb, var(--bar) 38%, transparent) 0);
+}
+
+.route-axis {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  font-size: var(--t-label);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- What I built: the ledger and the failover plate -------------------------------------- */
+.ledger {
+  display: grid;
+  gap: clamp(2rem, 3.5vw, 2.75rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ledger-row {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ledger-figure:empty {
+  display: none;
+}
+
+.ledger-metric {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--t-h2);
+  font-weight: 600;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.ledger-label {
+  max-width: 30ch;
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  font-size: var(--t-small);
+  line-height: 1.45;
+}
+
+.ledger-name {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--t-h3);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.ledger-verb {
+  margin: 0.125rem 0 0;
+  color: var(--muted);
+  font-size: var(--t-label);
+}
+
+.ledger-text {
+  max-width: 56ch;
+  margin: 0.5rem 0 0;
+  color: var(--dim);
+  font-size: var(--t-body);
+  line-height: 1.6;
+}
+
+@media (min-width: 900px) {
+  .ledger-row {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    align-items: baseline;
+  }
+  .ledger-figure { grid-column: 1 / 3; }
+  .ledger-story { grid-column: 3 / 9; }
+  .ledger-figure:empty { display: block; }
+}
+
+@media (min-width: 1200px) {
+  .ledger-figure { grid-column: 1 / 4; }
+  .ledger-story { grid-column: 4 / 9; }
+}
+
+.systems-map {
+  margin-top: clamp(2rem, 4vw, 3rem);
+}
+
+@media (min-width: 1200px) {
+  .systems-map { margin-top: 0; }
+}
+
+.map {
+  padding: var(--plate-pad);
+}
+
+.map-head {
+  margin: 0 0 0.875rem;
+  color: var(--text);
+  font-size: var(--t-h3);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.map-region {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.75rem;
+}
+
+.map-region--passive {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.625rem;
+  margin-top: 0.625rem;
+  border-style: dashed;
+}
+
+.map-region-tag {
+  margin: 0 0 0.625rem;
+  color: var(--muted);
+  font-size: var(--t-label);
+  font-weight: 500;
+}
+
+.map-region--passive .map-region-tag {
+  margin: 0;
+}
+
+.map-node {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  padding: 0.5rem 0.75rem;
+  color: var(--muted);
+  font-size: var(--t-label);
+  line-height: 1.35;
+  text-align: center;
+}
+
+.map-node b {
+  display: block;
+  color: var(--text);
+  font-size: var(--t-small);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.map-node--core {
+  border-color: color-mix(in srgb, var(--text) 55%, var(--line));
+}
+
+.map-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.625rem;
+}
+
+.map-wire {
+  width: 1px;
+  height: 18px;
+  margin: 0 auto;
+  background: color-mix(in srgb, var(--text) 35%, transparent);
+}
+
+.map-chip {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  color: var(--dim);
+  font-size: var(--t-label);
+  line-height: 1.4;
+}
+
+.map-note {
+  margin: 0.875rem 0 0;
+  color: var(--dim);
+  font-size: var(--t-small);
+  line-height: 1.55;
+}
+
+/* --- Projects: the repo, the story, the console ------------------------------------------ */
+.lab-meta p {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--t-small);
+  line-height: 1.5;
+}
+
+.lab-meta .lab-meta-note {
+  color: var(--muted);
+}
+
+.lab-story {
+  margin-top: 0.75rem;
+}
+
+.lab-title {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--t-h3);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.lab-text {
+  max-width: 56ch;
+  margin: 0.625rem 0 0;
+  color: var(--dim);
+  font-size: var(--t-body);
+  line-height: 1.6;
+}
+
+.lab-link {
+  margin: 0.5rem 0 0;
+}
+
+.lab-console {
+  margin-top: 1.75rem;
+}
+
+.project-also {
+  margin: 2rem 0 0;
+  color: var(--dim);
+  font-size: var(--t-small);
+  line-height: 1.5;
+}
+
+.project-also .ink-link {
+  min-height: 0;
+}
+
+.project-also > span {
+  display: block;
+  max-width: 52ch;
+  margin-top: 0.125rem;
+  color: var(--muted);
+}
+
+@media (min-width: 900px) {
+  .lab-story { margin-top: 0; }
+}
+
+@media (min-width: 1200px) {
+  .lab .lab-console { grid-row: 2 / span 2; margin-top: 0; }
+  .lab .project-also { align-self: end; }
+}
+
+/* The console: a solid plate, its own colours, controls inside. */
+.lab-console .demo {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding: 0;
+}
+
+.demo-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.demo-ask {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--t-h3);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.demo-ask span {
+  display: block;
+  margin-top: 0.125rem;
+  color: var(--dim);
+  font-size: var(--t-small);
+  font-weight: 400;
+}
+
+.meter {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--dim);
+  font-size: var(--t-label);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.meter-cells {
+  display: flex;
+  gap: 3px;
+}
+
+.meter-cells i {
+  width: 20px;
+  height: 10px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--surface2);
+  transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+}
+
+.meter-cells i.is-used {
+  border-color: var(--text);
+  background: var(--text);
+}
+
+.demo-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.demo-result {
+  margin: 0.875rem 0 0;
+  border-radius: 8px;
+  padding: 0.625rem 0.75rem;
+  font-family: var(--font-code);
+  font-size: var(--t-label);
+  line-height: 1.45;
+  animation: demo-tick 200ms var(--ease-out);
+}
+
+@keyframes demo-tick {
+  from { opacity: 0.35; transform: translateY(2px); }
+}
+
+.demo-result.tone-idle { background: var(--surface2); color: var(--dim); }
+.demo-result.tone-ok { background: var(--ok-soft); color: var(--ok); }
+.demo-result.tone-bad { background: var(--bad-soft); color: var(--bad); }
+.demo-result.tone-neutral { background: var(--neutral-soft); color: var(--text); }
+
+.demo-log {
+  display: grid;
+  margin: 0.875rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.demo-log li {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  gap: 0.125rem 0.625rem;
+  border-top: 1px solid var(--line);
+  padding: 0.4375rem 0;
+  color: var(--dim);
+  font-family: var(--font-code);
+  font-size: var(--t-label);
+  line-height: 1.4;
+}
+
+.demo-log b { font-weight: 600; }
+.demo-log .tone-ok b { color: var(--ok); }
+.demo-log .tone-bad b { color: var(--bad); }
+.demo-log .tone-neutral b { color: var(--text); }
+
+.demo-log-note {
+  grid-column: 1 / -1;
+  color: var(--muted);
+}
+
+.demo-note {
+  margin: 0.875rem 0 0;
+  color: var(--muted);
+  font-size: var(--t-label);
+  line-height: 1.5;
+}
+
+/* Decision path: start dot -> replay side exit (never rejoins) -> load -> allow/deny ->
+   save. Connectors are 1px pseudo-elements; --flow-gap is the space they span. */
+.lua-flow {
+  --flow-gap: 1.125rem;
+  --flow-line: color-mix(in srgb, var(--text) 35%, transparent);
+  --branch-gap: 0.6rem;
+  margin: 1.125rem 0 0;
+  border-top: 1px solid var(--line);
+  padding-top: 0.875rem;
+}
+
+.lua-title {
+  margin: 0 0 0.75rem;
+  color: var(--muted);
+  font-size: var(--t-label);
+}
+
+.lua-flow-steps {
+  display: grid;
+  gap: var(--flow-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lua-flow-steps > li {
+  position: relative;
+}
+
+.lua-flow-steps > li + li::before {
+  position: absolute;
+  top: calc(-1 * var(--flow-gap));
+  left: 50%;
+  width: 1px;
+  height: var(--flow-gap);
+  background: var(--flow-line);
+  content: '';
+}
+
+.lua-node {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  padding: 0.5rem 0.625rem;
+  color: var(--dim);
+  font-family: var(--font-code);
+  font-size: var(--t-label);
+  line-height: 1.35;
+  text-align: center;
+  transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out);
+}
+
+/* The highlighted path is the response to a control, so it uses the control colour. */
+.lua-node.is-on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.lua-node--exit.is-on {
+  border-style: solid;
+}
+
+.lua-label {
+  padding-right: calc(50% + 0.625rem);
+  color: var(--muted);
+  font-family: var(--font-code);
+  font-size: var(--t-label);
+  line-height: 1.3;
+  text-align: right;
+}
+
+.lua-label::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: var(--flow-line);
+  content: '';
+}
+
+.lua-start {
+  height: 0.625rem;
+}
+
+.lua-start::after {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-left: calc(-0.3125rem + 0.5px);
+  border-radius: 50%;
+  background: var(--text);
+  content: '';
+}
+
+.lua-exit-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.lua-exit-row::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: var(--flow-line);
+  content: '';
+}
+
+.lua-node--exit {
+  position: relative;
+  grid-column: 2;
+  margin-left: 1.25rem;
+  border-style: dashed;
+  background: transparent;
+  text-align: left;
+}
+
+.lua-node--exit::before {
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: 1.25rem;
+  height: 1px;
+  background: var(--flow-line);
+  content: '';
+}
+
+.lua-node--save {
+  border-color: color-mix(in srgb, var(--text) 50%, var(--line));
+}
+
+.lua-branches ul {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--branch-gap);
+  margin: 0;
+  padding: 0.75rem 0;
+  list-style: none;
+}
+
+.lua-branches ul::before,
+.lua-branches ul::after {
+  position: absolute;
+  right: calc((100% - var(--branch-gap)) / 4);
+  left: calc((100% - var(--branch-gap)) / 4);
+  height: 1px;
+  background: var(--flow-line);
+  content: '';
+}
+
+.lua-branches ul::before { top: 0; }
+.lua-branches ul::after { bottom: 0; }
+
+.lua-branches .lua-node {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lua-branches .lua-node::before,
+.lua-branches .lua-node::after {
+  position: absolute;
+  left: 50%;
+  width: 1px;
+  height: 0.75rem;
+  background: var(--flow-line);
+  content: '';
+}
+
+.lua-branches .lua-node::before { top: calc(-0.75rem - 1px); }
+.lua-branches .lua-node::after { bottom: calc(-0.75rem - 1px); }
+
+/* --- Experience: when / the role / what came of it ---------------------------------------- */
+.roles {
+  display: grid;
+  gap: clamp(2.5rem, 4vw, 3.25rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.role {
+  display: grid;
+  row-gap: 0.375rem;
+}
+
+.role-when {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--t-small);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.role-title {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--t-h3);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.role-org {
+  margin: 0.125rem 0 0;
+  color: var(--dim);
+  font-size: var(--t-small);
+  line-height: 1.5;
+}
+
+.role-org span {
+  display: block;
+  color: var(--muted);
+}
+
+.role-promo {
+  margin: 0.375rem 0 0;
+  color: var(--muted);
+  font-size: var(--t-small);
+  line-height: 1.5;
+}
+
+.role-summary {
+  max-width: 52ch;
+  margin: 0.625rem 0 0;
+  color: var(--dim);
+  font-size: var(--t-body);
+  line-height: 1.6;
+}
+
+.role-results {
+  margin-top: 0.75rem;
+}
+
+.role-points {
+  display: grid;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.role-points li {
+  position: relative;
+  max-width: 58ch;
+  padding-left: 1.125rem;
+  color: var(--dim);
+  font-size: var(--t-body);
+  line-height: 1.55;
+}
+
+.role-points li::before {
+  position: absolute;
+  top: 0.78em;
+  left: 0;
+  width: 0.5rem;
+  height: 1px;
+  background: var(--muted);
+  content: '';
+}
+
+.role-points strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.role-more {
+  margin-top: 0.375rem;
+}
+
+.role-more summary {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--accent);
+  cursor: pointer;
+  font-size: var(--t-small);
+  font-weight: 600;
+}
+
+.role-more[open] summary {
+  margin-bottom: 0.5rem;
+}
+
+@media (min-width: 900px) {
+  .role-when { padding-top: 0.125rem; }
+}
+
+@media (min-width: 1200px) {
+  .role-results { margin-top: 0; }
+}
+
+/* --- Skills ---------------------------------------------------------------------------- */
+.kit {
+  display: grid;
+  gap: 1.5rem;
+  margin: 0;
+}
+
+.kit-row {
+  display: grid;
+  row-gap: 0.375rem;
+}
+
+.kit dt {
+  color: var(--muted);
+  font-size: var(--t-small);
+  line-height: 1.6;
+}
+
+.kit dd {
+  max-width: 72ch;
+  margin: 0;
+  color: var(--text);
+  font-size: var(--t-body);
+  line-height: 1.6;
+}
+
+.kit-uses {
+  display: grid;
+  gap: 0.5rem 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kit-uses b {
+  margin-right: 0.5rem;
+  font-weight: 600;
+}
+
+.kit-uses span {
+  color: var(--dim);
+}
+
+@media (min-width: 1200px) {
+  .kit .kit-uses { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kit dd:has(.kit-uses) { max-width: none; }
+}
+
+/* --- Recommendations ------------------------------------------------------------------- */
+.quote {
+  margin: 0;
+}
+
+.quote + .quote {
+  margin-top: 2rem;
+}
+
+.quote blockquote {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--text);
+  font-size: var(--t-quote);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.quote figcaption {
+  display: grid;
+  margin-top: 0.5rem;
+}
+
+.quote figcaption span {
+  color: var(--muted);
+  font-size: var(--t-small);
+}
+
+.quotes-all {
+  margin: 1.5rem 0 0;
+}
+
+@media (min-width: 900px) {
+  .grid12 > .quotes-all { grid-row: 2; margin: 0; }
+}
+
+@media (min-width: 1200px) {
+  .quote + .quote { margin-top: 0; }
+}
+
+/* --- Contact (the footer, always in the ink by the end) -------------------------------- */
+.portfolio-home .site-footer {
+  background: none;
+  padding-block: var(--section-space) 1.25rem;
+}
+
+.foot-email {
+  display: inline-flex;
+  min-height: 44px;
+  max-width: 100%;
+  align-items: center;
+  color: var(--text);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 33%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  overflow-wrap: anywhere;
+  transition: text-decoration-color 150ms ease;
+}
+
+.foot-email:hover {
+  text-decoration-color: currentColor;
+}
+
+.foot-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-top: 0.75rem;
+}
+
+.foot .ctl.is-copied {
+  border-color: var(--accent);
+}
+
+.foot-where {
+  color: var(--muted);
+  font-size: var(--t-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1.75rem;
+}
+
+.socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.social {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 10px;
+  color: var(--dim);
+  transition: color 150ms ease, background-color 150ms ease;
+}
+
+.social svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.social:is(:focus-visible, :active) {
+  color: var(--accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .social:hover {
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+    color: var(--text);
+  }
+}
+
+.foot-legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: clamp(2.5rem, 6vw, 4rem);
+  border-top: 1px solid var(--line);
+  padding-top: 0.25rem;
+  color: var(--muted);
+  font-size: var(--t-label);
+}
+
+.foot-legal p {
+  margin: 0;
+}
+
+.foot-legal a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.foot-legal a:hover {
+  color: var(--text);
+}
+
+@media (min-width: 1200px) {
+  .foot-links { margin-top: 0; align-self: center; }
+}
+
+/* --- Reduced motion -------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .ctl,
+  .lua-node,
+  .meter-cells i {
+    transition: none;
+  }
+
+  .ctl:active {
+    transform: none;
+  }
+
+  .demo-result {
+    animation: none;
+  }
+}
