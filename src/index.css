@@ -2242,12 +2242,38 @@ main:focus {
   }
 }
 
+/* Forced colours replace backgrounds, and these lines are drawn as backgrounds. They carry
+   meaning (the request path, the Lua decision path, the chart's scale), so they opt into
+   system colours instead of disappearing. */
 @media (forced-colors: active) {
+  :is(.map-flow > li + li, .map-fork > .map-node, .route-option, .lua-flow-steps > li + li,
+    .lua-node--exit, .lua-branches .lua-node)::before,
+  :is(.map-fork, .route-request, .lua-label, .lua-start, .lua-exit-row, .lua-branches .lua-node)::after,
+  .route-list::before,
+  .lua-branches ul::before,
+  .lua-branches ul::after {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .range-track {
+    forced-color-adjust: none;
+    --grid: GrayText;
+  }
+
   .range-band {
-    border: 1px solid CanvasText;
+    background: GrayText;
   }
 
   .range-row--after .range-band {
     background: Highlight;
+  }
+
+  .range-value {
+    color: CanvasText;
+  }
+
+  .range-gap {
+    border-color: CanvasText;
   }
 }
