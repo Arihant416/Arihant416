@@ -1,0 +1,360 @@
+/* Sunset's compact navigation (Header.jsx). Docked: the bar spans the page column, no glass.
+   Floating (past 24 px): the bar gathers to its own width (#245) and a frosted plate tinted
+   with the sky under it fades in. Labels are --text on a 82-90% tint, so text scrolling
+   under the bar is a smear behind them, never a second line of words. */
+
+.sunset-nav {
+  --sn-h: 52px;
+  --sn-top: 8px;
+  --sn-pad: 4px;
+  --sn-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --header-background: var(--bg);
+  --sn-tint: color-mix(in srgb, var(--header-background) 84%, transparent);
+  --sn-rim: color-mix(in srgb, var(--text) 10%, transparent);
+  --sn-hi: rgba(255, 255, 255, 0.7);
+  --sn-shadow: 0 8px 24px -8px rgba(48, 34, 58, 0.22), 0 1px 2px rgba(48, 34, 58, 0.08);
+  --sn-lens: rgba(255, 255, 255, 0.62);
+  --sn-lens-edge: inset 0 1px 0 #fff, 0 1px 3px rgba(48, 34, 58, 0.14);
+  position: fixed;
+  z-index: 100;
+  inset: 0 0 auto;
+  height: 3.75rem;
+  /* Lets the bar's width ease between a length and fit-content (Chromium 129+); other
+     engines switch instantly, which is the reduced-motion behaviour anyway. */
+  interpolate-size: allow-keywords;
+  pointer-events: none;
+}
+
+[data-theme='dark'] .sunset-nav {
+  --sn-tint: color-mix(in srgb, var(--header-background) 88%, transparent);
+  --sn-rim: rgba(255, 255, 255, 0.09);
+  --sn-hi: rgba(255, 255, 255, 0.1);
+  --sn-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.6), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --sn-lens: rgba(255, 255, 255, 0.09);
+  --sn-lens-edge: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+@media (min-width: 1000px) {
+  .sunset-nav {
+    height: 4.25rem;
+    --sn-top: 10px;
+  }
+}
+
+.sn-bar {
+  position: absolute;
+  top: var(--sn-top);
+  right: 0;
+  left: 0;
+  display: flex;
+  /* Docked: the page column, so the mark lines up with the text below it. */
+  width: calc(min(100%, var(--container)) - 2 * var(--gutter) + 2 * var(--sn-pad));
+  max-width: calc(100% - 1rem);
+  height: var(--sn-h);
+  margin-inline: auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0 var(--sn-pad);
+  pointer-events: auto;
+  transition: width 320ms var(--sn-ease), top 320ms var(--sn-ease);
+}
+
+.sunset-nav[data-floating] .sn-bar {
+  width: fit-content;
+}
+
+/* The glass: frost + the sky's own colour. Hidden while docked over the hero sky. */
+.sn-glass {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--sn-tint);
+  box-shadow: inset 0 0 0 1px var(--sn-rim), inset 0 1px 0 var(--sn-hi), var(--sn-shadow);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+  opacity: 0;
+  transition: opacity 220ms var(--sn-ease), background-color 220ms ease-out;
+}
+
+.sunset-nav[data-floating] .sn-glass {
+  opacity: 1;
+}
+
+.sn-brand {
+  display: inline-flex;
+  min-height: 44px;
+  flex: none;
+  align-items: center;
+  gap: 0.625rem;
+  border-radius: 999px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.sn-mark {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--text) content-box;
+  padding: 4px;
+  color: var(--bg);
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.sn-name {
+  padding-right: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sn-links {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+}
+
+.sn-link {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.3rem;
+  border-radius: 999px;
+  padding: 0 0.75rem;
+  color: var(--text);
+  font-size: var(--t-small);
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.sn-link svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--muted);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sn-link:hover {
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--text) 40%, transparent);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 6px;
+  }
+}
+
+/* #150 lens: slides between links (0.25 s, cubic out). */
+.sn-lens {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: 36px;
+  margin-top: -18px;
+  border-radius: 999px;
+  background: var(--sn-lens);
+  box-shadow: var(--sn-lens-edge);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 250ms cubic-bezier(0.33, 1, 0.68, 1),
+    width 250ms cubic-bezier(0.33, 1, 0.68, 1),
+    opacity 250ms cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.sn-lens[data-on] {
+  opacity: 1;
+}
+
+.sn-lens[data-jump] {
+  transition: opacity 250ms cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.sn-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+/* Controls are opaque beads: their contrast never depends on what is under the glass. */
+.sn-bead {
+  display: inline-flex;
+  min-width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+  border-radius: 999px;
+  background: var(--surface);
+  padding: 0;
+  color: var(--text);
+  cursor: pointer;
+  font-size: var(--t-small);
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  transition: border-color 150ms ease, transform 120ms var(--sn-ease);
+}
+
+.sn-bead:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sn-bead:hover {
+    border-color: var(--muted);
+  }
+}
+
+.sn-bead svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.sn-resume {
+  padding: 0 1rem;
+}
+
+.sn-menu-button {
+  display: none;
+}
+
+/* --- Phones and tablets: the pill keeps the mark and controls; links live in a sheet --- */
+.sn-sheet {
+  position: fixed;
+  top: calc(var(--sn-top) + var(--sn-h) + 8px);
+  right: 0;
+  left: 0;
+  display: grid;
+  width: min(calc(100vw - 2rem), 27.5rem);
+  margin-inline: auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 0.375rem;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--header-background) 92%, transparent);
+  padding: 0.5rem;
+  box-shadow: inset 0 0 0 1px var(--sn-rim), inset 0 1px 0 var(--sn-hi), 0 18px 44px -12px rgba(30, 20, 40, 0.35);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  backdrop-filter: blur(18px) saturate(1.5);
+  pointer-events: auto;
+  transform-origin: 50% 0;
+}
+
+.sn-sheet-link {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 999px;
+  padding: 0 0.875rem;
+  color: var(--text);
+  font-size: var(--t-body);
+  text-decoration: none;
+}
+
+.sn-sheet-link[aria-current='location'] {
+  background: var(--sn-lens);
+  box-shadow: var(--sn-lens-edge);
+}
+
+.sn-sheet-link--route {
+  grid-column: 1 / -1;
+}
+
+.sn-sheet-link svg {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+
+@media (max-width: 1199px) {
+  .sn-links {
+    display: none;
+  }
+
+  .sn-menu-button {
+    display: inline-flex;
+  }
+}
+
+@media (min-width: 1200px) {
+  .sn-sheet {
+    display: none;
+  }
+}
+
+@media (max-width: 479px) {
+  .sn-name {
+    display: none;
+  }
+
+  .sn-resume {
+    width: 44px;
+    padding: 0;
+  }
+
+  .sn-resume span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+}
+
+/* --- Accessibility fallbacks ------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  /* index.css shortens every transition to 0.01 ms; the bar and lens switch outright. */
+  .sunset-nav,
+  .sunset-nav * {
+    transition-duration: 0s !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .sn-glass,
+  .sn-sheet {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .sunset-nav .sn-glass {
+    opacity: 1;
+  }
+
+  .sn-lens {
+    display: none;
+  }
+
+  .sn-link[aria-current='location'],
+  .sn-sheet-link[aria-current='location'] {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+}
+
+@media print {
+  .sunset-nav {
+    display: none;
+  }
+}
