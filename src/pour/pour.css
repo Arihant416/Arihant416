@@ -16,16 +16,16 @@
                                                                      which falls to 4.2:1 inked)
      accent  #2b4bc4 → enc #cbaa2d    6.6:1           gold #b69311 6.1:1
 
-     dark (ink = slate #22252d, a lift of the paper, not a bright fill)
-     text    #f2f1ec → enc #fefefc   17.2:1           #dcd9cf 10.9:1
-     dim     #c9ccd3 → enc #d5d9e3   12.1:1           #b3b4b6  7.4:1
-     muted   #a3aab6 → enc #afb7c6    8.3:1           #8d9299  4.9:1  (a step lighter than
-                                                                     main's #9aa1ae, which
-                                                                     falls to 4.4:1 inked)
-     accent  #8ea6ff → enc #9ab3ff    8.2:1           #788ed2  4.8:1
+     dark (ink = paper tone #e4e1d8: the night page fills with paper, 14.9:1 against it)
+     text    #f2f1ec → enc #fefefc   17.2:1           #1a1d24 12.9:1
+     dim     #c9ccd3 → enc #d5d9e3   12.1:1           #0f080b 15.2:1
+     muted   #a3aab6 → enc #afb7c6    8.3:1           #352a12 10.8:1
+     accent  #8ea6ff → enc #9ab3ff    8.2:1           #4a2e27  9.4:1
 
-   Dark mode used to pour cream: a full-screen bright flash at night. The slate tide is calm
-   and keeps text light in and out of the water.
+   A slate ink (#22252d, 1.27:1 against the page) hardly showed in dark mode: text dimmed
+   instead of inverting. A light ink inverts it for real. The preloader still covers the
+   screen in slate (--pour-cover), which turns into the light ink only when the drain has
+   brought it down to a band at the foot of the screen: no full-screen bright flash at night.
 
    The page is monochrome in this concept, with one accent: cobalt in the air, gold in the
    ink (light theme). Teal and coral would flip to pink and cyan under the ink, so healthy and incident
@@ -38,15 +38,17 @@
 
 :root,
 [data-theme='dark'] {
-  --pour-ink: #22252d;
-  --pour-meniscus: rgba(242, 241, 236, 0.16);
-  --pour-still-text: #dcd9cf;
-  --pour-still-muted: #8d9299;
-  --pour-still-accent: #788ed2;
+  --pour-ink: #e4e1d8;
+  --pour-cover: #22252d;
+  --pour-meniscus: rgba(12, 13, 16, 0.22);
+  --pour-still-text: #1a1d24;
+  --pour-still-muted: #4f5360;
+  --pour-still-accent: #2b4bc4;
 }
 
 [data-theme='light'] {
   --pour-ink: #15171c;
+  --pour-cover: #15171c;
   --pour-meniscus: rgba(246, 245, 241, 0.22);
   --pour-still-text: #ccc7b9;
   --pour-still-muted: #8f8267;
