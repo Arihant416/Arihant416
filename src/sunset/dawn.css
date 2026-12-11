@@ -107,11 +107,8 @@
 .sunset-dawn__label {
   top: calc(var(--line-y) + 4.25rem);
   color: var(--dawn-dim);
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: var(--t-label);
+  font-size: var(--t-small);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 /* The disc rises behind the horizon: this layer is clipped at the line until the handoff. */

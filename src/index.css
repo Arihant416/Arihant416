@@ -58,7 +58,7 @@
   --container: 1440px;
   --gutter: clamp(1.25rem, 5vw, 4.5rem);
   --col-gap: clamp(1rem, 2vw, 2rem);
-  --chapter: clamp(3.5rem, 9vw, 8rem);
+  --chapter: clamp(3.5rem, 7.5vw, 6.5rem);
   --section-space: var(--chapter); /* the sky's gradients fade over a chapter's padding */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -956,27 +956,6 @@ main {
   transition: opacity 240ms ease-out 760ms;
 }
 
-@media (min-width: 700px) {
-  .range {
-    --name-w: 15rem;
-  }
-
-  .range-plot {
-    grid-template-columns: var(--name-w) minmax(0, 1fr);
-    column-gap: 1.25rem;
-    row-gap: 0.5rem;
-  }
-
-  .range-row {
-    display: contents;
-  }
-
-  .range-ticks {
-    grid-column: 2;
-    margin-left: 0;
-  }
-}
-
 /* The mechanism: the same request under each policy (an illustration, no data). */
 .story-mechanism {
   max-width: 60rem;
@@ -1192,7 +1171,6 @@ main {
   }
 
   .story .range {
-    --name-w: 12rem;
     grid-column: 7 / span 6;
     margin-top: 0;
   }
