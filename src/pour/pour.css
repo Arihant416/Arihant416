@@ -106,7 +106,7 @@
 
 /* --- The preloader's name and note ("Pour Drop") ------------------------------------- */
 .pour-drop {
-  --drop-size: clamp(4rem, 12vw, 8.5rem);
+  --drop-size: clamp(3.75rem, 16vw, 8.5rem);
   position: fixed;
   z-index: 201;
   inset: 0;

@@ -79,7 +79,7 @@ const EDGE_K = 0.5;
 const edge019 = (x, u, set) => 13 * Math.sin(x * 0.021 + u * 3 + set) + 8 * Math.sin(x * 0.05 + u * 4.3);
 const FLIGHT_MS = 700; // the name into the header wordmark, cubic in-out
 const NOTE_OUT_MS = 160;
-export const COVER_FADE = [160, 460]; // the paper above the surface fades out: header and claim arrive
+export const COVER_FADE = [360, 640]; // the paper above the surface fades out: header and claim arrive
 
 const STEP = 8; // px between surface samples
 const FILL_EXP = 2.5;
