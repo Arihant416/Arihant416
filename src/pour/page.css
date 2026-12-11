@@ -1380,9 +1380,12 @@
 @media (min-width: 1000px) {
   .kit-row { grid-template-columns: repeat(12, minmax(0, 1fr)); }
   .kit-label { grid-column: 1 / 4; }
-  .kit-tools { grid-column: 4 / 11; }
+  .kit-tools, .kit-where { grid-column: 4 / 11; }
   .kit-list { grid-column: 4 / 13; }
-  .kit-where { grid-column: 11 / 13; justify-self: end; margin-top: 0; }
+}
+
+@media (min-width: 1200px) {
+  .kit-where { grid-column: 11 / 13; grid-row: 1; justify-self: end; margin-top: 0; }
 }
 
 /* --- Recommendations: a deck of plates ------------------------------------------------------ */
@@ -1470,7 +1473,7 @@
   margin: 0;
   color: var(--text);
   font-family: var(--font-serif);
-  font-size: clamp(1.0625rem, 0.82rem + 2.3cqi, 1.5rem);
+  font-size: clamp(1.125rem, 0.85rem + 2.7cqi, 1.5625rem);
   font-weight: 400;
   font-optical-sizing: auto;
   line-height: 1.45;
@@ -1478,8 +1481,8 @@
 }
 
 .deck-card.is-short .deck-quote p {
-  font-size: clamp(1.25rem, 0.9rem + 3.2cqi, 1.9375rem);
-  line-height: 1.35;
+  font-size: clamp(1.375rem, 0.9rem + 4.2cqi, 2rem);
+  line-height: 1.32;
 }
 
 .deck-card.is-long .deck-quote p {

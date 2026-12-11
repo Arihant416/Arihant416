@@ -17,15 +17,17 @@ const lead = workExperience
   .flatMap((role) => role.built || [])
   .find((item) => item.placement === 'hero');
 
-// Only after the Pour Drop preloader do the hero's items rise, each a moment before the
-// draining ink clears it (the ink drains top to bottom). Without the preloader (a second
-// visit, a deep link, reduced motion) everything is simply there on the first frame.
+// Only after the Pour Drop preloader do the hero's actions, facts and routing story rise,
+// each a moment before the draining ink clears it (the ink drains top to bottom). The claim,
+// the lede and the byline are painted from the first frame (under the preloader's paper) and
+// arrive with the paper's fade. Without the preloader (a second visit, a deep link, reduced
+// motion) everything is simply there on the first frame.
 const LEAD_MS = 180;
-const KEYS = ['lede', 'by', 'ctas', 'facts', 'plate'];
+const KEYS = ['ctas', 'facts', 'plate'];
 
 export default function Hero() {
   const { intro, drain } = usePour();
-  const refs = { lede: useRef(null), by: useRef(null), ctas: useRef(null), facts: useRef(null), plate: useRef(null) };
+  const refs = { ctas: useRef(null), facts: useRef(null), plate: useRef(null) };
   const [delays, setDelays] = useState(null);
 
   // The drain started: measure where each item sits and when the surface will pass it.
@@ -61,12 +63,12 @@ export default function Hero() {
           {/* No reveal on the headline: it must paint with the first frame (LCP). */}
           <h1 className="hero-title">I build the platform behind 200+ production APIs.</h1>
 
-          <p ref={r.lede.ref} className={`hero-lede ${r.lede.className}`} style={r.lede.style}>
+          <p className="hero-lede">
             At Perfios, I build health-aware routing, Redis-backed session handling and deployment tooling for TotalKYC.
           </p>
 
           {/* The name is in the header (the wordmark), so the byline starts with the role. */}
-          <p ref={r.by.ref} className={`hero-byline ${r.by.className}`} style={r.by.style}>
+          <p className="hero-byline">
             Senior Backend Engineer, New Delhi
           </p>
 
