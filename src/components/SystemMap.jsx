@@ -1,72 +1,99 @@
-import { useEffect, useRef, useState } from 'react';
-import { useReducedMotion } from 'framer-motion';
+import { FiArrowDown } from 'react-icons/fi';
 import { workExperience } from '../data/experience';
+import { keepRanges } from './text';
+import { pieceId } from './pieces';
+
+const roles = workExperience.flatMap((employer) => employer.roles);
 
 // DR lives in experience.js as the outcome with placement 'map'; this is its only render.
-const dr = workExperience
-  .flatMap((employer) => employer.roles)
+const dr = roles
   .flatMap((role) => role.outcomes || [])
   .find((outcome) => typeof outcome === 'object' && outcome.placement === 'map');
 
-// The platform, simplified. Structure and DR only: figures live in the h1, the hero
-// proof strip and the system cards, so nothing on the page is said twice.
-// Packets animate `transform` only and run only while the map is on screen; with
-// reduced motion they are not rendered at all.
-function Wire({ delay = 0, packets }) {
-  return (
-    <div className="map-wire" aria-hidden="true">
-      {packets && <i style={{ animationDelay: `${delay}s` }} />}
-    </div>
+// The failover story sits in the passive region it fails over to. Its tested result (the
+// sentence from "In failover tests") is set in the text ink; the badge that repeated it is gone.
+const failover = dr?.caption
+  ? (() => {
+    const at = dr.caption.indexOf('In failover tests');
+    return at > 0
+      ? { how: dr.caption.slice(0, at).trim(), result: keepRanges(dr.caption.slice(at)) }
+      : { how: keepRanges(dr.caption), result: null };
+  })()
+  : null;
+
+const built = roles.find((role) => role.systemCards)?.built || [];
+const piece = (name) => built.find((item) => item.name === name);
+const routing = piece('health-aware routing');
+const sessions = piece('session library');
+const shared = piece('shared-utilities');
+
+// "first-attempt success, up from 60–70%" + "90–95%" -> "60–70% → 90–95% first-attempt success"
+const before = routing?.stat.label.match(/(\d+–\d+%)/)?.[1];
+const routingNote = routing && before ? `${before} → ${routing.stat.value} first-attempt success` : null;
+const sessionNote = sessions ? `${sessions.stat.value} ${sessions.stat.label}` : null;
+
+// A node that carries a result links to the story that explains it.
+function Node({ name, sub, note, href, core }) {
+  const body = (
+    <>
+      <b>{name}</b>
+      {sub && (
+        <span className="map-sub">
+          {sub}
+          {href && !note && <FiArrowDown aria-hidden="true" />}
+        </span>
+      )}
+      {note && (
+        <span className="map-note">
+          {keepRanges(note)}
+          <FiArrowDown aria-hidden="true" />
+        </span>
+      )}
+    </>
   );
+  const className = `map-node ${core ? 'map-node--core' : ''} ${href ? 'map-node--link' : ''}`;
+  return href ? <a className={className} href={href}>{body}</a> : <div className={className}>{body}</div>;
 }
 
+// The platform at a glance: the request path in the active region, the passive region it
+// fails over to (with the failover story), and what changed at each node. Horizontal across
+// the page from 880 px, vertical on phones. Static: nothing loops while you read beside it.
 export default function SystemMap() {
-  const reduceMotion = useReducedMotion();
-  const ref = useRef(null);
-  const [live, setLive] = useState(false);
-
-  useEffect(() => {
-    if (reduceMotion || !ref.current || !('IntersectionObserver' in window)) return undefined;
-    const observer = new IntersectionObserver(([entry]) => setLive(entry.isIntersecting), { threshold: 0.1 });
-    observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, [reduceMotion]);
-
-  const packets = !reduceMotion;
-
   return (
-    <figure ref={ref} className={`map ${live ? 'is-live' : ''}`} aria-labelledby={dr?.caption ? 'map-caption' : undefined}>
-      <div className="map-head">
-        <span>How TotalKYC switches regions</span>
-      </div>
+    <figure className="map">
+      <figcaption className="map-title">How TotalKYC switches regions</figcaption>
 
-      <div className="map-region">
-        <p className="map-region-tag">Mumbai · active</p>
-        <div className="map-node"><b>Clients</b></div>
-        <Wire packets={packets} />
-        <div className="map-node"><b>API gateway</b></div>
-        <Wire packets={packets} delay={0.5} />
-        <div className="map-node map-node--core"><b>Production APIs</b>built on shared-utilities</div>
-        <div className="map-split">
-          <div>
-            <Wire packets={packets} delay={1} />
-            <div className="map-node"><b>Routing layer</b>health-aware</div>
-          </div>
-          <div>
-            <Wire packets={packets} delay={0.25} />
-            <div className="map-node"><b>Redis</b>session locks</div>
-          </div>
+      <div className="map-body">
+        <div className="map-region map-region--active">
+          <p className="map-region-tag"><i className="dot dot--ok" aria-hidden="true" />Mumbai, active</p>
+          <ol className="map-flow">
+            <li><Node name="Clients" /></li>
+            <li><Node name="API gateway" /></li>
+            <li>
+              <Node
+                core
+                name="Production APIs"
+                sub={shared ? 'built on shared-utilities' : null}
+                href={shared ? `#${pieceId(shared.name)}` : null}
+              />
+            </li>
+            <li className="map-fork">
+              <Node name="Routing layer" sub="health-aware" note={routingNote} href={routing ? `#${pieceId(routing.name)}` : null} />
+              <Node name="Redis" sub="session locks" note={sessionNote} href={sessions ? `#${pieceId(sessions.name)}` : null} />
+            </li>
+          </ol>
+        </div>
+
+        <div className="map-region map-region--passive">
+          <p className="map-region-tag"><i className="dot dot--idle" aria-hidden="true" />Hyderabad, passive</p>
+          {failover && (
+            <p className="map-caption">
+              {failover.how}
+              {failover.result && <> <strong>{failover.result}</strong></>}
+            </p>
+          )}
         </div>
       </div>
-
-      <div className="map-region map-region--passive">
-        <p className="map-region-tag">Hyderabad · passive</p>
-        {dr?.chip && <span className="chip">{dr.chip}</span>}
-      </div>
-
-      {dr?.caption && (
-        <figcaption id="map-caption" className="map-note">{dr.caption}</figcaption>
-      )}
     </figure>
   );
 }

@@ -4,54 +4,58 @@ import SystemMap from './SystemMap';
 import { useIntroDone } from '../sunset/intro';
 
 // `ok` marks a healthy figure (teal dot, always with its text label).
-const proof = [
+const facts = [
   { value: '99.9%+', label: 'platform availability', ok: true },
   { value: '7M+', label: 'daily requests' },
   { value: '−55%', label: 'vendor spend across 12 flagship APIs' },
 ];
 
-// Held at its start while the sunrise preloader is up, so the stagger plays in the beat after
-// the handoff instead of invisibly underneath it.
+const EASE = [0.22, 1, 0.36, 1];
+
+// Held at its start while the sunrise preloader is up, so the reveal plays in the beat after
+// the handoff instead of invisibly underneath it. Three groups, not one per element.
 const reveal = (delay, reduceMotion, shown = true) => ({
   initial: reduceMotion ? false : { opacity: 0, y: 16 },
   animate: shown ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 },
-  transition: reduceMotion ? { duration: 0 } : { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] },
+  transition: reduceMotion ? { duration: 0 } : { duration: 0.6, delay, ease: EASE },
 });
 
+// The afternoon sky is the picture: the headline has it to itself, and the platform is drawn
+// across the foot of the first screen as the page's first horizon (SystemMap). The map is
+// also the index: each annotated node links to the story under it.
 export default function Hero() {
   const reduceMotion = useReducedMotion();
   const shown = useIntroDone();
 
   return (
     <section id="top" className="hero">
-      <div className="page-shell hero-grid">
+      <div className="page-shell hero-shell">
         <div className="hero-copy">
-          <motion.p className="hero-eyebrow" {...reveal(0.05, reduceMotion, shown)}>
-            Arihant Jain · Senior Backend Engineer · Platform
-          </motion.p>
-
           {/* No reveal on the headline: it must paint with the first frame (LCP). */}
-          <h1 className="hero-title">
-            I build the platform behind <em>200+ production APIs</em>.
-          </h1>
+          <h1 className="hero-title">I build the platform behind 200+ production APIs.</h1>
 
-          <motion.p className="hero-lede" {...reveal(0.12, reduceMotion, shown)}>
-            At Perfios, I build health-aware routing, Redis-backed session handling and deployment tooling for TotalKYC.
-          </motion.p>
+          <motion.div className="hero-dek" {...reveal(0.05, reduceMotion, shown)}>
+            <p className="hero-lede">
+              At Perfios, I build health-aware routing, Redis-backed session handling and deployment tooling for TotalKYC.
+            </p>
+            <p className="hero-byline">
+              <b>Arihant Jain</b> <span>Senior Backend Engineer · Platform</span>
+            </p>
+          </motion.div>
 
-          <motion.div className="hero-ctas" {...reveal(0.2, reduceMotion, shown)}>
+          <motion.div className="hero-actions" {...reveal(0.14, reduceMotion, shown)}>
             <a href="#platform" className="btn btn-primary">
               See the platform
               <FiArrowDownRight aria-hidden="true" />
             </a>
-            <a href="https://github.com/Arihant416" target="_blank" rel="noopener noreferrer" className="btn">
+            <a href="https://github.com/Arihant416" target="_blank" rel="noopener noreferrer" className="text-link">
               GitHub
               <FiArrowUpRight aria-hidden="true" />
             </a>
           </motion.div>
 
-          <motion.ul className="hero-proof" {...reveal(0.28, reduceMotion, shown)}>
-            {proof.map(({ value, label, ok }) => (
+          <motion.ul className="hero-facts" {...reveal(0.14, reduceMotion, shown)}>
+            {facts.map(({ value, label, ok }) => (
               <li key={label}>
                 <b>{value}</b>
                 <span>{ok && <i className="dot dot--ok" aria-hidden="true" />}{label}</span>
@@ -60,7 +64,7 @@ export default function Hero() {
           </motion.ul>
         </div>
 
-        <motion.div className="hero-map" {...reveal(0.2, reduceMotion, shown)}>
+        <motion.div className="hero-map" {...reveal(0.22, reduceMotion, shown)}>
           <SystemMap />
         </motion.div>
       </div>
