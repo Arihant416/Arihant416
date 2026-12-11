@@ -1066,23 +1066,23 @@ main {
 }
 
 .project-also {
-  display: flex;
+  display: block;
   min-height: 44px;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 0.5rem;
   margin-top: 2rem;
   border-top: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
-  padding-top: 0.875rem;
+  padding-block: 0.875rem 0.5rem;
   color: var(--dim);
   font-size: 0.9375rem;
   line-height: 1.45;
   text-decoration: none;
 }
 
+/* The arrow follows the last word, wherever the line ends. */
 .project-also svg {
-  flex: none;
+  display: inline-block;
+  margin-left: 0.25rem;
   color: var(--accent);
+  vertical-align: -0.125em;
 }
 
 .project-also-name {
