@@ -1,7 +1,7 @@
 import { pieceId, roleId } from './pieces.js';
 
 // Skills in four rows, by the part of the platform the tools serve. All 26 tools in skills.js
-// sit in exactly one row (the production ones, `primary`, set in bold), and each row links up to
+// sit in exactly one row, in this order, and each row links up to
 // where the page tells that story. tools/checks/content.mjs asserts both.
 export const SKILL_GROUPS = [
   {

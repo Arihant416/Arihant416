@@ -279,10 +279,12 @@ export default class Tide {
 
   budget(elapsed) {
     // On touch screens, 14 slow frames out of 20 means this device can't afford the layer,
-    // and the page falls back to the still version.
+    // and the page falls back to the still version. Slow means under 25 fps: an iPhone in Low
+    // Power Mode holds Safari at a steady 30 fps (33 ms frames), which draws the tide smoothly
+    // and must not count against it.
     if (!this.touch || document.hidden || elapsed <= 0 || elapsed >= 90 || this.mode !== 'live') return false;
     this.samples += 1;
-    if (elapsed > 24) this.slow += 1;
+    if (elapsed > 40) this.slow += 1;
     if (this.samples === 20) {
       if (this.slow >= 14) { this.onOverBudget?.(); return true; }
       this.samples = 0; this.slow = 0;
