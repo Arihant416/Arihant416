@@ -3,7 +3,7 @@ import { FiArrowDownRight, FiArrowUpRight } from 'react-icons/fi';
 import { workExperience } from '../data/experience';
 import { pourStore, surfacePassesAt, usePour } from '../pour/pourStore';
 import { riseProps } from '../pour/rise';
-import RoutingStory from './RoutingStory';
+import EgressStory from './EgressStory';
 
 const facts = [
   { value: '7M+', label: 'daily requests' },
@@ -11,13 +11,13 @@ const facts = [
   { value: '55%', label: 'lower vendor spend across 12 flagship APIs' },
 ];
 
-// The lead story: the built item placed in the opening (health-aware routing).
+// The lead story: the built item placed in the opening (the shared egress framework).
 const lead = workExperience
   .flatMap((employer) => employer.roles)
   .flatMap((role) => role.built || [])
   .find((item) => item.placement === 'hero');
 
-// Only after the Pour Drop preloader do the hero's actions, facts and routing story rise,
+// Only after the Pour Drop preloader do the hero's actions, facts and egress story rise,
 // each a moment before the draining ink clears it (the ink drains top to bottom). The claim,
 // the lede and the byline are painted from the first frame (under the preloader's paper) and
 // arrive with the paper's fade. Without the preloader (a second visit, a deep link, reduced
@@ -71,7 +71,7 @@ export default function Hero() {
 
           <p ref={r.ctas.ref} className={`hero-actions ${r.ctas.className}`} style={r.ctas.style}>
             <a href="#platform" className="act act--primary">
-              See the platform map
+              See selected work
               <FiArrowDownRight aria-hidden="true" />
             </a>
             <a href="https://github.com/Arihant416" target="_blank" rel="noopener noreferrer" className="ink-link">
@@ -91,7 +91,7 @@ export default function Hero() {
         </div>
 
         {lead && (
-          <RoutingStory
+          <EgressStory
             item={lead}
             className={`opening-story ${r.plate.className}`}
             style={r.plate.style}
