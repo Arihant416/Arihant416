@@ -5,7 +5,7 @@ import { keepRanges } from './text';
 import { pieceId } from './pieces';
 
 // Selected work: the shared pieces under TotalKYC, one row each and kept lean: the name, one
-// line in plain words (`line` in experience.js) and the one figure it changed. Not resume
+// line in plain words (`line` in experience.js) and, where it has one, the figure it moved. Not resume
 // bullets: the how is for the interview. The lead (the shared egress framework) is told in
 // the opening, so its row points up to the sketch. The map sits behind its own disclosure,
 // which opens itself when a link points into it (src/lib/reveal.js). Ids are stable.
@@ -72,7 +72,7 @@ export default function Systems() {
       <div className="page-shell grid12">
         <header className="ink sec-head">
           <h2 className="sec-title">Selected work</h2>
-          <p className="sec-dek">What I build at Perfios, and the one number each piece moved.</p>
+          <p className="sec-dek">What I build at Perfios, and what each piece changed.</p>
         </header>
 
         <ol className="ink works">

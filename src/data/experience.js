@@ -42,7 +42,7 @@ export const workExperience = [
             verb: 'designed and rolled out',
             tone: 'cobalt',
             text: 'One package for secrets access, schema validation and request config. Its 3-tier config cache took 40% of the load off the database, and it replaced 300–400 duplicated lines.',
-            line: 'A fleet-wide change ships in one pipeline run per stage, not weeks of redeploys.',
+            line: 'Config comes from a 3-tier cache now, so the database stops answering the same question.',
             figure: { value: '40%', label: 'less config load on the database' },
             stat: { value: '1 pipeline run', label: 'per stage for a fleet-wide change, down from stack-by-stack redeploys that could take weeks' },
           },

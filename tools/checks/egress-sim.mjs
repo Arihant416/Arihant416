@@ -1,7 +1,8 @@
 // The egress sketch (src/components/egressSim.js): deterministic, bounded, and its two policies
 // behave as the page says (health-checked cooldowns land more requests than random selection).
 import assert from 'node:assert/strict';
-import { ROUTE_COUNT, createSim, dotFrame, laneY, pick, pointOn, routeStates, setMode, step } from '../../src/components/egressSim.js';
+import { readFileSync } from 'node:fs';
+import { ROUTE_COUNT, createSim, dotFrame, laneY, pick, pointOn, replay, routeStates, setMode, step } from '../../src/components/egressSim.js';
 
 const run = (mode, ms, seed = 416) => {
   const sim = createSim(seed);
@@ -51,5 +52,30 @@ for (const dot of live.dots) {
   const f = dotFrame(live, dot);
   assert.ok(f.x >= 0 && f.x <= 100 && f.y >= 0 && f.y <= 100 && f.opacity >= 0 && f.opacity <= 1, 'frame in bounds');
 }
+
+// Switching policy while paused or under reduced motion (Astra, PR 67): the frame a press draws
+// must show the chosen policy. replay() gives that frame for each policy, deterministically.
+for (const seed of [416, 1, 7, 99, 2026]) {
+  const h = replay('health', seed);
+  const hs = routeStates(h, 'health');
+  assert.ok(hs.includes('cooldown'), `health frame shows a cooldown (seed ${seed})`);
+  const r = replay('random', seed);
+  const rs = routeStates(r, 'random');
+  assert.ok(!rs.includes('cooldown'), `random frame shows no cooldown (seed ${seed})`);
+  assert.ok(r.dots.some((d) => d.result === 'fail' || (!d.result && r.routes[d.route].down)), `random frame shows a failing request (seed ${seed})`);
+  for (const s of [h, r]) {
+    assert.ok(s.dots.filter((d) => !d.result).length >= 2, `requests in flight (seed ${seed})`);
+    assert.ok(s.dots.length <= 8, 'frame fits the dot pool');
+  }
+}
+assert.equal(replay('health').t, replay('health').t, 'replay is deterministic');
+
+// The component's press handler replays and draws at once, and leaves the pause state alone;
+// its frame loop is scheduled only while on screen and visible.
+const story = readFileSync(new URL('../../src/components/EgressStory.jsx', import.meta.url), 'utf8');
+const choose = story.slice(story.indexOf('const choose = useCallback'), story.indexOf('}, [draw]);', story.indexOf('const choose = useCallback')));
+assert.ok(/replay\(next\)/.test(choose) && /draw\(\)/.test(choose), 'a press replays its policy and draws now');
+assert.ok(!/setPlaying/.test(choose), 'a press keeps the pause state');
+assert.ok(/onScreen\.current && !document\.hidden/.test(story) && /cancelAnimationFrame/.test(story), 'no frames requested off screen');
 
 console.log(`egress sketch: ok (random ${(random.rate * 100).toFixed(0)}%, health-checked ${(health.rate * 100).toFixed(0)}% of requests landed)`);

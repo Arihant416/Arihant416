@@ -500,16 +500,26 @@
 }
 
 .egress-play {
+  position: relative;
   display: inline-grid;
-  width: 36px;
-  height: 36px;
+  width: 44px; /* touch target; the ring stays 36px */
+  height: 44px;
   flex: none;
+  margin: -4px;
   place-items: center;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: 50%;
   background: transparent;
   color: var(--dim);
   cursor: pointer;
+}
+
+.egress-play::before {
+  position: absolute;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  content: '';
+  inset: 4px;
 }
 
 .egress-play:focus-visible {
@@ -518,7 +528,8 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .egress-play:hover { border-color: var(--muted); color: var(--text); }
+  .egress-play:hover { color: var(--text); }
+  .egress-play:hover::before { border-color: var(--muted); }
 }
 
 .egress-sim {

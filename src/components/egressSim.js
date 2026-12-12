@@ -122,3 +122,25 @@ export function dotFrame(sim, dot) {
   const opacity = dot.result ? Math.max(0, 1 - (sim.t - dot.landedAt) / FADE_MS) : Math.min(1, p * 6);
   return { x, y, opacity, state: dot.result || 'go' };
 }
+
+// A fresh run of one policy, stepped until it shows what the policy does: requests in flight,
+// and under 'health' a route sitting out a cooldown, under 'random' a request failing on a down
+// route. Pressing a row replays its policy from this frame, and a paused or reduced-motion page
+// draws it at once, so the picture always matches the caption.
+export const WARM_STEP = 120;
+const showsPolicy = (sim, mode) => {
+  const inFlight = sim.dots.filter((dot) => !dot.result).length;
+  if (inFlight < 2) return false;
+  if (mode === 'health') return sim.routes.some((r) => onCooldown(r, sim.t));
+  return sim.dots.some((dot) => dot.result === 'fail' || (!dot.result && sim.routes[dot.route].down));
+};
+
+export function replay(mode, seed = 416) {
+  const sim = createSim(seed);
+  setMode(sim, mode);
+  for (let t = 0; t < 12_000; t += WARM_STEP) {
+    step(sim, WARM_STEP, mode);
+    if (t >= 960 && showsPolicy(sim, mode)) break;
+  }
+  return sim;
+}
