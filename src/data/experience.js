@@ -62,7 +62,7 @@ export const workExperience = [
             text: 'GitLab CI/CD replaced a dedicated EC2 deployment box: parallel, multi-stage pipelines that ship many functions across both regions, with SAST and vulnerability reports on every run.',
             // Shown in Selected work as "Multi-region deployments", with the failover result.
             // No figure here: the failover timings stay for the interview (Arihant, Dec 12).
-            line: 'If Mumbai goes dark, TotalKYC moves to Hyderabad with one environment change.',
+            line: "Shipped to more than one region, because outages don't send calendar invites.",  // his pick, Dec 12
           },
         ],
         outcomes: [
