@@ -23,13 +23,15 @@ export const workExperience = [
         systemCards: true,
         built: [
           {
-            name: 'health-aware routing',
+            // Public name per Arihant (Dec 12): "shared egress framework". The old anchor
+            // (#health-aware-routing) still lands on it (EgressStory renders an alias).
+            name: 'shared egress framework',
             verb: 'built',
             placement: 'hero',
             tone: 'coral',
-            text: 'Cooldowns across 120+ APIs replace random route selection.',
+            text: 'One egress layer, adopted by 120+ APIs. Health-checked cooldowns replaced random route selection.',
             stat: { value: '90–95%', label: 'first-attempt success, up from 60–70%', tone: 'ok' },
-            // The same two ranges as numbers, for the opening's routing chart.
+            // The same two ranges as numbers, for the opening's measured rows.
             // tools/checks/content.mjs asserts they match the text above.
             range: { before: [60, 70], after: [90, 95] },
           },
@@ -59,7 +61,7 @@ export const workExperience = [
           'Cut third-party vendor spend **55%** across 12 flagship APIs by rebuilding the routing and caching layer.',
           'Brought incidents from **12–13 a week to 2–3** with trend-based monitoring.',
           {
-            // Rendered by SystemMap (hero), not the timeline.
+            // Rendered by Selected work (the multi-region row) and the map, not the timeline.
             placement: 'map',
             chip: 'critical services under 30 min in failover tests',
             caption: 'I made the application layer failover-ready: CI/CD pipelines, package versions and secrets switch regions with one environment change. In failover tests, critical services came up in under 30 minutes; the slowest runs took 40–45.',

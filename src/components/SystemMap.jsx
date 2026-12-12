@@ -5,25 +5,17 @@ import { pieceId } from './pieces';
 
 const roles = workExperience.flatMap((employer) => employer.roles);
 
-// DR lives in experience.js as the outcome with placement 'map'; this is its only render.
+// DR lives in experience.js as the outcome with placement 'map': the map shows its chip, Selected work its story.
 const dr = roles
   .flatMap((role) => role.outcomes || [])
   .find((outcome) => typeof outcome === 'object' && outcome.placement === 'map');
 
-// The failover story sits in the passive region it fails over to. Its tested result (the
-// sentence from "In failover tests") is set in the text colour, the rest in the body tone.
-const failover = dr?.caption
-  ? (() => {
-    const at = dr.caption.indexOf('In failover tests');
-    return at > 0
-      ? { how: dr.caption.slice(0, at).trim(), result: keepRanges(dr.caption.slice(at)) }
-      : { how: keepRanges(dr.caption), result: null };
-  })()
-  : null;
-
+// The passive region carries the failover result (the outcome's chip) and links to the
+// multi-region row in Selected work, which tells the whole story.
 const built = roles.find((role) => role.systemCards)?.built || [];
 const piece = (name) => built.find((item) => item.name === name);
-const routing = piece('health-aware routing');
+const routing = piece('shared egress framework');
+const pipeline = piece('deployment pipeline');
 const sessions = piece('session library');
 const shared = piece('shared-utilities');
 
@@ -43,8 +35,8 @@ const routingNote = before && after
   : null;
 const sessionNote = sessions?.stat ? `${sessions.stat.value} ${sessions.stat.label}` : null;
 
-// A node that carries a result links to the story that explains it. The routing story is
-// above the map (in the opening), the others below it: the arrow says which way.
+// A node that carries a result links to the story that explains it. The egress story is in the
+// opening (up), the others are rows in Selected work, just above the map (also up).
 function Node({ name, sub, note, href, up, core }) {
   const Arrow = up ? FiArrowUp : FiArrowDown;
   const body = (
@@ -69,8 +61,8 @@ function Node({ name, sub, note, href, up, core }) {
   return href ? <a className={className} href={href}>{body}</a> : <div className={className}>{body}</div>;
 }
 
-// The platform at a glance, and the page's index: the request path in the active region, the
-// region it fails over to (with the failover story), and what changed at each part.
+// The platform at a glance: the request path in the active region, the region it fails over
+// to, and what changed at each part, each linking to its story.
 // Horizontal from 880 px, vertical on phones. A plate: still, solid, never inverted.
 export default function SystemMap() {
   return (
@@ -89,22 +81,25 @@ export default function SystemMap() {
                 name="Production APIs"
                 sub={shared ? <>built on <code>shared-utilities</code></> : null}
                 href={shared ? `#${pieceId(shared.name)}` : null}
+                up
               />
             </li>
             <li className="map-fork">
-              <Node name="Routing layer" sub="health-aware" note={routingNote} href={routing ? `#${pieceId(routing.name)}` : null} up />
-              <Node name="Redis" sub="session locks" note={sessionNote} href={sessions ? `#${pieceId(sessions.name)}` : null} />
+              <Node name="Egress framework" sub="health-checked" note={routingNote} href={routing ? `#${pieceId(routing.name)}` : null} up />
+              <Node name="Redis" sub="session locks" note={sessionNote} href={sessions ? `#${pieceId(sessions.name)}` : null} up />
             </li>
           </ol>
         </div>
 
         <div className="map-region map-region--passive">
           <p className="map-region-tag"><i className="dot dot--off" aria-hidden="true" />Hyderabad, passive</p>
-          {failover && (
-            <p className="map-caption">
-              {failover.how}
-              {failover.result && <> <strong>{failover.result}</strong></>}
-            </p>
+          {dr?.chip && (
+            <Node
+              name="Failover-ready"
+              note={keepRanges(dr.chip)}
+              href={pipeline ? `#${pieceId(pipeline.name)}` : null}
+              up
+            />
           )}
         </div>
       </div>

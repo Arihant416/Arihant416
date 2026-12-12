@@ -11,9 +11,9 @@ import { pieceId, roleId } from '../../src/components/pieces.js';
 const roles = workExperience.flatMap((employer) => employer.roles);
 const built = roles.flatMap((role) => role.built ?? []);
 
-// The routing ranges the opening's chart draws from match the copy beside them.
-const routing = built.find((item) => item.name === 'health-aware routing');
-assert.ok(routing, 'the health-aware routing item exists');
+// The egress ranges the opening's measured rows draw from match the copy beside them.
+const routing = built.find((item) => item.name === 'shared egress framework');
+assert.ok(routing, 'the shared egress framework item exists');
 const pct = ([low, high]) => `${low}–${high}%`;
 assert.equal(routing.stat.value, pct(routing.range.after), 'stat.value matches range.after');
 assert.ok(routing.stat.label.includes(pct(routing.range.before)), 'stat.label mentions range.before');
@@ -26,6 +26,7 @@ assert.deepEqual([...grouped].sort(), [...primary].sort(), 'skill groups hold ex
 const ids = new Set([
   ...built.map((item) => pieceId(item.name)),
   ...roles.map((role) => roleId(role.title)),
+  'health-aware-routing',
 ]);
 for (const group of SKILL_GROUPS) {
   assert.ok(ids.has(group.href.slice(1)), `skill group "${group.label}" links to a rendered id (${group.href})`);
