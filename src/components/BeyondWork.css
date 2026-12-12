@@ -1,9 +1,12 @@
 .bw-page {
-  --bw-base: #111219;
-  --bw-top: #1d191c;
-  --bw-nav-bg: #151519;
-  --bw-highlight: #f0ae83;
-  --bw-rule: #ffffff16;
+  /* Pour Drop's palette: warm white by day, graphite by night, cobalt only where you can act
+     (--bw-highlight), quiet labels and rules in the text tones (--bw-mark). */
+  --bw-base: #131416;
+  --bw-top: #18191c;
+  --bw-nav-bg: #131416;
+  --bw-highlight: var(--accent);
+  --bw-mark: var(--muted);
+  --bw-rule: #ffffff14;
   --bw-panel: #ffffff05;
   --bw-gutter: clamp(1.25rem, 5vw, 4.5rem);
   min-height: 100svh;
@@ -11,10 +14,9 @@
 }
 
 [data-theme='light'] .bw-page {
-  --bw-base: #f1ede7;
-  --bw-top: #f7f0e7;
-  --bw-nav-bg: #f7f0e7;
-  --bw-highlight: #86502e;
+  --bw-base: #f8f7f4;
+  --bw-top: #fbfaf8;
+  --bw-nav-bg: #f8f7f4;
   --bw-rule: #36251c24;
   --bw-panel: #ffffff5c;
 }
@@ -74,8 +76,8 @@
 .bw-nav-title,
 .bw-kicker {
   margin: 0;
-  color: var(--bw-highlight);
-  font-family: 'IBM Plex Mono', monospace;
+  color: var(--bw-mark);
+  font-family: var(--font-code);
   font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.06em;
@@ -101,14 +103,15 @@
   color: var(--text);
   font-family: var(--font-display);
   font-size: clamp(3.3rem, 6.05vw, 5.65rem);
-  font-weight: 650;
-  line-height: 0.98;
-  letter-spacing: -0.055em;
+  font-weight: 450;
+  font-optical-sizing: auto;
+  line-height: 1;
+  letter-spacing: -0.02em;
 }
 
 .bw-hero h1 em {
   display: block;
-  color: var(--bw-highlight);
+  color: var(--bw-mark);
   font-style: normal;
 }
 
@@ -209,7 +212,7 @@
   min-height: 9.25rem;
   margin-inline: auto;
   padding-inline-start: 1.05rem;
-  border-inline-start: 2px solid color-mix(in srgb, var(--bw-highlight) 58%, transparent);
+  border-inline-start: 2px solid color-mix(in srgb, var(--bw-mark) 45%, transparent);
 }
 
 .bw-spotlight-note h2,
@@ -221,9 +224,10 @@
   margin-block: 0.3rem 0.35rem;
   color: var(--text);
   font-family: var(--font-display);
-  font-weight: 650;
+  font-weight: 500;
+  font-optical-sizing: auto;
   line-height: 1.16;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.01em;
 }
 
 .bw-spotlight-note h2 {
@@ -254,8 +258,9 @@
   color: var(--text);
   font-family: var(--font-display);
   font-size: clamp(2rem, 4vw, 3.65rem);
-  font-weight: 650;
-  letter-spacing: -0.045em;
+  font-weight: 450;
+  font-optical-sizing: auto;
+  letter-spacing: -0.015em;
   line-height: 1.02;
   text-wrap: balance;
 }
@@ -389,7 +394,7 @@
 }
 
 .bw-life-note {
-  border-inline-start: 2px solid color-mix(in srgb, var(--bw-highlight) 43%, transparent);
+  border-inline-start: 2px solid color-mix(in srgb, var(--bw-mark) 35%, transparent);
   padding-inline-start: clamp(0.95rem, 2.25vw, 1.6rem);
 }
 

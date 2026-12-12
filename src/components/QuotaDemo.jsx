@@ -80,25 +80,32 @@ export default function QuotaDemo({ flow }) {
   return (
     <div className="demo">
       <div className="demo-top">
-        <p className="card-name">Try it · limit {LIMIT}</p>
+        <p className="demo-ask">
+          Can you charge the same request twice?
+          <span>Send one, then retry the same key.</span>
+        </p>
         <p className="meter">
-          <span>usage</span>
+          <span className="meter-label">Limit {LIMIT}</span>
           <span className="meter-cells" aria-hidden="true">
             {Array.from({ length: LIMIT }, (_, i) => <i key={i} className={i < usage ? 'is-used' : ''} />)}
           </span>
-          <span>{usage} / {LIMIT}</span>
+          <span className="meter-count">{usage} / {LIMIT} used</span>
         </p>
       </div>
 
       <div className="demo-controls">
-        <button type="button" className="btn btn-primary btn-sm" onClick={send}>Send request</button>
-        <button type="button" className="btn btn-sm" onClick={retry}>Retry same key</button>
-        <button type="button" className="btn btn-sm" onClick={batch}>Send batch of {BATCH}</button>
-        <button type="button" className="link-button" onClick={reset}>Reset</button>
+        <button type="button" className="ctl ctl--primary" onClick={send}>Send request</button>
+        <button type="button" className="ctl" onClick={retry}>Retry same key</button>
+        <button type="button" className="ctl" onClick={batch}>Send batch of {BATCH}</button>
+      </div>
+
+      <div className="demo-status">
+        <p key={state.seq} className={`demo-result tone-${tone}`} role="status" aria-live="polite">{result}</p>
+        <button type="button" className="ctl ctl--quiet" onClick={reset}>Reset</button>
       </div>
 
       <figure className="lua-flow" aria-labelledby="lua-flow-title">
-        <figcaption id="lua-flow-title" className="kicker">{flow.title}</figcaption>
+        <figcaption id="lua-flow-title" className="lua-title">{flow.title}</figcaption>
         <ol className="lua-flow-steps">
           <li className="lua-start" aria-hidden="true" />
           <li className="lua-exit-row">
@@ -115,8 +122,6 @@ export default function QuotaDemo({ flow }) {
           <li className={`lua-node lua-node--save ${on(ran)}`}>{flow.save}</li>
         </ol>
       </figure>
-
-      <p className={`demo-result tone-${tone}`} role="status" aria-live="polite">{result}</p>
 
       {state.log.length > 0 && (
         <ol className="demo-log" aria-label="Last 4 decisions">

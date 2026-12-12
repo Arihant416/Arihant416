@@ -1,0 +1,9 @@
+Self-hosted web fonts (SIL Open Font License 1.1; licence texts beside this file).
+
+fraunces-latin-opsz-wght.woff2   Fraunces, latin subset from @fontsource-variable/fraunces 5.3.1
+                                 (fraunces-latin-opsz-normal.woff2), axes limited to opsz 9-144, wght 350-560
+geist-latin-wght.woff2           Geist, latin subset from @fontsource-variable/geist 5.3.1, wght limited to 400-650
+geist-mono-latin-wght.woff2      Geist Mono, latin subset from @fontsource-variable/geist-mono 5.3.1, wght limited to 400-600
+
+Axis ranges were limited with fontTools.varLib.instancer (instantiateVariableFont with axis ranges).
+None of these families declares a Reserved Font Name.

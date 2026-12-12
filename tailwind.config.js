@@ -25,9 +25,9 @@ module.exports = {
         'border-mute': 'var(--border-mute)',
       },
       fontFamily: {
-        sans: ['Host Grotesk', 'sans-serif'],
-        serif: ['Instrument Serif', 'serif'],
-        mono: ['IBM Plex Mono', 'monospace'],
+        sans: ['Geist', 'Geist Fallback', 'system-ui', 'sans-serif'],
+        serif: ['Fraunces', 'Fraunces Fallback', 'Georgia', 'serif'],
+        mono: ['Geist Mono', 'Geist Mono Fallback', 'ui-monospace', 'monospace'],
       },
     },
   },

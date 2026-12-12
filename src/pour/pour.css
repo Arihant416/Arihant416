@@ -1,0 +1,236 @@
+/* Pour Drop: the page fills like a glass as you read.
+
+   The ink is the other theme's paper: by day a graphite ink (#1a1a1b) pools under the warm
+   white page; by night an off-white ink (#e8e6e2) pools under the graphite page. The warm
+   white day paper is the only warm surface; no dark value carries brown. It sits BEHIND the
+   content (canvas at z -1 inside the isolated home page). Printed text (every .ink block) is
+   blended onto it with mix-blend-mode: difference; figures (.plate) are solid and keep the
+   real palette, so a chart, the map, the console or a quote card never changes colour.
+
+   For that to read normally on paper, every colour inside an .ink block is ENCODED so that
+   |encoded - paper| = the real colour (day: encoded = paper - colour; night: colour + paper,
+   every channel inside 0-255). On paper you see the palette exactly; under the ink the same
+   pixels invert:
+
+     day (paper #f8f7f4, ink #1a1a1b)   on paper        under the ink
+     text    #181819 -> #e0dfdb         16.56:1         #c6c5c0 10.06:1  (Lab b* +2.6)
+     dim     #3b3b3c -> #bdbcb8         10.44:1         #a3a29d  6.80:1  (b* +2.7)
+     muted   #565657 -> #a2a19d          6.84:1         #888782  4.83:1  (b* +2.8)
+
+     night (paper #131416, ink #e8e6e2)
+     text    #ece9e3 -> #fffdf9         15.21:1         #171717 14.38:1  (b* 0.0)
+     dim     #cfcdc9 -> #e2e1df         11.61:1         #060503 16.35:1  (b* +0.8)
+     muted   #a3a2a0 -> #b6b6b6          7.23:1         #32302c 10.56:1  (b* +2.9)
+
+   Under a difference blend the negatives' warmth is the paper's warmth minus the ink's and
+   the text's, so the ink and the text are held neutral (no cool lean, which would tint the
+   negatives cream) and the paper is only faintly warm: the negatives read neutral.
+
+   The accent is never used inside an .ink block (its negative would be gold by day and plum by
+   night): printed links invert like text, and focus rings are drawn outside the blend.
+
+   The preloader's pool by night is --pour-cover (#2d2f33, a dark graphite, 1.37:1 against the
+   paper), which turns into the off-white ink only in the last part of the drain, when the ink is a band at the
+   foot of the screen: never a full-screen bright flash at night.
+
+   The header is not blended; the ink never rises above it. An .ink block never contains a
+   .plate (a blended group would trap it), so plates are always siblings of .ink blocks. */
+
+:root,
+[data-theme='dark'] {
+  --pour-ink: #e8e6e2;
+  --pour-cover: #2d2f33;
+  --pour-meniscus: rgba(19, 20, 22, 0.22);
+}
+
+[data-theme='light'] {
+  --pour-ink: #1a1a1b;
+  --pour-cover: #1a1a1b;
+  --pour-meniscus: rgba(248, 247, 244, 0.24);
+}
+
+/* --- Layering ------------------------------------------------------------------------ */
+.portfolio-home {
+  position: relative;
+  isolation: isolate;
+  background: var(--bg); /* painted inside the group, so the blend has paper to work against */
+}
+
+.pour-tide {
+  position: fixed;
+  z-index: -1;
+  inset: 0 0 auto;
+  display: block;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh; /* the tallest viewport: the URL bar collapsing never uncovers the bottom */
+  pointer-events: none;
+}
+
+/* The preloader covers everything, header included, and takes the clicks meant for a page the
+   visitor cannot see yet (any click, key, wheel or touch hurries it along). */
+.pour-tide:is([data-mode='preload'], [data-mode='drain']) {
+  z-index: 200;
+}
+
+.pour-tide[data-mode='preload'] {
+  pointer-events: auto;
+}
+
+/* --- The encoded palette + the blend (live tide and the preloader's name) -------------- */
+.portfolio-home[data-pour='live'] .ink,
+.pour-drop {
+  mix-blend-mode: difference;
+  --bg: #000;
+  --surface: #000;
+  --shadow: none;
+}
+
+[data-theme='light'] :is(.portfolio-home[data-pour='live'] .ink, .pour-drop) {
+  --text: #e0dfdb;
+  --dim: #bdbcb8;
+  --muted: #a2a19d;
+  --on-accent: #000;
+  --line: #1b1b1d;
+  --neutral-soft: color-mix(in srgb, #e0dfdb 7%, transparent);
+}
+
+[data-theme='dark'] :is(.portfolio-home[data-pour='live'] .ink, .pour-drop) {
+  --text: #fffdf9;
+  --dim: #e2e1df;
+  --muted: #b6b6b6;
+  --on-accent: #000;
+  --line: #43464c;
+  --neutral-soft: color-mix(in srgb, #fffdf9 7%, transparent);
+}
+
+/* --- Focus rings for printed text: drawn outside the blend (FocusRing.jsx) -------------- */
+.portfolio-home[data-pour='live'] .ink :focus-visible {
+  outline: none;
+}
+
+/* Selected text inside the blend: the text colour as the highlight (it inverts with the text). */
+.portfolio-home[data-pour='live'] .ink ::selection {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.focus-ring {
+  position: fixed;
+  z-index: 90;
+  top: 0;
+  left: 0;
+  display: none;
+  border-radius: 8px;
+  box-shadow: 0 0 0 2px var(--accent), 0 0 0 4px var(--bg);
+  pointer-events: none;
+}
+
+.portfolio-home[data-pour='live'] .focus-ring[data-on] {
+  display: block;
+}
+
+/* --- The preloader's name and note ("Pour Drop") ------------------------------------- */
+.pour-drop {
+  --drop-size: clamp(3.75rem, 16vw, 8.5rem);
+  position: fixed;
+  z-index: 201;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  color: var(--text);
+  pointer-events: none;
+  /* Centre the name's cap height on the screen: the note hangs beneath it. */
+  padding-bottom: calc(var(--drop-size) * 0.2);
+}
+
+.pour-drop-name {
+  display: flex;
+  align-items: baseline;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--drop-size);
+  font-weight: 400;
+  font-optical-sizing: auto;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  transform-origin: 0 0;
+  white-space: nowrap;
+}
+
+.pour-drop-name > span {
+  display: inline-block;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.pour-drop-base {
+  width: 0;
+  height: 0;
+}
+
+.pour-drop-note {
+  margin: calc(var(--drop-size) * 0.24) 0 0;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: clamp(0.875rem, 0.8rem + 0.35vw, 1.0625rem);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  opacity: 0;
+}
+
+/* --- Still (reduced motion, forced colours, low-end, Save-Data, over budget) ------------
+   No canvas and no blend: the page's end state, composed. The contact footer sits in the ink
+   under a frozen Motion Prompt #165 surface (tide-still.svg), and inside it the page takes the
+   other theme's palette: the ink is the other theme's paper. */
+[data-theme='light'] .portfolio-home[data-pour='still'] .site-footer {
+  --text: #ece9e3;
+  --dim: #cfcdc9;
+  --muted: #a3a2a0;
+  --accent: #8ea4ea;
+  --on-accent: #131416;
+  --line: #303236;
+  --surface: #1b1c1f;
+}
+
+[data-theme='dark'] .portfolio-home[data-pour='still'] .site-footer {
+  --text: #181819;
+  --dim: #3b3b3c;
+  --muted: #565657;
+  --accent: #2b4cc0;
+  --on-accent: #f8f7f4;
+  --line: #c9c8c3;
+  --surface: #efeeea;
+}
+
+.portfolio-home[data-pour='still'] .site-footer {
+  position: relative;
+  margin-top: 40px;
+  background: var(--pour-ink);
+  color: var(--text);
+}
+
+.portfolio-home[data-pour='still'] .site-footer::before {
+  position: absolute;
+  inset: -40px 0 auto;
+  height: 41px;
+  background: var(--pour-ink);
+  -webkit-mask: url('./tide-still.svg') 0 0 / 3300px 40px repeat-x;
+  mask: url('./tide-still.svg') 0 0 / 3300px 40px repeat-x;
+  pointer-events: none;
+  content: '';
+}
+
+@media (forced-colors: active) {
+  .pour-tide,
+  .pour-drop,
+  .portfolio-home .site-footer::before {
+    display: none;
+  }
+
+  .portfolio-home[data-pour='still'] .site-footer {
+    background: Canvas;
+    color: CanvasText;
+  }
+}

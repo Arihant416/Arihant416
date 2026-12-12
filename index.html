@@ -4,8 +4,8 @@
 		<meta charset="utf-8" />
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta name="theme-color" content="#0c0d10" media="(prefers-color-scheme: dark)" />
-		<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#131416" media="(prefers-color-scheme: dark)" />
+		<meta name="theme-color" content="#f8f7f4" media="(prefers-color-scheme: light)" />
 		<meta name="color-scheme" content="dark light" />
 		<!-- Apply the saved/system theme before first paint to avoid a flash -->
 		<script>
@@ -19,7 +19,7 @@
 				root.setAttribute('data-theme', theme);
 				if (theme === 'dark') root.classList.add('dark');
 				// Browser chrome follows the chosen theme, not just the OS setting.
-				var chrome = theme === 'dark' ? '#0c0d10' : '#f6f5f1';
+				var chrome = theme === 'dark' ? '#131416' : '#f8f7f4';
 				var metas = document.querySelectorAll('meta[name="theme-color"]');
 				for (var i = 0; i < metas.length; i++) metas[i].setAttribute('content', chrome);
 			})();
@@ -33,7 +33,7 @@
 		<meta property="og:image" content="https://arihant416.vercel.app/og-image.png" />
 		<meta property="og:image:width" content="1200" />
 		<meta property="og:image:height" content="630" />
-		<meta property="og:image:alt" content="Arihant Jain, Senior Backend Engineer · Platform: I build the shared infrastructure that 200+ production APIs run on." />
+		<meta property="og:image:alt" content="Arihant Jain, Senior Backend Engineer: I build the platform behind 200+ production APIs. 99.9%+ platform availability, 7M+ daily requests, −55% vendor spend across 12 flagship APIs." />
 		<meta property="og:type" content="website" />
 		<meta property="og:locale" content="en_US" />
 
@@ -42,25 +42,15 @@
 		<meta name="twitter:title" content="Arihant Jain · Senior Backend Engineer" />
 		<meta name="twitter:description" content="Senior Backend Engineer building the shared infrastructure behind 200+ production APIs: health-aware routing, distributed session coordination, and environment-driven multi-region failover for 7M+ daily requests." />
 		<meta name="twitter:image" content="https://arihant416.vercel.app/og-image.png" />
-		<meta name="twitter:image:alt" content="Arihant Jain, Senior Backend Engineer · Platform: I build the shared infrastructure that 200+ production APIs run on." />
+		<meta name="twitter:image:alt" content="Arihant Jain, Senior Backend Engineer: I build the platform behind 200+ production APIs. 99.9%+ platform availability, 7M+ daily requests, −55% vendor spend across 12 flagship APIs." />
 		<meta name="twitter:url" content="https://arihant416.vercel.app/" />
 		<meta name="twitter:site" content="@Arihant2302" />
 		<meta name="twitter:creator" content="@Arihant2302" />
 
-		<!-- Preconnect -->
-		<link rel="preconnect" href="https://fonts.googleapis.com" />
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-
-		<!-- Fonts: Bricolage Grotesque (display), Host Grotesk (body), IBM Plex Mono (labels) -->
-		<link
-			rel="preload"
-			as="style"
-			href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Host+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
-		/>
-		<link
-			rel="stylesheet"
-			href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Host+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
-		/>
+		<!-- Fonts: self-hosted (public/fonts). Only the two faces above the fold are preloaded:
+		     Fraunces (the name, the claim) and Geist (reading). Geist Mono loads on use. -->
+		<link rel="preload" href="/fonts/fraunces-latin-opsz-wght.woff2" as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href="/fonts/geist-latin-wght.woff2" as="font" type="font/woff2" crossorigin />
 
 		<!-- Canonical URL -->
 		<link rel="canonical" href="https://arihant416.vercel.app/" />

@@ -1,15 +1,15 @@
-import { motion, useReducedMotion } from 'framer-motion';
 import { workExperience } from '../data/experience';
-import { itemIn } from './motionPresets';
 import { keepRanges, outcomeText, rich } from './text';
+import { roleId } from './pieces';
 
-// One timeline, newest role first. Each fact appears once on the page:
-// - a role flagged `systemCards` shows its `built` items as the system cards instead;
-// - outcomes with a `placement` (e.g. DR in the hero map) are shown there instead;
+// Newest role first, one row per role in three zones: when (margin), the role (field), what
+// came of it (aside). Each fact appears once on the page:
+// - a role flagged `systemCards` shows its `built` items in the systems ledger instead;
+// - outcomes with a `placement` (the failover result) are shown in their figure instead;
 // - a metric whose figure already appears in the role's outcomes is not repeated.
 const figureOf = (value) => value.replace(/^[−+-]/, '');
 
-function RoleItem({ role, company, index, reduceMotion }) {
+function Role({ role, company }) {
   const outcomes = (role.outcomes || []).filter((o) => typeof o === 'string' || !o.placement).map(outcomeText);
   const shown = outcomes.join(' ');
   const built = role.systemCards ? [] : (role.built || []);
@@ -17,27 +17,26 @@ function RoleItem({ role, company, index, reduceMotion }) {
   const hasMore = built.length > 0 || metrics.length > 0;
 
   return (
-    <motion.li className={`tl-item ${role.date.includes('Present') ? 'is-current' : ''}`} {...itemIn(index, reduceMotion)}>
-      <p className="tl-when">{role.date}</p>
-      <div className="tl-body">
-        <h3 className="tl-role">{role.title}</h3>
-        <p className="tl-org">{role.org || `${company} · ${role.location}`}</p>
-        {role.promotedFrom && (
-          <p className="chip tl-promo"><span aria-hidden="true">↑</span> Promoted from {role.promotedFrom}</p>
+    <li id={roleId(role.title)} className="role">
+      <p className="role-when">{keepRanges(role.date)}</p>
+      <div className="role-what">
+        <h3 className="role-title">{role.title}</h3>
+        {role.org ? <p className="role-org">{role.org}</p> : (
+          <p className="role-org">{company}<span>{role.location}</span></p>
         )}
-        <p className="tl-summary">{rich(role.summary)}</p>
-
+        {role.promotedFrom && <p className="role-promo">Promoted from {role.promotedFrom}</p>}
+        <p className="role-summary">{rich(role.summary)}</p>
+      </div>
+      <div className="role-results">
         {outcomes.length > 0 && (
-          <ul className="tl-points" aria-label={`Outcomes as ${role.title}`}>
+          <ul className="role-points" aria-label={`Outcomes as ${role.title}`}>
             {outcomes.map((text) => <li key={text}>{rich(text)}</li>)}
           </ul>
         )}
-
-
         {hasMore && (
-          <details className="tl-more">
+          <details className="role-more">
             <summary>More from this role</summary>
-            <ul className="tl-points">
+            <ul className="role-points">
               {built.map((item) => (
                 <li key={item.name}>
                   <strong>{item.stat ? keepRanges(item.stat.value) : item.name}</strong>
@@ -51,26 +50,24 @@ function RoleItem({ role, company, index, reduceMotion }) {
           </details>
         )}
       </div>
-    </motion.li>
+    </li>
   );
 }
 
 export default function Experience() {
-  const reduceMotion = useReducedMotion();
   const roles = workExperience.flatMap((employer) => employer.roles.map((role) => ({ role, company: employer.company })));
 
   return (
-    <div className="section">
-      <div className="page-shell experience">
-        <header className="section-head experience-head">
-          <p className="kicker">Experience</p>
-          <h2 className="section-title">Product delivery → backend → platform.</h2>
-          <p className="section-dek">5+ years in software engineering, including 4+ in backend engineering.</p>
+    <div className="ink section">
+      <div className="page-shell grid12">
+        <header className="sec-head">
+          <h2 className="sec-title">Experience</h2>
+          <p className="sec-dek">5+ years in software engineering, including 4+ in backend engineering.</p>
         </header>
 
-        <ol className="tl">
-          {roles.map(({ role, company }, index) => (
-            <RoleItem key={`${company}-${role.title}`} role={role} company={company} index={index} reduceMotion={reduceMotion} />
+        <ol className="roles">
+          {roles.map(({ role, company }) => (
+            <Role key={`${company}-${role.title}`} role={role} company={company} />
           ))}
         </ol>
       </div>

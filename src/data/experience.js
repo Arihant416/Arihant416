@@ -7,6 +7,8 @@
 // - systemCards: this role's `built` items render as the system cards, not in the timeline.
 // - an outcome may be { placement: 'map', chip, caption }: SystemMap renders it, the timeline skips it.
 // - stat.tone 'ok' marks a healthy figure (teal, always with its text label).
+// - a built item with placement 'hero' leads the page (the opening's figure) and is not
+//   repeated in the systems ledger.
 export const workExperience = [
   {
     company: 'Perfios (Karza Technologies)',
@@ -21,18 +23,22 @@ export const workExperience = [
         systemCards: true,
         built: [
           {
+            name: 'health-aware routing',
+            verb: 'built',
+            placement: 'hero',
+            tone: 'coral',
+            text: 'Cooldowns across 120+ APIs replace random route selection.',
+            stat: { value: '90–95%', label: 'first-attempt success, up from 60–70%', tone: 'ok' },
+            // The same two ranges as numbers, for the opening's routing chart.
+            // tools/checks/content.mjs asserts they match the text above.
+            range: { before: [60, 70], after: [90, 95] },
+          },
+          {
             name: 'shared-utilities',
             verb: 'designed and rolled out',
             tone: 'cobalt',
             text: 'One package for secrets access, schema validation and request config. Its 3-tier config cache took 40% of the load off the database, and it replaced 300–400 duplicated lines.',
             stat: { value: '1 pipeline run', label: 'per stage for a fleet-wide change, down from stack-by-stack redeploys that could take weeks' },
-          },
-          {
-            name: 'health-aware routing',
-            verb: 'built',
-            tone: 'coral',
-            text: 'Cooldowns across 120+ APIs replace random route selection.',
-            stat: { value: '90–95%', label: 'first-attempt success, up from 60–70%', tone: 'ok' },
           },
           {
             name: 'session library',
@@ -55,7 +61,7 @@ export const workExperience = [
           {
             // Rendered by SystemMap (hero), not the timeline.
             placement: 'map',
-            chip: 'under 30 min in failover tests',
+            chip: 'critical services under 30 min in failover tests',
             caption: 'I made the application layer failover-ready: CI/CD pipelines, package versions and secrets switch regions with one environment change. In failover tests, critical services came up in under 30 minutes; the slowest runs took 40–45.',
           },
           'Cut triage SLA from **3 days to 3–4 hours** by mentoring junior and support engineers on triage; reviewed 70+ pull requests.',
