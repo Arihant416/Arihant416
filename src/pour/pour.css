@@ -166,7 +166,7 @@
   font-family: var(--font-preloader);
   font-size: var(--drop-size);
   font-weight: 500;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em; /* same em tracking as the wordmark/preloader name: no width jump on landing */
   line-height: 1;
   transform-origin: 0 0;
   white-space: nowrap;

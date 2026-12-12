@@ -282,15 +282,18 @@
 
 .hero-facts > div {
   display: grid;
-  grid-template-columns: 4.25rem minmax(0, 1fr);
+  grid-template-columns: 5.75rem minmax(0, 1fr);
   align-items: baseline;
   gap: 0.75rem;
 }
 
+/* Figures: 22 px on phones, 30 px on desktop; labels 13–14 px. */
 .hero-facts dt {
   color: var(--text);
-  font-size: var(--t-body);
-  font-weight: 600;
+  font-size: clamp(1.375rem, 1.208rem + 0.714vw, 1.875rem);
+  font-weight: 580;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -298,14 +301,14 @@
 .hero-facts dd {
   margin: 0;
   color: var(--muted);
-  font-size: var(--t-small);
+  font-size: clamp(0.8125rem, 0.792rem + 0.089vw, 0.875rem);
   line-height: 1.45;
 }
 
 /* Compact facts: one row of three, value over label, once there is room. */
 @media (min-width: 480px) {
-  .hero-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; max-width: 34rem; }
-  .hero-facts > div { grid-template-columns: none; gap: 0.125rem; align-content: start; }
+  .hero-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; max-width: 36rem; }
+  .hero-facts > div { grid-template-columns: none; gap: 0.25rem; align-content: start; }
 }
 
 @media (min-width: 700px) {

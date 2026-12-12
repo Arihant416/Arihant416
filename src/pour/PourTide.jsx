@@ -12,12 +12,12 @@ import './pour.css';
 
 // Preloader timing budget (ms). The drop runs at 1.15x and the handoff at 1.3x (tideEngine
 // DROP_PACE, HANDOFF_PACE): a cached visit runs ~2.0 s (the drop and the note 1.29 s, the
-// handoff 0.69 s), and the page is fully uncovered within 4.8 s of the
+// handoff 0.69 s), and the page is fully uncovered within 3.4 s of the
 // page mounting even if loading signals lag. The budget counts from mount, not first paint: a
 // slow phone that mounts React a few hundred ms after its first paint still gets the intro,
 // and LATE_MOUNT_MS skips it when the visitor has already waited on a blank page. It runs once
 // per session; any click, wheel, touch or key hurries it into the handoff, and Escape ends it.
-const BUDGET_MS = 4800;
+const BUDGET_MS = 3400;
 const BEAT_MS = 80;
 const FONT_GATE_MS = 250; // the letters wait this long at most for the preloader's face (Space Grotesk, preloaded)
 const LATE_MOUNT_MS = 3000; // the visitor already waited on a blank page: don't add a preloader
