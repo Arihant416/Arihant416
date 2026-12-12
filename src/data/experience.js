@@ -39,6 +39,7 @@ export const workExperience = [
           },
           {
             name: 'shared-utilities',
+            title: 'Shared config library', // the package name shows small beneath it (Dec 12)
             verb: 'designed and rolled out',
             tone: 'cobalt',
             text: 'One package for secrets access, schema validation and request config. Its 3-tier config cache took 40% of the load off the database, and it replaced 300–400 duplicated lines.',
@@ -60,8 +61,10 @@ export const workExperience = [
             name: 'deployment pipeline',
             verb: 'implemented',
             text: 'GitLab CI/CD replaced a dedicated EC2 deployment box: parallel, multi-stage pipelines that ship many functions across both regions, with SAST and vulnerability reports on every run.',
-            // Shown in Selected work as "Multi-region deployments", with the failover result.
-            // No figure here: the failover timings stay for the interview (Arihant, Dec 12).
+            // Shown in Selected work as "Multi-region deployments". No timings: the failover
+            // timings stay for the interview (Arihant, Dec 12). The proof line is his pick, Dec 12.
+            title: 'Multi-region deployments',
+            proof: { value: 'Region switch:', label: 'one environment change' },
             line: "Shipped to more than one region, because outages don't send calendar invites.",  // his pick, Dec 12
           },
         ],
@@ -148,11 +151,5 @@ export const projects = [
       { value: '0', label: 'over-served' },
       { value: '1×', label: 'charge on same-key retries' },
     ],
-  },
-  {
-    name: 'GitDev Finder',
-    url: 'https://gitdevfinder416.netlify.app/',
-    problem: 'Finding developers by language and recent activity takes repetitive manual filtering.',
-    solution: 'Built a searchable view that brings profile and repository signals into one place.',
   },
 ];

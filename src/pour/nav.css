@@ -1,4 +1,5 @@
-/* Pour Drop's navigation (Header.jsx): one centred pill of its own width in both states, so no
+/* Pour Drop's navigation (Header.jsx): one pill as wide as the page's content, the wordmark on
+   its left edge and the links and controls on its right (Dec 12), the same in both states, so no
    layout property ever animates. At the top of the page: no plate, the wordmark and links sit
    on the paper. Past 24 px: a paper plate settles in under them (opacity + transform, 220 ms),
    dense enough that text scrolling under the bar is a soft smear, never a second line.
@@ -35,7 +36,9 @@
   right: 0;
   left: 0;
   display: flex;
-  width: fit-content;
+  /* The content's width plus the bar's own side padding, so the wordmark lines up with the
+     page's left edge and Resume with its right. */
+  width: calc(min(100%, var(--container)) - 2 * var(--gutter) + 1.125rem + 4px);
   max-width: calc(100% - 1rem);
   height: var(--pd-h);
   margin-inline: auto;
@@ -72,7 +75,7 @@
   flex: none;
   align-items: center;
   gap: 0.3em;
-  margin-right: 0.75rem;
+  margin-right: auto;
   color: var(--text);
   font-family: var(--font-wordmark);
   font-size: 1.125rem;
@@ -295,7 +298,17 @@
   color: var(--accent);
 }
 
-@media (max-width: 1199px) {
+/* Links stay in the bar down to 900 px; from 900 to 1199 px they sit a little closer. */
+@media (min-width: 900px) and (max-width: 1199px) {
+  .pd-link {
+    padding: 0 0.5rem;
+  }
+  .pd-actions {
+    margin-left: 0.25rem;
+  }
+}
+
+@media (max-width: 899px) {
   .pd-links {
     display: none;
   }
@@ -305,7 +318,7 @@
   }
 }
 
-@media (min-width: 1200px) {
+@media (min-width: 900px) {
   .pd-sheet {
     display: none;
   }
@@ -317,7 +330,6 @@
   }
 
   .pd-brand {
-    margin-right: auto;
     font-size: 1.0625rem;
   }
 

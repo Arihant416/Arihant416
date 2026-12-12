@@ -25,10 +25,10 @@ const piece = (name) => pieces.find((item) => item.name === name);
 // Same order and names as Selected work (Systems.jsx: the lead plate, then the rows).
 const work = ['shared egress framework', 'session library', 'deployment pipeline', 'shared-utilities']
   .map(piece).filter(Boolean).map((item) => {
-    const figure = item.figure ?? item.stat;
-    // As Systems.jsx: a code name stays in code, lower case.
-    const title = item.name === 'deployment pipeline' ? esc('Multi-region deployments')
-      : item.name === 'shared-utilities' ? `<code>${esc(item.name)}</code>` : esc(sentence(item.name));
+    const figure = item.figure ?? item.stat ?? item.proof;
+    // As Systems.jsx: the row's title, with a package name in code beneath it.
+    const title = esc(item.title ?? sentence(item.name))
+      + (item.name === 'shared-utilities' ? ` <code>${esc(item.name)}</code>` : '');
     return `<li><h3>${title}</h3><p>${esc(item.line)}</p>${figure ? `<p><strong>${esc(figure.value)}</strong> ${esc(figure.label)}</p>` : ''}</li>`;
   }).join('');
 

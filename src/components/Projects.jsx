@@ -17,7 +17,7 @@ export default function Projects() {
       <div className="page-shell grid12 lab">
         <header className="ink sec-head">
           <h2 className="sec-title">Projects</h2>
-          <p className="sec-dek">Side projects, built in the open.</p>
+          <p className="sec-dek">A side project, built in the open.</p>
         </header>
 
         <div className="ink lab-meta">

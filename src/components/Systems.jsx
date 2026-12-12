@@ -20,7 +20,7 @@ const piece = (name) => built.find((item) => item.name === name);
 const CODE_NAMES = new Set(['shared-utilities']);
 const sentence = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
-// After the lead: sessions, multi-region, then the package underneath them all.
+// After the lead: sessions, multi-region, then the config library underneath them all.
 const lead = built.find((item) => item.placement === 'hero');
 
 const rows = [
@@ -28,12 +28,12 @@ const rows = [
   piece('deployment pipeline'),
   piece('shared-utilities'),
 ].filter(Boolean).map((item) => {
-  const figure = item.figure ?? item.stat;
+  // A row's figure: the number it moved, or (multi-region, which has no number) its proof line.
+  const figure = item.figure ?? item.stat ?? item.proof;
   return {
     id: pieceId(item.name),
-    title: item.name === 'deployment pipeline'
-      ? 'Multi-region deployments'
-      : CODE_NAMES.has(item.name) ? <code>{item.name}</code> : sentence(item.name),
+    title: item.title ?? sentence(item.name),
+    pkg: CODE_NAMES.has(item.name) ? item.name : null,
     line: item.line,
     value: figure?.value,
     label: figure?.label,
@@ -43,7 +43,10 @@ const rows = [
 function Row({ row }) {
   return (
     <li id={row.id} className="work">
-      <h3 className="work-title">{row.title}</h3>
+      <h3 className="work-title">
+        {row.title}
+        {row.pkg && <code className="work-pkg">{row.pkg}</code>}
+      </h3>
       <p className="work-line">{row.line}</p>
       {row.value && (
         <p className="work-figure">

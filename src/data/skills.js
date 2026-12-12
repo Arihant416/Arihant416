@@ -1,10 +1,11 @@
-// Skills, decided 2026-11-21 (Playwright and Selenium removed 2026-11-28): 26 tools, the same 26 as README.md. Check the Skills
+// Skills, decided 2026-11-21 (Playwright and Selenium removed 2026-11-28; C++, Security and SQL removed
+// 2026-12-12, SQL folds into MySQL): 23 tools, the same 23 as README.md. Check the Skills
 // rules in CLAUDE.md before adding anything.
 // - primary: used in the production work on this page; `use` says for what (each phrase
 //   restates a fact shown elsewhere on the page).
 // - concept: no logo (a practice, not a product); listed as text under the cloud.
 // - low: a logo tile on larger screens only; on phones it moves to the chips under the
-//   cloud, so all 26 stay visible at every width.
+//   cloud, so all 23 stay visible at every width.
 export const tools = [
   { name: 'Python', primary: true, use: '3.9 → 3.12 across 260 APIs, zero production rollbacks' },
   { name: 'Redis', primary: true, use: 'session locks, and state that Celery workers keep between jobs' },
@@ -16,7 +17,6 @@ export const tools = [
   { name: 'FastAPI' },
   { name: 'Node.js' },
   { name: 'JavaScript', low: true },
-  { name: 'C++', low: true },
   { name: 'MongoDB' },
   { name: 'MySQL' },
   { name: 'RabbitMQ' },
@@ -27,12 +27,10 @@ export const tools = [
   { name: 'Prometheus', low: true },
   { name: 'Grafana', low: true },
   { name: 'Pytest' },
-  { name: 'SQL', concept: true },
   { name: 'REST APIs', concept: true },
   { name: 'Microservices', concept: true },
   { name: 'Event-driven architecture', concept: true },
-  { name: 'Security', concept: true },
 ];
 
-// All 26 names, for anything that needs the flat list.
+// All 23 names, for anything that needs the flat list.
 export const allTools = tools.map((tool) => tool.name);

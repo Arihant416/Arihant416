@@ -30,7 +30,7 @@ for (const item of roles.find((role) => role.systemCards).built) {
   }
 }
 
-// Skills: four rows; every tool (all 26) sits in exactly one row, so no skill is lost, and each
+// Skills: four rows; every tool (all 23) sits in exactly one row, so no skill is lost, and each
 // row links to an id the page renders (a platform piece or a role).
 assert.equal(SKILL_GROUPS.length, 4, 'four skill rows');
 const grouped = SKILL_GROUPS.flatMap((group) => group.tools);

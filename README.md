@@ -28,7 +28,7 @@ Where they show up:
 - **Docker:** 245 APIs containerized
 - **GitLab CI/CD:** the DR switchover pipeline
 
-Also in the toolbox: FastAPI, Node.js, JavaScript, SQL, C++, MongoDB, MySQL, RabbitMQ, Amazon SQS, S3, CloudFormation, AWS CloudWatch, Prometheus, Grafana, REST APIs, Microservices, Event-driven architecture, Pytest, Security
+Also in the toolbox: FastAPI, Node.js, JavaScript, MongoDB, MySQL, RabbitMQ, Amazon SQS, S3, CloudFormation, AWS CloudWatch, Prometheus, Grafana, REST APIs, Microservices, Event-driven architecture, Pytest
 
 ---
 

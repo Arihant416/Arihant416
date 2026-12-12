@@ -2,7 +2,7 @@
 // Motion Prompt #245 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#245
 // Motion Prompt #150 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#150
 //
-// - #245 Shrinking header, adapted: one compact pill, centred, the same in both states, so no
+// - #245 Shrinking header, adapted: one pill as wide as the content, the same in both states, so no
 //   layout property ever animates. At the top of the page it has no plate; past 24 px of scroll
 //   a paper plate settles in under it (opacity and a 0.96 -> 1 scale, 220 ms).
 // - #150 Scrollspy: a cobalt marker under the section you are reading slides there (250 ms),
@@ -27,7 +27,7 @@ const NAV = [
 
 // The spy tracks every section, in page order, so the marker never stays on Experience while
 // Skills or Recommendations is on screen; those have no nav entry, so the marker hides there.
-const SECTIONS = ['platform', 'projects', 'experience', 'skills', 'recommendations', 'contact'];
+const SECTIONS = ['platform', 'experience', 'projects', 'skills', 'recommendations', 'contact'];
 const NAV_HREFS = new Set(NAV.filter(({ isRoute }) => !isRoute).map(({ href }) => href));
 const FLOAT_AT = 24; // px of scroll before the bar gathers into the pill
 // #150: the current item is the last section whose top has passed a line 40 px below the

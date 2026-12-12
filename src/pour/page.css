@@ -20,6 +20,11 @@
   --plate-pad: clamp(1rem, 1.8vw, 1.5rem);
 }
 
+/* Large monitors: the headline grows from 44 px at 1600 px wide to 52 px at 1920 px and up. */
+@media (min-width: 1600px) {
+  .portfolio-home { --t-h1: clamp(2.75rem, 2.75rem + (100vw - 100rem) * 0.025, 3.25rem); }
+}
+
 .portfolio-home code {
   font-family: var(--font-code);
   font-size: 0.9em;
@@ -743,9 +748,14 @@
   line-height: 1.4;
 }
 
-.work-title code {
-  font-size: 1em;
-  font-weight: 600;
+/* A package name sits small beneath its plain-words title (Shared config library). */
+.work-pkg {
+  display: block;
+  margin-top: 0.125rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 
 .work-line {
@@ -798,7 +808,16 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     column-gap: calc(var(--col-gap) * 2);
   }
-  .work-figure { margin-top: auto; padding-top: 0.875rem; }
+  /* Title, line and figure share three rows across the cells, so the lines start together
+     and the figures sit on one baseline. */
+  .work {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+  .work-line { align-self: start; }
+  .work-figure { align-self: end; padding-top: 0.875rem; }
 }
 
 /* The map: closed by default; it opens itself when a link points into it. */
@@ -2086,11 +2105,15 @@
     gap: 0 var(--col-gap);
   }
   .deck-stage { grid-column: 4 / 11; grid-row: 1; }
+  /* The controls join the section's header row, at its right edge: next to what they browse,
+     and no taller page (Arihant, Dec 12). */
+  .recs .page-shell { position: relative; }
+  .recs .sec-dek { padding-right: 14rem; }
   .deck-controls {
-    grid-column: 1 / 4;
-    grid-row: 1;
-    justify-self: start;
-    margin: 0 0 calc(var(--peek-y) * 2 + 4px);
+    position: absolute;
+    top: calc(1rem + var(--t-h2) * 0.6 - 1.75rem);
+    right: var(--gutter);
+    margin: 0;
   }
 }
 
