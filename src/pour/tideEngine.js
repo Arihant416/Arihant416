@@ -25,7 +25,7 @@
 // 2.0 s in all. Any key, click, wheel or touch still hurries it into the handoff, and
 // Escape finishes it at once (hurry(true)).
 //
-// The name flies as Montserrat and lands on the header's wordmark (--font-wordmark): it stays opaque for
+// The name flies in Space Grotesk and lands on the header's wordmark, set in the same face: it stays opaque for
 // the whole flight and is swapped for the wordmark in one frame, on landing, once it sits on the
 // wordmark's place (land()). "Jain" joins after the swap (nav.css), so the two names never show
 // at once in motion.

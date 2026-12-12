@@ -19,7 +19,7 @@ import './pour.css';
 // per session; any click, wheel, touch or key hurries it into the handoff, and Escape ends it.
 const BUDGET_MS = 4800;
 const BEAT_MS = 80;
-const FONT_GATE_MS = 250; // the letters wait this long at most for the preloader's face (Montserrat, preloaded)
+const FONT_GATE_MS = 250; // the letters wait this long at most for the preloader's face (Space Grotesk, preloaded)
 const LATE_MOUNT_MS = 3000; // the visitor already waited on a blank page: don't add a preloader
 const NAME = 'Arihant';
 const NOTE = 'Backend and Platform Engineer';
@@ -84,8 +84,8 @@ function makeStage(root) {
     },
     // The shared element: from the name at rest to the header's "Arihant", aligned left edge
     // to left edge (both sit on the page's left edge, so the flight is mostly a rise) and top to
-    // top at the target's size (both at line-height 1). The name is Montserrat and the wordmark
-    // --font-wordmark: the name flies at full opacity and the two swap in one frame on landing.
+    // top at the target's size (both at line-height 1). Both are Space Grotesk
+    // (--font-preloader, --font-wordmark): the name flies at full opacity and the two swap in one frame on landing.
     flight() {
       const target = wordmark();
       if (!target) { geo = null; return null; }
@@ -228,7 +228,7 @@ export default function PourTide() {
       const size = parseFloat(getComputedStyle(stageRoot.querySelector('.pour-drop-name')).fontSize) || 96;
       const gate = window.setTimeout(() => tide.beginDrop(), FONT_GATE_MS);
       timers.push(gate);
-      document.fonts?.load(`500 ${size}px Montserrat`).then(() => {
+      document.fonts?.load(`500 ${size}px 'Space Grotesk'`).then(() => {
         window.clearTimeout(gate);
         tide.beginDrop();
       }, () => {});

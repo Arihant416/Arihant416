@@ -33,13 +33,13 @@
   src: url('/fonts/geist-mono-latin-wght.woff2') format('woff2');
 }
 
-/* The preloader's face (Pour Drop's refined drop): Montserrat, 10.7 KB, letters and space only. */
+/* The preloader's and the header wordmark's face: Space Grotesk, 5.8 KB, letters and space only. */
 @font-face {
-  font-family: 'Montserrat';
+  font-family: 'Space Grotesk';
   font-style: normal;
   font-weight: 400 600;
   font-display: block; /* the letters wait for it anyway (PourTide.jsx font gate) */
-  src: url('/fonts/montserrat-preloader-wght.woff2') format('woff2');
+  src: url('/fonts/space-grotesk-wordmark-wght.woff2') format('woff2');
 }
 
 /* Metric-matched fallbacks: the swap to the web font moves nothing. size-adjust is the
@@ -103,7 +103,7 @@
   --font-sans: 'Geist', 'Geist Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-code: 'Geist Mono', 'Geist Mono Fallback', ui-monospace, 'SFMono-Regular', Menlo, monospace;
   --font-display: var(--font-serif);
-  --font-preloader: 'Montserrat', 'Geist Fallback', system-ui, sans-serif;
+  --font-preloader: 'Space Grotesk', 'Geist Fallback', system-ui, sans-serif;
   /* The header wordmark's face. Swap this one line to change it (a new face also needs its
      @font-face above and a preload in index.html). */
   --font-wordmark: var(--font-preloader);

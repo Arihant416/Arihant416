@@ -129,7 +129,7 @@
 }
 
 /* --- The preloader's name and note (the refined drop) ---------------------------------
-   Montserrat, set on the page's own left edge (the header wordmark's edge), not centred. The
+   Space Grotesk, set on the page's own left edge (the header wordmark's edge), not centred. The
    letters land on a hairline the canvas draws just under their baseline; the note sits under
    that line, right-aligned to its end. The block is as wide as the line: at least 5.4 name
    sizes, or the note if that is wider. */
@@ -166,7 +166,7 @@
   font-family: var(--font-preloader);
   font-size: var(--drop-size);
   font-weight: 500;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.03em;
   line-height: 1;
   transform-origin: 0 0;
   white-space: nowrap;
