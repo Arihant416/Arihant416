@@ -8,5 +8,5 @@ export const rich = (text) => keepRanges(text).split('**').map((part, index) => 
   index % 2 === 1 ? <strong key={index}>{part}</strong> : <Fragment key={index}>{part}</Fragment>
 ));
 
-// Outcomes are strings, or { text, placement } when they are shown elsewhere on the page.
+// Outcomes are strings, or { text, more } when they sit under "More from this role".
 export const outcomeText = (outcome) => (typeof outcome === 'string' ? outcome : outcome.text);

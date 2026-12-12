@@ -18,7 +18,6 @@ import { usePour } from '../pour/pourStore';
 import '../pour/nav.css';
 
 const NAV = [
-  { label: 'Work', href: '#platform' },
   { label: 'Experience', href: '#experience' },
   { label: 'Projects', href: '#projects' },
   { label: 'Beyond work', href: '/beyond-work', isRoute: true },
@@ -27,7 +26,7 @@ const NAV = [
 
 // The spy tracks every section, in page order, so the marker never stays on Experience while
 // Skills or Recommendations is on screen; those have no nav entry, so the marker hides there.
-const SECTIONS = ['platform', 'experience', 'projects', 'skills', 'recommendations', 'contact'];
+const SECTIONS = ['experience', 'projects', 'skills', 'recommendations', 'contact'];
 const NAV_HREFS = new Set(NAV.filter(({ isRoute }) => !isRoute).map(({ href }) => href));
 const FLOAT_AT = 24; // px of scroll before the bar gathers into the pill
 // #150: the current item is the last section whose top has passed a line 40 px below the

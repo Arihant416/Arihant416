@@ -1,14 +1,12 @@
 // Every number here must trace to the metric register in CLAUDE.md.
 // **text** marks a key figure; the Experience component renders it bold.
 // Shape: employer { company, date, roles[] } → role { title, date, location,
-// promotedFrom?, org?, summary, built?, outcomes?, metrics?, systemCards? }.
+// promotedFrom?, org?, summary, built?, outcomes?, metrics? }.
 // `org` overrides the timeline's "company · location" line.
 // Layout rules (Iteration 2 design): each fact appears once on the page.
-// - systemCards: this role's `built` items render as the system cards, not in the timeline.
-// - an outcome may be { placement: 'map', chip, caption }: SystemMap renders it, the timeline skips it.
-// - stat.tone 'ok' marks a healthy figure (teal, always with its text label).
-// - a built item with placement 'hero' leads the page (the opening's figure) and is not
-//   repeated in the systems ledger.
+// - a built item with a `point` is shown as one of its role's points (with an anchor id);
+//   one without is shown under "More from this role".
+// - an outcome may be { more: true, text }: shown under "More from this role".
 export const workExperience = [
   {
     company: 'Perfios (Karza Technologies)',
@@ -20,64 +18,33 @@ export const workExperience = [
         location: 'New Delhi, IN (Remote)',
         promotedFrom: 'Software Engineer I',
         summary: 'Scale and maintain the core APIs of TotalKYC, Perfios\' identity-verification platform, and build the shared infrastructure underneath them.',
-        systemCards: true,
+        // Arihant (Dec 12): no separate Selected work section; the shared pieces live here, as
+        // this role's first points (a `point` makes a built item a visible line, with its id).
         built: [
           {
             // Public name per Arihant (Dec 12): "shared egress framework". The old anchor
-            // (#health-aware-routing) still lands on it (EgressStory renders an alias).
+            // (#health-aware-routing) still lands on it (Experience renders an alias).
             name: 'shared egress framework',
-            verb: 'built',
-            placement: 'hero',
-            tone: 'coral',
-            text: 'One egress layer, adopted by 120+ APIs. Health-checked cooldowns replaced random route selection.',
-            // Selected work: one line each, in plain words (Arihant, Dec 12: "not like a resume").
-            line: '120+ APIs stopped picking their route at random.',
-            stat: { value: '90–95%', label: 'first-attempt success, up from 60–70%', tone: 'ok' },
-            // The same two ranges as numbers, for the opening's measured rows.
-            // tools/checks/content.mjs asserts they match the text above.
-            range: { before: [60, 70], after: [90, 95] },
+            point: 'Built a shared egress framework adopted by **120+ APIs**: health-checked cooldowns took first-attempt success from 60–70% to **90–95%**.',
           },
           {
-            name: 'shared-utilities',
-            title: 'Shared config library', // the package name shows small beneath it (Dec 12)
-            verb: 'designed and rolled out',
-            tone: 'cobalt',
-            text: 'One package for secrets access, schema validation and request config. Its 3-tier config cache took 40% of the load off the database, and it replaced 300–400 duplicated lines.',
-            line: 'Config comes from a 3-tier cache now, so the database stops answering the same question.',
-            figure: { value: '40%', label: 'less config load on the database' },
-            stat: { value: '1 pipeline run', label: 'per stage for a fleet-wide change, down from stack-by-stack redeploys that could take weeks' },
+            // No failover timings in public copy (Arihant, Dec 12). The line is his pick.
+            name: 'deployment pipeline',
+            point: "Made deployments multi-region on GitLab CI/CD, because outages don't send calendar invites: switching regions is **one environment change**.",
           },
           {
             name: 'session library',
-            verb: 'built',
-            tone: 'teal',
-            text: 'Redis-backed session state with distributed locks, so concurrent Lambda runs stop racing each other.',
-            line: 'Lambda runs that raced for the same session now take turns.',
-            stat: { value: '−35%', label: 'session failures', sub: '15K–30K requests a day recovered', tone: 'ok' },
+            point: 'Built a Redis session library with distributed locks, so concurrent Lambda runs take turns: **35% fewer** session failures.',
           },
           {
-            // Confirmed by Arihant 2026-11-21. No figure (no metric in the register), so
-            // the row is story-only.
-            name: 'deployment pipeline',
-            verb: 'implemented',
-            text: 'GitLab CI/CD replaced a dedicated EC2 deployment box: parallel, multi-stage pipelines that ship many functions across both regions, with SAST and vulnerability reports on every run.',
-            // Shown in Selected work as "Multi-region deployments". No timings: the failover
-            // timings stay for the interview (Arihant, Dec 12). The proof line is his pick, Dec 12.
-            title: 'Multi-region deployments',
-            proof: { value: 'Region switch:', label: 'one environment change' },
-            line: "Shipped to more than one region, because outages don't send calendar invites.",  // his pick, Dec 12
+            name: 'shared-utilities',
+            point: 'Designed shared-utilities, a config library whose 3-tier cache took **40%** of the config load off the database.',
           },
         ],
         outcomes: [
           'Cut third-party vendor spend **55%** across 12 flagship APIs by rebuilding the routing and caching layer.',
           'Brought incidents from **12–13 a week to 2–3** with trend-based monitoring.',
-          {
-            // Rendered by Selected work (the multi-region row) and the map, not the timeline.
-            placement: 'map',
-            chip: 'critical services under 30 min in failover tests',
-            caption: 'I made the application layer failover-ready: CI/CD pipelines, package versions and secrets switch regions with one environment change. In failover tests, critical services came up in under 30 minutes; the slowest runs took 40–45.',
-          },
-          'Cut triage SLA from **3 days to 3–4 hours** by mentoring junior and support engineers on triage; reviewed 70+ pull requests.',
+          { more: true, text: 'Cut triage SLA from **3 days to 3–4 hours** by mentoring junior and support engineers on triage; reviewed 70+ pull requests.' },
         ],
       },
       {

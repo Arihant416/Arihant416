@@ -44,7 +44,7 @@ export default function Hero() {
             the one solid action keeps its real cobalt. */}
         {/* One block (the tide keeps the ink below .hero-copy while it is on screen). From
             1000px the facts stand in a ledger to the right of the claim (page.css). The egress
-            story is told once, in Selected work. */}
+            framework is told once, in Experience. */}
         <div className="hero-copy">
           {/* The hiring signal: a quiet line that points to the contact card. */}
           <a className="hero-status" href="#contact">
@@ -61,8 +61,8 @@ export default function Hero() {
           <p className="hero-byline">{byline}</p>
 
           <p ref={r.ctas.ref} className={`hero-actions ${r.ctas.className}`} style={r.ctas.style}>
-            <a href="#platform" className="act act--primary">
-              See selected work
+            <a href="#experience" className="act act--primary">
+              See experience
               <FiArrowDownRight aria-hidden="true" />
             </a>
             <a href="https://github.com/Arihant416" target="_blank" rel="noopener noreferrer" className="ink-link">

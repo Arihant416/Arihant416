@@ -29,7 +29,7 @@ const home = fallbackBody('/');
 const homeText = text(home);
 const must = [
   headline, EMAIL, ...facts.map((f) => f.value),
-  'Shared egress framework', 'Session library', 'Multi-region deployments', 'shared-utilities',
+  'shared egress framework', 'session library', 'multi-region', 'shared-utilities',
   ...projects.map((p) => p.name),
   ...workExperience.flatMap((e) => [e.company, ...e.roles.map((r) => r.title)]),
   ...tools.map((t) => t.name),

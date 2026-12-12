@@ -18,10 +18,10 @@ const node = (tagName, attrs = {}, children = []) => {
   return el;
 };
 
-// A row (<details id>) inside the map's fold, a plain section, and a link.
+// A row (<details id>) inside an outer disclosure, a plain section, and a link.
 const para = node('P', { id: 'deep' });
 const row = node('DETAILS', { id: 'session-library' }, [node('SUMMARY'), para]);
-const fold = node('DETAILS', { id: 'platform-map' }, [row]);
+const fold = node('DETAILS', { id: 'role-more' }, [row]);
 const plain = node('SECTION', { id: 'projects' });
 const link = node('A', { href: '#session-library' });
 const byId = Object.fromEntries([para, row, fold, plain].map((el) => [el.id, el]));

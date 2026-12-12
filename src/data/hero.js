@@ -3,7 +3,7 @@
 export const headline = 'I build and run the infrastructure behind 200+ KYC APIs.';
 
 // Arihant (Dec 12): the lede says he owns the APIs' whole lifecycle; the egress framework is told
-// once, in Selected work.
+// once, in Experience (the Perfios role).
 export const lede = 'At Perfios, I own the full lifecycle of these APIs, from design to deployment and on-call, keeping identity checks running for financial institutions.';
 
 // The hiring signal (Arihant, Dec 12: "find ways to mention hire me"; "backend+platform roles"). Links to the contact card.

@@ -17,26 +17,16 @@ const esc = (value) => String(value)
 const rich = (value) => esc(value).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 const out = (href, label) => `<a href="${esc(href)}" rel="noopener noreferrer">${esc(label)}</a>`;
 const sentence = (text) => text.charAt(0).toUpperCase() + text.slice(1);
-
-const roles = workExperience.flatMap((employer) => employer.roles);
-const pieces = roles.find((role) => role.systemCards)?.built ?? [];
-const piece = (name) => pieces.find((item) => item.name === name);
-
-// Same order and names as Selected work (Systems.jsx: the lead plate, then the rows).
-const work = ['shared egress framework', 'session library', 'deployment pipeline', 'shared-utilities']
-  .map(piece).filter(Boolean).map((item) => {
-    const figure = item.figure ?? item.stat ?? item.proof;
-    // As Systems.jsx: the row's title, with a package name in code beneath it.
-    const title = esc(item.title ?? sentence(item.name))
-      + (item.name === 'shared-utilities' ? ` <code>${esc(item.name)}</code>` : '');
-    return `<li><h3>${title}</h3><p>${esc(item.line)}</p>${figure ? `<p><strong>${esc(figure.value)}</strong> ${esc(figure.label)}</p>` : ''}</li>`;
-  }).join('');
+// As components/text.jsx (not imported: it pulls in React): an outcome is a string or { text, more }.
+const outcomeText = (outcome) => (typeof outcome === 'string' ? outcome : outcome.text);
 
 const role = (r) => {
   const lines = [
-    // The timeline's own items; a { placement: 'map' } outcome belongs to the map, as on the page.
-    ...(r.systemCards ? [] : (r.built ?? []).map((item) => `${sentence(item.text)}`)),
-    ...(r.outcomes ?? []).filter((item) => typeof item === 'string'),
+    // Everything the role shows, its "More from this role" included, in the page's order.
+    ...(r.built ?? []).filter((item) => item.point).map((item) => item.point),
+    ...(r.outcomes ?? []).filter((item) => !item.more).map(outcomeText),
+    ...(r.built ?? []).filter((item) => !item.point).map((item) => sentence(item.text)),
+    ...(r.outcomes ?? []).filter((item) => item.more).map(outcomeText),
   ];
   const promoted = r.promotedFrom ? `, promoted from ${esc(r.promotedFrom)}` : '';
   return `<li><h4>${esc(r.title)}</h4><p class="nojs-meta">${esc(r.date)} · ${esc(r.org ?? r.location)}${promoted}</p>`
@@ -54,8 +44,6 @@ const home = () => `
 <h1>${esc(headline)}</h1>
 <p class="nojs-lede">${esc(lede)}</p>
 <dl class="nojs-facts">${facts.map(({ value, label }) => `<div><dt>${esc(value)}</dt><dd>${esc(label)}</dd></div>`).join('')}</dl>
-<h2>Selected work</h2>
-<ul class="nojs-list">${work}</ul>
 <h2>Experience</h2>
 <ol class="nojs-list">${workExperience.map((e) => `<li><h3>${esc(e.company)}</h3><p class="nojs-meta">${esc(e.date)}</p><ol class="nojs-list">${e.roles.map(role).join('')}</ol></li>`).join('')}</ol>
 <h2>Projects</h2>

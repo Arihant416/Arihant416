@@ -3,7 +3,6 @@ import { ThemeProvider } from './context/ThemeContext';
 
 import Header from './components/Header';
 import Hero from './components/Hero';
-import Systems from './components/Systems';
 import Experience from './components/Experience';
 import Projects from './components/Projects';
 import Skills from './components/Skills';
@@ -31,7 +30,7 @@ export default function App() {
     if (!id || pathname !== '/') return undefined;
     const frame = window.requestAnimationFrame(() => {
       const el = document.getElementById(id);
-      reveal(el); // a deep link into a closed Selected work row opens it
+      reveal(el); // a deep link into a closed disclosure (More from this role) opens it
       el?.scrollIntoView({ block: 'start', behavior: 'instant' });
     });
     return () => window.cancelAnimationFrame(frame);
@@ -39,7 +38,7 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // A link or hash change into a closed disclosure (Selected work's rows, the map) opens it.
+  // A link or hash change into a closed disclosure (More from this role) opens it.
   useEffect(() => (pathname === '/' ? installReveal(window, hashTarget) : undefined), [pathname]);
 
   // Each route's title, description, canonical and social tags (src/routes.js), on every
@@ -72,7 +71,6 @@ export default function App() {
           <main id="main" tabIndex={-1}>
             <Hero />
             {/* Order is the same at every width; see src/pour/page.css for the grid. */}
-            <section id="platform"><Systems /></section>
             <section id="experience"><Experience /></section>
             <section id="projects"><Projects /></section>
             <section id="skills"><Skills /></section>

@@ -11,27 +11,18 @@ import { pieceId, roleId } from '../../src/components/pieces.js';
 const roles = workExperience.flatMap((employer) => employer.roles);
 const built = roles.flatMap((role) => role.built ?? []);
 
-// The egress ranges the opening's measured rows draw from match the copy beside them.
-const routing = built.find((item) => item.name === 'shared egress framework');
-assert.ok(routing, 'the shared egress framework item exists');
-const pct = ([low, high]) => `${low}–${high}%`;
-assert.equal(routing.stat.value, pct(routing.range.after), 'stat.value matches range.after');
-assert.ok(routing.stat.label.includes(pct(routing.range.before)), 'stat.label mentions range.before');
-
-// Selected work: every platform piece has its one line, and every number in a row's figure is
-// one the data already states (copy may be reworded, figures never invented).
+// Experience: the shared pieces at Perfios lead its role, one tight line each, with the figure
+// each moved in bold.
 const dataText = JSON.stringify(workExperience);
-for (const item of roles.find((role) => role.systemCards).built) {
-  assert.ok(item.line && item.line.length <= 90, `${item.name}: one short line for Selected work`);
-  const figure = item.figure ?? item.stat;
-  if (!figure) continue;
-  for (const n of `${figure.value} ${figure.label}`.match(/\d[\d,.]*/g) ?? []) {
-    assert.ok(dataText.includes(n), `${item.name}: figure number ${n} is in the data`);
-  }
+const pieces = built.filter((item) => item.point);
+assert.equal(pieces.length, 4, 'four shared pieces lead the Perfios role');
+for (const item of pieces) {
+  assert.ok(item.point.length <= 150, `${item.name}: one tight line (${item.point.length} chars)`);
+  assert.ok(/\*\*.+?\*\*/.test(item.point), `${item.name}: its figure is marked bold`);
 }
 
 // Skills: four rows; every tool (all 23) sits in exactly one row, so no skill is lost, and each
-// row links to an id the page renders (a platform piece or a role).
+// row links to an id the page renders (a shared piece's line or a role).
 assert.equal(SKILL_GROUPS.length, 4, 'four skill rows');
 const grouped = SKILL_GROUPS.flatMap((group) => group.tools);
 assert.deepEqual([...grouped].sort(), tools.map((tool) => tool.name).sort(), 'skill rows hold every tool, once each');
@@ -41,7 +32,7 @@ for (const group of SKILL_GROUPS) {
   }
 }
 const ids = new Set([
-  ...built.map((item) => pieceId(item.name)),
+  ...pieces.map((item) => pieceId(item.name)),
   ...roles.map((role) => roleId(role.title)),
   'health-aware-routing',
 ]);

@@ -1,5 +1,5 @@
-// A link into a closed disclosure opens it. Selected work keeps each piece in a <details>; a
-// link from the map or Skills, a deep link (/#session-library) or a hash change must land on
+// A link into a closed disclosure opens it. Experience keeps some of each role behind "More
+// from this role" (a <details>); a link from Skills, a deep link or a hash change must land on
 // it open. Plain JS (no React), tested in tools/checks/reveal.mjs.
 
 // Open the element (when it is a <details>) and every <details> around it. Returns true when
