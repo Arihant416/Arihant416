@@ -1,5 +1,14 @@
 // Quote text is verbatim from LinkedIn. Do not edit `quote`; `excerpt` must be an exact substring of it.
+// Shantanu's leads (Arihant, Dec 12).
 export const testimonials = [
+  {
+    name: 'Shantanu Sharma',
+    current: 'SSE @ Securly (ex-JPMorgan)',
+    relation: 'Former senior at Perfios',
+    quote: "Arihant is a hard-working individual, always keen to take on challenges and never shies away from experimental learning. His energy reflects on the team, and he literally lives up to the phrase 'Work hard, Play hard!'. It has always been great working with him, and I am sure he is going to be an asset to whichever team he joins.",
+    excerpt: 'always keen to take on challenges and never shies away from experimental learning',
+    linkedin: 'https://www.linkedin.com/in/shantanusharma95',
+  },
   {
     name: 'Sanket Kamta',
     current: null,
@@ -15,14 +24,6 @@ export const testimonials = [
     quote: "I worked with Arihant for three years in the same technical team and always admired his reliability, problem-solving skills, and collaborative nature. He’s a solid engineer and a great teammate.",
     excerpt: 'always admired his reliability, problem-solving skills, and collaborative nature',
     linkedin: 'https://www.linkedin.com/in/haseebqureshi1',
-  },
-  {
-    name: 'Shantanu Sharma',
-    current: 'SSE @ Securly (ex-JPMorgan)',
-    relation: 'Former senior at Perfios',
-    quote: "Arihant is a hard-working individual, always keen to take on challenges and never shies away from experimental learning. His energy reflects on the team, and he literally lives up to the phrase 'Work hard, Play hard!'. It has always been great working with him, and I am sure he is going to be an asset to whichever team he joins.",
-    excerpt: 'always keen to take on challenges and never shies away from experimental learning',
-    linkedin: 'https://www.linkedin.com/in/shantanusharma95',
   },
   {
     name: 'Vaibhav Jaiswal',

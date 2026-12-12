@@ -5,6 +5,14 @@ import { testimonials } from '../data/testimonials';
 const LINKEDIN_RECOMMENDATIONS = 'https://www.linkedin.com/in/arihant416/details/recommendations/';
 const N = testimonials.length;
 
+// One excerpt at a time (an exact substring of the verbatim quote, checked in content.mjs), with
+// an ellipsis wherever it was cut; the whole recommendation is one tap away on the same card.
+const cut = ({ quote, excerpt }) => {
+  if (!excerpt) return quote;
+  const at = quote.indexOf(excerpt);
+  return `${at > 0 ? '…' : ''}${excerpt}${at + excerpt.length < quote.trimEnd().length ? '…' : ''}`;
+};
+
 // Two close type steps, chosen by how much of the card a quote fills at the base size, not by
 // its character count: a quote much taller than the others (over 1.35 x the median) is set one
 // step down, so it doesn't make every card tall. The rest share the base size, and the slack
@@ -24,6 +32,7 @@ export default function Testimonials() {
   const [current, setCurrent] = useState(0);
   const [announce, setAnnounce] = useState('');
   const [dense, setDense] = useState(() => new Set());
+  const [full, setFull] = useState(-1); // the card whose whole recommendation is open
   const frontRef = useRef(null);
   const stageRef = useRef(null);
   const drag = useRef(null);
@@ -51,6 +60,7 @@ export default function Testimonials() {
   const go = (step) => {
     const next = (current + step + N) % N;
     setCurrent(next);
+    setFull(-1); // a new card starts as its excerpt, so the deck keeps its height
     setAnnounce(`Recommendation ${next + 1} of ${N}, ${testimonials[next].name}`);
   };
 
@@ -138,8 +148,21 @@ export default function Testimonials() {
                   inert={front ? undefined : true}
                 >
                   <blockquote cite={item.linkedin} className="deck-quote">
-                    <p>“{item.quote}”</p>
+                    <p>“{cut(item)}”</p>
                   </blockquote>
+                  {item.excerpt && (
+                    <details
+                      className="deck-full"
+                      open={full === index}
+                      onToggle={(event) => {
+                        const { open } = event.currentTarget;
+                        setFull((was) => (open ? index : was === index ? -1 : was));
+                      }}
+                    >
+                      <summary>Read all of it</summary>
+                      <p>“{item.quote}”</p>
+                    </details>
+                  )}
                   <figcaption className="deck-who">
                     <a href={item.linkedin} target="_blank" rel="noopener noreferrer" draggable="false">
                       {item.name}
