@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { FiArrowRight, FiArrowUp, FiArrowUpRight } from 'react-icons/fi';
+import { FiArrowRight, FiArrowUp, FiArrowUpRight, FiMail } from 'react-icons/fi';
 import {
   CONTACT_DEK, CONTACT_TITLE, EMAIL_DOMAIN, EMAIL_SUBJECT, EMAIL_USER, OFF_THE_CLOCK, PLACE, RESUME, SOCIALS,
 } from '../data/contact';
@@ -55,8 +55,8 @@ export default function Footer() {
             <p className="foot-dek">{CONTACT_DEK}</p>
             <p className="foot-acts">
               <button type="button" className="foot-cta" onClick={openMail}>
+                <FiMail aria-hidden="true" />
                 Drop an email
-                <FiArrowUpRight aria-hidden="true" />
               </button>
               <a className="ink-link" href={RESUME} target="_blank" rel="noopener noreferrer">
                 Resume
