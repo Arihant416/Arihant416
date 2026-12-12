@@ -38,6 +38,7 @@ const eIOc = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 const eOut = (x) => 1 - Math.pow(1 - x, 3); // cubic out: settles, the note
 const ease = (current, target, dtMs, tauMs) => current + (target - current) * (1 - Math.exp(-dtMs / tauMs));
 const rgb = (hex) => { const h = hex.replace('#', ''); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); };
+const rgba = (hex, a) => `rgba(${rgb(hex).join(',')},${a})`;
 const mixHex = (a, b, t) => {
   if (t <= 0 || a === b) return a;
   if (t >= 1) return b;
@@ -79,7 +80,12 @@ const EDGE_K = 0.5;
 const edge019 = (x, u, set) => 13 * Math.sin(x * 0.021 + u * 3 + set) + 8 * Math.sin(x * 0.05 + u * 4.3);
 const FLIGHT_MS = 700; // the name into the header wordmark, cubic in-out
 const NOTE_OUT_MS = 160;
-export const COVER_FADE = [360, 640]; // the paper above the surface fades out: header and claim arrive
+// The paper above the ink is revealed top-down, a soft front sweeping from the top of the
+// screen to its foot over this window, so the header, then the claim, then each item below
+// arrive in reading order with the ink, never all at once.
+export const REVEAL = [260, DRAIN_MS];
+const FEATHER = 90; // px: the reveal front's soft edge
+const inverseEIOs = (v) => (v < 0.5 ? Math.sqrt(v / 2) : 1 - Math.sqrt(2 * (1 - v)) / 2);
 
 const STEP = 8; // px between surface samples
 const FILL_EXP = 2.5;
@@ -200,7 +206,16 @@ export default class Tide {
     this.mode = 'drain';
     this.drain = { start: now, fromY, noteFrom: pre?.noteShown ?? 0, flight: this.stage?.flight?.() || null };
     this.cv.dataset.mode = 'drain';
-    this.onDrainStart?.({ ms: DRAIN_MS, fromY, toY: this.liveY(), coverAt: COVER_FADE[0] });
+    const toY = this.liveY();
+    const H = this.H || this.vh;
+    // When a page y (viewport px) is uncovered: the reveal front has passed it and so has the
+    // draining surface. The hero uses it to rise each item as it is uncovered.
+    const passAt = (y) => {
+      const byFront = REVEAL[0] + inverseEIOs(clamp01((y + FEATHER) / (H + 2 * FEATHER))) * (REVEAL[1] - REVEAL[0]);
+      const bySurface = y <= fromY ? 0 : inverseEIOs(clamp01((y - fromY) / Math.max(1, toY - fromY))) * DRAIN_MS;
+      return Math.max(byFront, bySurface);
+    };
+    this.onDrainStart?.({ ms: DRAIN_MS, fromY, toY, passAt });
     this.wake();
   }
 
@@ -439,21 +454,24 @@ export default class Tide {
       const e = EDGE_K * Math.sin(Math.PI * clamp01(s * 1.05));
       const f = (x) => y + k * front(x, a) + e * edge019(x, u / 1000, 0);
       ctx.clearRect(0, 0, W, H);
-      // The paper above the surface fades: the header and the claim arrive in place.
-      const cover = 1 - P(u, COVER_FADE[0], COVER_FADE[1]);
-      if (cover > 0.002) {
-        ctx.globalAlpha = cover;
-        this.region(f, -1);
-        ctx.fillStyle = this.c.paper; ctx.fill();
-        ctx.globalAlpha = 1;
+      // The paper above the surface is uncovered top-down by a soft front.
+      const revealY = lerp(-FEATHER, H + FEATHER, eIOs(P(u, REVEAL[0], REVEAL[1])));
+      if (revealY < H + FEATHER) {
+        const g = ctx.createLinearGradient(0, revealY, 0, revealY + FEATHER);
+        g.addColorStop(0, rgba(this.c.paper, 0));
+        g.addColorStop(1, rgba(this.c.paper, 1));
+        ctx.beginPath();
+        ctx.rect(0, revealY, W, H - revealY);
+        ctx.fillStyle = g; ctx.fill();
       }
       this.inkBody(f, mixHex(this.c.cover, this.c.ink, P(s, COVER_TO_INK[0], COVER_TO_INK[1])));
       if (!d.landed) {
         const fl = clamp01(u / FLIGHT_MS);
         this.stage?.render({
-          // Up (and smaller) first, to just under the header; across in the gap between the
-          // header and the claim; then the last few px up into the wordmark's place.
-          flight: { up: eIOc(clamp01(fl / 0.6)), across: eIOc(clamp01((fl - 0.25) / 0.6)), settle: eIOc(clamp01((fl - 0.7) / 0.3)) },
+          // One curved path: up (and smaller) on an ease-out, across on an ease-in-out, so the
+          // name rises clear of the claim first and arrives in the wordmark in one gesture.
+          // "Jain" fades in over the last 30%, so the wordmark completes on the landing frame.
+          flight: { up: eOut(fl), across: eIOc(fl), rest: P(fl, 0.7, 1) },
           note: d.noteFrom * (1 - P(u, 0, NOTE_OUT_MS)),
         });
       }

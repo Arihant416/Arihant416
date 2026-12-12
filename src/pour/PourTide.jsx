@@ -68,16 +68,15 @@ function makeStage(root) {
       name.style.width = `${from.width}px`;
       const toSize = parseFloat(getComputedStyle(target).fontSize) || 18;
       const toWeight = parseFloat(getComputedStyle(target).fontWeight) || 500;
-      // The name crosses the page in the gap just under the header (never over the nav
-      // links or the claim), then rises the last few px into place.
-      const below = Math.min(44, Math.max(0, (document.querySelector('.hero-title')?.getBoundingClientRect().top ?? to.bottom + 60) - to.bottom - toSize * 1.4));
-      geo = { dx: to.left - from.left, dy: to.top - from.top, lift: below, s: toSize / size, fromOpsz: Math.min(144, size), toOpsz: toSize, toWeight };
+      geo = { dx: to.left - from.left, dy: to.top - from.top, s: toSize / size, fromOpsz: Math.min(144, size), toOpsz: toSize, toWeight, rest: target.parentElement?.querySelector('.pd-brand-rest') };
       return geo;
     },
     render(state) {
       if (state.done) {
         root.style.visibility = 'hidden';
         wordmark()?.closest('.pd-brand')?.removeAttribute('data-awaiting'); // same frame as the overlay hides
+        const rest = document.querySelector('.pd-brand-rest');
+        if (rest) rest.style.opacity = '';
         return;
       }
       if (state.letters) {
@@ -96,13 +95,10 @@ function makeStage(root) {
         note.style.transform = `translate3d(0, ${((1 - state.note) * 6).toFixed(2)}px, 0)`;
       }
       if (state.flight != null && geo) {
-        // A curved path: the name rises (and shrinks) to just under the header, slides across
-        // there, and settles up into the wordmark's place, so it crosses neither the claim nor
-        // the nav links.
-        const { up, across, settle } = state.flight;
+        const { up, across, rest } = state.flight;
         const s = 1 + (geo.s - 1) * up;
-        const y = (geo.dy + geo.lift) * up - geo.lift * settle;
-        name.style.transform = `translate3d(${(geo.dx * across).toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${s.toFixed(4)})`;
+        name.style.transform = `translate3d(${(geo.dx * across).toFixed(2)}px, ${(geo.dy * up).toFixed(2)}px, 0) scale(${s.toFixed(4)})`;
+        if (geo.rest) geo.rest.style.opacity = rest.toFixed(3);
         name.style.fontVariationSettings = `'opsz' ${(geo.fromOpsz + (geo.toOpsz - geo.fromOpsz) * up).toFixed(1)}, 'wght' ${(400 + (geo.toWeight - 400) * up).toFixed(0)}`;
       }
     },
@@ -153,8 +149,8 @@ export default function PourTide() {
         keepClear,
         touch,
         onOverBudget: goStill,
-        onDrainStart: ({ ms, fromY, toY, coverAt }) => {
-          pourStore.set({ intro: 'draining', drain: { t0: performance.now(), ms, fromY, toY, coverAt } });
+        onDrainStart: ({ ms, fromY, toY, passAt }) => {
+          pourStore.set({ intro: 'draining', drain: { t0: performance.now(), ms, fromY, toY, passAt } });
         },
         onLanded: () => pourStore.set({ landed: true }),
         onIntroDone: () => {
