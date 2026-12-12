@@ -1579,8 +1579,9 @@
 .role-promo {
   width: fit-content;
   margin: 0.5rem 0 0;
-  border-radius: 999px;
+  border-radius: 0.5rem; /* not a pill: in a narrow column (1000-1100 px) the dates wrap to a second line */
   padding: 0.125rem 0.625rem;
+  text-wrap: balance;
   /* Printed text (.ink): only the encoded neutrals, never a real colour (pour.css). */
   background: var(--neutral-soft);
   color: var(--text);
