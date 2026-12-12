@@ -1,13 +1,17 @@
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { FiArrowLeft, FiArrowRight, FiArrowUpRight } from 'react-icons/fi';
 import { testimonials } from '../data/testimonials';
 
 const LINKEDIN_RECOMMENDATIONS = 'https://www.linkedin.com/in/arihant416/details/recommendations/';
 const N = testimonials.length;
 
-// A quote's length decides its type scale inside the card (container query units, page.css):
-// a long quote never overflows and a short one never floats in a big card.
-const lengthClass = (text) => (text.length > 330 ? 'is-long' : text.length < 210 ? 'is-short' : '');
+// Two close type steps, chosen by how much of the card a quote fills at the base size, not by
+// its character count: a quote much taller than the others (over 1.35 x the median) is set one
+// step down, so it doesn't make every card tall. The rest share the base size, and the slack
+// in a card is split above and below the quote (page.css), so no card looks half empty. Sizes
+// follow the card's width (container query units). Measured on layout and on resize only, so
+// browsing never changes the deck's height.
+const DENSE_AT = 1.35;
 
 // Swipe: the front card follows the finger 1:1 (direct transform writes, no state per move);
 // on release it goes if it travelled a quarter of the card or was flicked, else it springs
@@ -19,8 +23,30 @@ const TAP_SLOP = 6;
 export default function Testimonials() {
   const [current, setCurrent] = useState(0);
   const [announce, setAnnounce] = useState('');
+  const [dense, setDense] = useState(() => new Set());
   const frontRef = useRef(null);
+  const stageRef = useRef(null);
   const drag = useRef(null);
+
+  useLayoutEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return undefined;
+    let width = 0;
+    const measure = () => {
+      if (stage.offsetWidth === width) return;
+      width = stage.offsetWidth;
+      stage.dataset.measuring = '';
+      const heights = [...stage.querySelectorAll('.deck-quote p')].map((p) => p.offsetHeight);
+      delete stage.dataset.measuring;
+      const median = [...heights].sort((a, b) => a - b)[Math.floor(heights.length / 2)] || 1;
+      const next = new Set(heights.flatMap((h, i) => (h > median * DENSE_AT ? [i] : [])));
+      setDense((previous) => (previous.size === next.size && [...next].every((i) => previous.has(i)) ? previous : next));
+    };
+    measure();
+    const observer = window.ResizeObserver ? new ResizeObserver(measure) : null;
+    observer?.observe(stage);
+    return () => observer?.disconnect();
+  }, []);
 
   const go = (step) => {
     const next = (current + step + N) % N;
@@ -78,11 +104,18 @@ export default function Testimonials() {
       <div className="page-shell grid12">
         <header className="ink sec-head">
           <h2 className="sec-title">Recommendations</h2>
-          <p className="sec-dek">From people I've built with, in their own words.</p>
+          <p className="sec-dek">
+            From people I've built with, in their own words.{' '}
+            <a className="ink-link sec-link" href={LINKEDIN_RECOMMENDATIONS} target="_blank" rel="noopener noreferrer">
+              All on LinkedIn
+              <FiArrowUpRight aria-hidden="true" />
+            </a>
+          </p>
         </header>
 
         <section className="deck" aria-roledescription="carousel" aria-label="Recommendations from colleagues" onKeyDown={onKeyDown}>
           <div
+            ref={stageRef}
             className="deck-stage"
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
@@ -96,7 +129,7 @@ export default function Testimonials() {
                 <figure
                   key={item.name}
                   ref={front ? frontRef : undefined}
-                  className={`plate deck-card ${lengthClass(item.quote)}`}
+                  className={`plate deck-card ${dense.has(index) ? 'is-dense' : ''}`}
                   data-pos={pos === N - 1 ? 'gone' : Math.min(pos, 3)}
                   role="group"
                   aria-roledescription="slide"
@@ -120,7 +153,8 @@ export default function Testimonials() {
             })}
           </div>
 
-          <div className="ink deck-controls">
+          {/* The controls sit on a plate: nothing there blends, so they keep the real cobalt. */}
+          <div className="plate deck-controls">
             <button type="button" className="deck-button" onClick={() => go(-1)} aria-label="Previous recommendation">
               <FiArrowLeft aria-hidden="true" />
             </button>
@@ -131,10 +165,6 @@ export default function Testimonials() {
             <button type="button" className="deck-button" onClick={() => go(1)} aria-label="Next recommendation">
               <FiArrowRight aria-hidden="true" />
             </button>
-            <a className="ink-link deck-all" href={LINKEDIN_RECOMMENDATIONS} target="_blank" rel="noopener noreferrer">
-              All on LinkedIn
-              <FiArrowUpRight aria-hidden="true" />
-            </a>
           </div>
           <p className="sr-only" aria-live="polite">{announce}</p>
         </section>
