@@ -3,6 +3,7 @@ import { useTheme } from '../context/ThemeContext';
 import Tide, { DRAIN_MS, dropLength } from './tideEngine';
 import { SESSION_KEY, pourStore, tideAllowed, usePour } from './pourStore';
 import { guardCover } from './coverGuard';
+import { inertWhileCovered } from './coverInert';
 import './pour.css';
 
 // Owns the one canvas (the Pour Drop preloader, then the live tide), the preloader's name and
@@ -157,6 +158,7 @@ export default function PourTide() {
     const touch = window.matchMedia('(pointer: coarse)').matches;
     const timers = [];
     const disposers = [];
+    let releaseInert = () => {};
     let introTimer = 0;
     let layoutFrame = 0;
     let tide;
@@ -185,8 +187,9 @@ export default function PourTide() {
         onLanded: () => pourStore.set({ landed: true }),
         onIntroDone: ({ instant } = {}) => {
           removeHurry();
+          releaseInert();
           // Ended at once (Escape, a failsafe): the page is simply there, with no staged rise.
-          if (instant) pourStore.set({ intro: 'done', landed: true, drain: null });
+          if (instant) pourStore.set({ intro: 'done', landed: true, drain: null, instant: true });
           else introTimer = window.setTimeout(() => pourStore.set({ intro: 'done', landed: true }), BEAT_MS);
         },
       });
@@ -212,8 +215,11 @@ export default function PourTide() {
     if (runPreloader) {
       try { sessionStorage.setItem(SESSION_KEY, '1'); } catch { /* storage blocked */ }
       hurryEvents.forEach((type) => window.addEventListener(type, hurry, { passive: true }));
-      // A tap that lands on the cover never reaches the page under it (coverGuard.js).
+      // A tap that lands on the cover never reaches the page under it (coverGuard.js), and
+      // Tab can't reach it either: the page is inert until the intro ends (coverInert.js).
       disposers.push(guardCover(window, () => tide.mode !== 'live'));
+      releaseInert = inertWhileCovered(home);
+      disposers.push(() => releaseInert());
 
       tide.startPreload({ budgetMs: budget, stage: makeStage(stageRoot) });
 

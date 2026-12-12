@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { FiArrowDownRight, FiArrowUpRight } from 'react-icons/fi';
 import { workExperience } from '../data/experience';
 import { pourStore, surfacePassesAt, usePour } from '../pour/pourStore';
+import { riseProps } from '../pour/rise';
 import RoutingStory from './RoutingStory';
 
 const facts = [
@@ -25,7 +26,7 @@ const LEAD_MS = 180;
 const KEYS = ['ctas', 'facts', 'plate'];
 
 export default function Hero() {
-  const { intro, drain } = usePour();
+  const { intro, drain, instant } = usePour();
   const refs = { ctas: useRef(null), facts: useRef(null), plate: useRef(null) };
   const [delays, setDelays] = useState(null);
 
@@ -46,17 +47,7 @@ export default function Hero() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [intro, drain, delays]);
 
-  const planned = pourStore.planned;
-  const rise = (key) => {
-    if (!planned) return { ref: refs[key], className: 'rise is-shown' };
-    const shown = intro === 'done' || (intro === 'draining' && delays);
-    return {
-      ref: refs[key],
-      className: `rise ${shown ? 'is-shown' : ''}`,
-      // No drain (the intro ended at once, on Escape): no staged delays either.
-      style: shown && delays && drain ? { transitionDelay: `${delays[key]}ms` } : undefined,
-    };
-  };
+  const rise = (key) => ({ ref: refs[key], ...riseProps({ planned: pourStore.planned, intro, drain, delays, instant }, key) });
   const r = Object.fromEntries(KEYS.map((key) => [key, rise(key)]));
 
   return (
