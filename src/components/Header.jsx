@@ -18,13 +18,11 @@ import { usePour } from '../pour/pourStore';
 import '../pour/nav.css';
 
 const NAV = [
-  { label: 'Platform', href: '#platform' },
+  { label: 'Work', href: '#platform' },
   { label: 'Projects', href: '#projects' },
   { label: 'Experience', href: '#experience' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'Recommendations', href: '#recommendations' },
-  { label: 'Contact', href: '#contact' },
   { label: 'Beyond work', href: '/beyond-work', isRoute: true },
+  { label: 'Contact', href: '#contact' },
 ];
 
 const SECTIONS = NAV.filter(({ isRoute }) => !isRoute).map(({ href }) => href.slice(1));

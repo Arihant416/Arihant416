@@ -21,11 +21,11 @@
 // level while the ink rises from below the screen to meet it, so the ink is only ever a band
 // at the foot of the screen (at night, where the live ink is light, that matters: no flash).
 //
-// Pace: the drop plays at half speed and the handoff at 0.75 (DROP_PACE, HANDOFF_PACE): the
-// name takes its time. Any key, click, wheel or touch still hurries it into the handoff, and
+// Pace: the drop plays at 1.15x and the handoff at 1.3x (DROP_PACE, HANDOFF_PACE), about
+// 2.0 s in all. Any key, click, wheel or touch still hurries it into the handoff, and
 // Escape finishes it at once (hurry(true)).
 //
-// The name flies as Montserrat and lands on the header's Fraunces wordmark: it stays opaque for
+// The name flies as Montserrat and lands on the header's wordmark (--font-wordmark): it stays opaque for
 // the whole flight and is swapped for the wordmark in one frame, on landing, once it sits on the
 // wordmark's place (land()). "Jain" joins after the swap (nav.css), so the two names never show
 // at once in motion.
@@ -57,10 +57,10 @@ const WAVE_K = 0.7;
 const front = (x, a) => WAVE_K * (9 * Math.sin((TAU * x) / 300 - a) + 3.5 * Math.sin((TAU * x) / 110 + 2 * a + 0.5));
 
 // --- Pace ------------------------------------------------------------------------------
-// Every duration below is written at full speed and slowed here: the drop at half speed, the
-// handoff at 0.75. Change these two numbers to retime the whole preloader.
-export const DROP_PACE = 0.5;
-export const HANDOFF_PACE = 0.75;
+// Every duration below is written at full speed and scaled here: the drop at 1.15x, the
+// handoff at 1.3x (about 2.0 s end to end). Change these two numbers to retime the whole preloader.
+export const DROP_PACE = 1.15;
+export const HANDOFF_PACE = 1.3;
 const slow = (ms, pace) => Math.round(ms / pace);
 
 // --- The drop (all times in ms from the moment the letters start) -----------------------

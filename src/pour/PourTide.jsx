@@ -10,9 +10,9 @@ import './pour.css';
 // note, their inputs and their lifetime. The engine draws and keeps time; this component wires
 // it to the page and hands it a `stage` that measures and moves the DOM name.
 
-// Preloader timing budget (ms). It takes its time on purpose (the drop at half speed, the
-// handoff at 0.75: tideEngine DROP_PACE, HANDOFF_PACE): a cached visit runs ~4.2 s (the drop
-// and the note 2.96 s, the handoff 1.2 s), and the page is fully uncovered within 4.8 s of the
+// Preloader timing budget (ms). The drop runs at 1.15x and the handoff at 1.3x (tideEngine
+// DROP_PACE, HANDOFF_PACE): a cached visit runs ~2.0 s (the drop and the note 1.29 s, the
+// handoff 0.69 s), and the page is fully uncovered within 4.8 s of the
 // page mounting even if loading signals lag. The budget counts from mount, not first paint: a
 // slow phone that mounts React a few hundred ms after its first paint still gets the intro,
 // and LATE_MOUNT_MS skips it when the visitor has already waited on a blank page. It runs once
@@ -85,7 +85,7 @@ function makeStage(root) {
     // The shared element: from the name at rest to the header's "Arihant", aligned left edge
     // to left edge (both sit on the page's left edge, so the flight is mostly a rise) and top to
     // top at the target's size (both at line-height 1). The name is Montserrat and the wordmark
-    // Fraunces: the name flies at full opacity and the two swap in one frame on landing.
+    // --font-wordmark: the name flies at full opacity and the two swap in one frame on landing.
     flight() {
       const target = wordmark();
       if (!target) { geo = null; return null; }

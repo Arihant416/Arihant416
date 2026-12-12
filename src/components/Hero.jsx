@@ -57,10 +57,11 @@ export default function Hero() {
             the one solid action keeps its real cobalt. */}
         <div className="hero-copy">
           {/* No reveal on the headline: it must paint with the first frame (LCP). */}
-          <h1 className="hero-title">I build the platform behind 200+ production APIs.</h1>
+          <h1 className="hero-title">I build and run the backend platform behind 200+ KYC verification APIs.</h1>
 
           <p className="hero-lede">
-            At Perfios, I build health-aware routing, Redis-backed session handling and deployment tooling for TotalKYC.
+            Identity, tax, utility and business checks for financial institutions. A shared egress framework with
+            health-checked failover, adopted by 120+ APIs. Redis sessions, multi-region CI/CD.
           </p>
 
           {/* The name is in the header (the wordmark), so the byline starts with the role. */}

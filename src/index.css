@@ -104,6 +104,9 @@
   --font-code: 'Geist Mono', 'Geist Mono Fallback', ui-monospace, 'SFMono-Regular', Menlo, monospace;
   --font-display: var(--font-serif);
   --font-preloader: 'Montserrat', 'Geist Fallback', system-ui, sans-serif;
+  /* The header wordmark's face. Swap this one line to change it (a new face also needs its
+     @font-face above and a preload in index.html). */
+  --font-wordmark: var(--font-preloader);
 
   /* Legacy names still read by Beyond Work and older rules */
   --bg-card: var(--surface);
