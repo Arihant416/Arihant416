@@ -1,22 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { FaGithub, FaInstagram, FaLinkedinIn, FaXTwitter } from 'react-icons/fa6';
 import { FiArrowRight, FiArrowUp, FiArrowUpRight, FiCheck, FiCopy } from 'react-icons/fi';
+import { EMAIL, OFF_THE_CLOCK, PLACE, RESUME, SOCIALS as LINKS } from '../data/contact';
 import AppLink from './AppLink';
 
-const EMAIL = 'arihantjain416@gmail.com';
-
-const RESUME = 'https://arihant416.github.io/resume/index.pdf';
-
-const SOCIALS = [
-  { label: 'LinkedIn', href: 'https://linkedin.com/in/arihant416', Icon: FaLinkedinIn },
-  { label: 'GitHub', href: 'https://github.com/Arihant416', Icon: FaGithub },
-  { label: 'X', href: 'https://x.com/Arihant2302', Icon: FaXTwitter },
-  {
-    label: 'Instagram',
-    href: 'https://instagram.com/arihantsings',
-    Icon: FaInstagram,
-  },
-];
+const ICONS = { LinkedIn: FaLinkedinIn, GitHub: FaGithub, X: FaXTwitter, Instagram: FaInstagram };
+const SOCIALS = LINKS.map((link) => ({ ...link, Icon: ICONS[link.label] }));
 
 const delhiTime = () => new Intl.DateTimeFormat('en-IN', {
   hour: '2-digit',
@@ -90,7 +79,7 @@ export default function Footer() {
               <span className="sr-only" aria-live="polite">{copied ? 'Email address copied' : ''}</span>
               <span className="foot-where">
                 <IndiaFlag />
-                New Delhi · IST · it's {time}
+                {PLACE} · it's {time}
               </span>
             </div>
           </div>
@@ -119,7 +108,7 @@ export default function Footer() {
           </nav>
 
           <p className="foot-off">
-            Off the clock: Haikyu!!, Bleach, and a lot of alt-rock (Creed, Linkin Park, Radiohead, Nirvana).{' '}
+            {OFF_THE_CLOCK}{' '}
             <AppLink to="/beyond-work" className="ink-link">
               Beyond work
               <FiArrowRight aria-hidden="true" />

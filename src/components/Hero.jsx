@@ -1,15 +1,10 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { FiArrowDownRight, FiArrowUpRight } from 'react-icons/fi';
 import { workExperience } from '../data/experience';
+import { byline, facts, headline, lede } from '../data/hero';
 import { pourStore, surfacePassesAt, usePour } from '../pour/pourStore';
 import { riseProps } from '../pour/rise';
 import EgressStory from './EgressStory';
-
-const facts = [
-  { value: '7M+', label: 'daily requests' },
-  { value: '99.9%+', label: 'platform availability' },
-  { value: '55%', label: 'lower vendor spend across 12 flagship APIs' },
-];
 
 // The lead story: the built item placed in the opening (the shared egress framework).
 const lead = workExperience
@@ -57,17 +52,12 @@ export default function Hero() {
             the one solid action keeps its real cobalt. */}
         <div className="hero-copy">
           {/* No reveal on the headline: it must paint with the first frame (LCP). */}
-          <h1 className="hero-title">I build and run the infrastructure behind 200+ KYC APIs.</h1>
+          <h1 className="hero-title">{headline}</h1>
 
-          <p className="hero-lede">
-            At Perfios, I build the systems that keep identity checks running for financial institutions, from a
-            shared egress framework adopted by 120+ APIs to distributed sessions and multi-region deployments.
-          </p>
+          <p className="hero-lede">{lede}</p>
 
           {/* The name is in the header (the wordmark), so the byline starts with the role. */}
-          <p className="hero-byline">
-            Senior Backend Engineer, New Delhi
-          </p>
+          <p className="hero-byline">{byline}</p>
 
           <p ref={r.ctas.ref} className={`hero-actions ${r.ctas.className}`} style={r.ctas.style}>
             <a href="#platform" className="act act--primary">
