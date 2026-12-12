@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { useTheme } from '../context/ThemeContext';
 import Tide, { DRAIN_MS, dropLength } from './tideEngine';
 import { SESSION_KEY, pourStore, tideAllowed, usePour } from './pourStore';
+import { guardCover } from './coverGuard';
 import './pour.css';
 
 // Owns the one canvas (the Pour Drop preloader, then the live tide), the preloader's name and
@@ -10,9 +11,11 @@ import './pour.css';
 
 // Preloader timing budget (ms). It takes its time on purpose (the drop at half speed, the
 // handoff at 0.75: tideEngine DROP_PACE, HANDOFF_PACE): a cached visit runs ~4.2 s (the drop
-// and the note 2.96 s, the handoff 1.2 s), and the page is fully uncovered within 4.8 s of
-// first paint even if loading signals lag. It runs once per session, and any key, click,
-// wheel or touch hurries it straight into the handoff.
+// and the note 2.96 s, the handoff 1.2 s), and the page is fully uncovered within 4.8 s of the
+// page mounting even if loading signals lag. The budget counts from mount, not first paint: a
+// slow phone that mounts React a few hundred ms after its first paint still gets the intro,
+// and LATE_MOUNT_MS skips it when the visitor has already waited on a blank page. It runs once
+// per session; any click, wheel, touch or key hurries it into the handoff, and Escape ends it.
 const BUDGET_MS = 4800;
 const BEAT_MS = 80;
 const FONT_GATE_MS = 250; // the letters wait this long at most for the preloader's face (Montserrat, preloaded)
@@ -81,7 +84,7 @@ function makeStage(root) {
     // The shared element: from the name at rest to the header's "Arihant", aligned left edge
     // to left edge (both sit on the page's left edge, so the flight is mostly a rise) and top to
     // top at the target's size (both at line-height 1). The name is Montserrat and the wordmark
-    // Fraunces, so over the last stretch of the flight one crossfades into the other.
+    // Fraunces: the name flies at full opacity and the two swap in one frame on landing.
     flight() {
       const target = wordmark();
       if (!target) { geo = null; return null; }
@@ -91,12 +94,14 @@ function makeStage(root) {
       // and the centred layout must not re-centre it (or move the note) under the transform.
       name.style.width = `${from.width}px`;
       const toSize = parseFloat(getComputedStyle(target).fontSize) || 18;
-      geo = { dx: to.left - from.left, dy: to.top - from.top, s: toSize / size, first: target, rest: target.parentElement?.querySelector('.pd-brand-rest') };
+      geo = { dx: to.left - from.left, dy: to.top - from.top, s: toSize / size };
       return geo;
     },
     render(state) {
       if (state.done) {
         root.style.visibility = 'hidden';
+        // The swap: the name has reached the wordmark's place, and the overlay and the
+        // wordmark trade places in this one frame. "Jain" then fades in (nav.css).
         const first = wordmark();
         first?.closest('.pd-brand')?.removeAttribute('data-awaiting'); // same frame as the overlay hides
         if (first) { first.style.visibility = ''; first.style.opacity = ''; }
@@ -120,13 +125,9 @@ function makeStage(root) {
         note.style.transform = `translate3d(0, ${((1 - state.note) * 6).toFixed(2)}px, 0)`;
       }
       if (state.flight != null && geo) {
-        const { up, across, rest, swap } = state.flight;
+        const { up, across } = state.flight;
         const s = 1 + (geo.s - 1) * up;
         name.style.transform = `translate3d(${(geo.dx * across).toFixed(2)}px, ${(geo.dy * up).toFixed(2)}px, 0) scale(${s.toFixed(4)})`;
-        name.style.opacity = (1 - swap).toFixed(3);
-        geo.first.style.visibility = swap > 0 ? 'visible' : '';
-        geo.first.style.opacity = swap.toFixed(3);
-        if (geo.rest) geo.rest.style.opacity = rest.toFixed(3);
       }
     },
   };
@@ -155,11 +156,13 @@ export default function PourTide() {
 
     const touch = window.matchMedia('(pointer: coarse)').matches;
     const timers = [];
+    const disposers = [];
     let introTimer = 0;
     let layoutFrame = 0;
     let tide;
 
-    const hurry = () => tide?.hurry(false);
+    // Escape ends the intro at once; anything else starts the handoff.
+    const hurry = (event) => tide?.hurry(event.type === 'keydown' && event.key === 'Escape');
     const hurryEvents = ['wheel', 'touchmove', 'keydown', 'pointerdown'];
     const removeHurry = () => hurryEvents.forEach((type) => window.removeEventListener(type, hurry));
     const goStill = () => setAllowed(false); // unmounts the canvas; the cleanup below tears down
@@ -180,9 +183,11 @@ export default function PourTide() {
           pourStore.set({ intro: 'draining', drain: { t0: performance.now(), ms, fromY, toY, passAt } });
         },
         onLanded: () => pourStore.set({ landed: true }),
-        onIntroDone: () => {
+        onIntroDone: ({ instant } = {}) => {
           removeHurry();
-          introTimer = window.setTimeout(() => pourStore.set({ intro: 'done', landed: true }), BEAT_MS);
+          // Ended at once (Escape, a failsafe): the page is simply there, with no staged rise.
+          if (instant) pourStore.set({ intro: 'done', landed: true, drain: null });
+          else introTimer = window.setTimeout(() => pourStore.set({ intro: 'done', landed: true }), BEAT_MS);
         },
       });
     } catch {
@@ -197,10 +202,9 @@ export default function PourTide() {
     tide.measure();
     pourStore.set({ live: true });
 
-    // --- preloader: once per session, honest progress, hard 2.6 s budget --------------
+    // --- preloader: once per session, honest progress, hard budget from mount ---------
     const now = performance.now();
-    const firstPaint = performance.getEntriesByType?.('paint').find((e) => e.name === 'first-paint')?.startTime;
-    const budget = BUDGET_MS - (firstPaint != null ? Math.max(0, now - firstPaint) : 0);
+    const budget = BUDGET_MS;
     const stageRoot = dropRef.current;
     const runPreloader = pourStore.planned && pourStore.get().intro === 'pending' && now < LATE_MOUNT_MS && stageRoot
       && document.visibilityState === 'visible' && budget >= DRAIN_MS + BEAT_MS + FONT_GATE_MS + dropLength(NAME.length);
@@ -208,6 +212,8 @@ export default function PourTide() {
     if (runPreloader) {
       try { sessionStorage.setItem(SESSION_KEY, '1'); } catch { /* storage blocked */ }
       hurryEvents.forEach((type) => window.addEventListener(type, hurry, { passive: true }));
+      // A tap that lands on the cover never reaches the page under it (coverGuard.js).
+      disposers.push(guardCover(window, () => tide.mode !== 'live'));
 
       tide.startPreload({ budgetMs: budget, stage: makeStage(stageRoot) });
 
@@ -263,6 +269,7 @@ export default function PourTide() {
     // already marked done by the first cleanup, so `npm run dev` shows no preloader.
     return () => {
       removeHurry();
+      disposers.forEach((dispose) => dispose());
       timers.forEach(window.clearTimeout);
       window.clearTimeout(introTimer);
       window.cancelAnimationFrame(layoutFrame);

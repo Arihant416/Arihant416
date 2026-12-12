@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { FiArrowDown, FiArrowLeft, FiArrowUpRight, FiMoon, FiSearch, FiSun } from 'react-icons/fi';
 import { useTheme } from '../context/ThemeContext';
 import { favorites, filmNotes, nowNotes, watchArchive } from '../data/beyondWork';
@@ -149,24 +149,6 @@ export default function BeyondWork() {
   useLayoutEffect(() => {
     const target = document.getElementById(window.location.hash.slice(1));
     target?.scrollIntoView({ behavior: 'instant' });
-  }, []);
-
-  useEffect(() => {
-    const previousTitle = document.title;
-    const description = document.querySelector('meta[name="description"]');
-    const canonical = document.querySelector('link[rel="canonical"]');
-    const previousDescription = description?.getAttribute('content');
-    const previousCanonical = canonical?.getAttribute('href');
-
-    document.title = 'Beyond Work | Arihant Jain';
-    description?.setAttribute('content', 'The stories, anime, music, and everyday life Arihant Jain returns to away from backend engineering.');
-    canonical?.setAttribute('href', 'https://arihant416.vercel.app/beyond-work');
-
-    return () => {
-      document.title = previousTitle;
-      if (previousDescription) description?.setAttribute('content', previousDescription);
-      if (previousCanonical) canonical?.setAttribute('href', previousCanonical);
-    };
   }, []);
 
   return (

@@ -68,12 +68,10 @@
 }
 
 /* The preloader covers everything, header included, and takes the clicks meant for a page the
-   visitor cannot see yet (any click, key, wheel or touch hurries it along). */
+   visitor cannot see yet, through the handoff too (any click, key, wheel or touch hurries it
+   along; coverGuard.js drops the click that a tap on the cover would send to the page). */
 .pour-tide:is([data-mode='preload'], [data-mode='drain']) {
   z-index: 200;
-}
-
-.pour-tide[data-mode='preload'] {
   pointer-events: auto;
 }
 

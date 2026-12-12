@@ -53,7 +53,8 @@ export default function Hero() {
     return {
       ref: refs[key],
       className: `rise ${shown ? 'is-shown' : ''}`,
-      style: shown && delays ? { transitionDelay: `${delays[key]}ms` } : undefined,
+      // No drain (the intro ended at once, on Escape): no staged delays either.
+      style: shown && delays && drain ? { transitionDelay: `${delays[key]}ms` } : undefined,
     };
   };
   const r = Object.fromEntries(KEYS.map((key) => [key, rise(key)]));

@@ -12,6 +12,7 @@ import Footer from './components/Footer';
 import PourTide from './pour/PourTide';
 import FocusRing from './pour/FocusRing';
 import { hashTarget } from './lib/hashTarget';
+import { applyHead, routeFor } from './routes';
 import './pour/page.css';
 
 const BeyondWork = lazy(() => import('./components/BeyondWork'));
@@ -34,6 +35,12 @@ export default function App() {
     // Only on first render of the home page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Each route's title, description, canonical and social tags (src/routes.js), on every
+  // navigation: a direct visit, an in-app link, back and forward all end on the right head.
+  useEffect(() => {
+    applyHead(document, routeFor(pathname));
+  }, [pathname]);
 
   useEffect(() => {
     const updatePathname = () => setPathname(getPathname());
