@@ -1486,10 +1486,10 @@
   .foot-off { grid-column: 4 / 9; }
 }
 
-/* Tablet: the Elsewhere column is narrow, so the four names sit two by two instead of leaving
+/* Tablet (700 to 999 px): the Elsewhere column is narrow, so the four names sit two by two instead of leaving
    Instagram alone on a second line (Astra P3-02). Phones and large screens keep one row. */
-@media (min-width: 700px) and (max-width: 1199px) {
-  .socials {
+@media (min-width: 700px) and (max-width: 999px) {
+  .foot .socials {
     display: grid;
     grid-template-columns: repeat(2, max-content);
   }
