@@ -6,8 +6,8 @@ export const headline = 'I build and run the infrastructure behind 200+ KYC APIs
 // once, in Selected work.
 export const lede = 'At Perfios, I own the full lifecycle of these APIs, from design to deployment and on-call, keeping identity checks running for financial institutions.';
 
-// The hiring signal (Arihant, Dec 12: "find ways to mention hire me"). Links to the contact card.
-export const status = 'Open to senior backend roles';
+// The hiring signal (Arihant, Dec 12: "find ways to mention hire me"; "backend+platform roles"). Links to the contact card.
+export const status = 'Open to backend + platform roles';
 
 // The name is in the header (the wordmark), so the byline starts with the role.
 export const byline = 'Senior Backend Engineer, New Delhi';
