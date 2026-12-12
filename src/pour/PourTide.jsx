@@ -8,15 +8,17 @@ import './pour.css';
 // note, their inputs and their lifetime. The engine draws and keeps time; this component wires
 // it to the page and hands it a `stage` that measures and moves the DOM name.
 
-// Preloader timing budget (ms). The page is fully uncovered within 2.6 s of first paint even
-// if loading signals lag (cached visits finish in ~2.3 s: the drop 1.32 s, the handoff 0.9 s).
-// Any key, click, wheel or touch hurries it straight into the handoff.
-const BUDGET_MS = 2600;
+// Preloader timing budget (ms). It takes its time on purpose (the drop at half speed, the
+// handoff at 0.75: tideEngine DROP_PACE, HANDOFF_PACE): a cached visit runs ~4.2 s (the drop
+// and the note 2.96 s, the handoff 1.2 s), and the page is fully uncovered within 4.8 s of
+// first paint even if loading signals lag. It runs once per session, and any key, click,
+// wheel or touch hurries it straight into the handoff.
+const BUDGET_MS = 4800;
 const BEAT_MS = 80;
-const FONT_GATE_MS = 250; // the letters wait this long at most for the display face
+const FONT_GATE_MS = 250; // the letters wait this long at most for the preloader's face (Montserrat, preloaded)
 const LATE_MOUNT_MS = 3000; // the visitor already waited on a blank page: don't add a preloader
 const NAME = 'Arihant';
-const NOTE = 'Backend Engineer';
+const NOTE = 'Backend and Platform Engineer';
 
 function readColors(el) {
   const s = getComputedStyle(el);
@@ -24,7 +26,6 @@ function readColors(el) {
   return {
     paper: v('--bg'),
     ink: v('--pour-ink'),
-    cover: v('--pour-cover') || v('--pour-ink'),
     meniscus: v('--pour-meniscus'),
   };
 }
@@ -36,18 +37,41 @@ function makeStage(root) {
   const letters = [...root.querySelectorAll('.pour-drop-name > [data-letter]')];
   const base = root.querySelector('.pour-drop-base');
   const note = root.querySelector('.pour-drop-note');
+  const block = root.querySelector('.pour-drop-block');
   let size = 0;
   let geo = null;
   let settled = false;
 
   const wordmark = () => document.querySelector('.pd-brand-first');
 
+  // Each letter is its own box (it falls on its own), which loses the font's kerning between
+  // neighbours. Put it back: the pair's advance as one run minus the two letters on their own,
+  // measured in the same face, as a margin on the second letter. The landed name then sets
+  // exactly like the word would.
+  const kern = () => {
+    const ctx = document.createElement('canvas').getContext('2d');
+    if (!ctx) return;
+    const cs = getComputedStyle(name);
+    ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    if ('fontKerning' in ctx) ctx.fontKerning = 'normal';
+    const w = (t) => ctx.measureText(t).width;
+    letters.forEach((el, i) => {
+      if (!i) return;
+      const a = letters[i - 1].textContent, b = el.textContent;
+      el.style.marginLeft = `${(w(a + b) - w(a) - w(b)).toFixed(2)}px`;
+    });
+  };
+
   return {
     layout() {
       size = parseFloat(getComputedStyle(name).fontSize) || 96;
+      kern();
+      const span = block.getBoundingClientRect();
       return {
         size,
         baseline: base.getBoundingClientRect().top,
+        left: span.left, // the hairline runs under the whole block: the name, the note's end
+        right: span.right,
         letters: letters.map((el) => {
           const r = el.getBoundingClientRect();
           return { x: r.left + r.width / 2 };
@@ -55,9 +79,9 @@ function makeStage(root) {
       };
     },
     // The shared element: from the name at rest to the header's "Arihant", aligned left edge
-    // to left edge and top to top at the target's size (both set at line-height 1 in the same
-    // face, so their baselines then coincide). Optical size and weight travel with it, so the
-    // last frame matches the wordmark it hands over to.
+    // to left edge (both sit on the page's left edge, so the flight is mostly a rise) and top to
+    // top at the target's size (both at line-height 1). The name is Montserrat and the wordmark
+    // Fraunces, so over the last stretch of the flight one crossfades into the other.
     flight() {
       const target = wordmark();
       if (!target) { geo = null; return null; }
@@ -67,14 +91,15 @@ function makeStage(root) {
       // and the centred layout must not re-centre it (or move the note) under the transform.
       name.style.width = `${from.width}px`;
       const toSize = parseFloat(getComputedStyle(target).fontSize) || 18;
-      const toWeight = parseFloat(getComputedStyle(target).fontWeight) || 500;
-      geo = { dx: to.left - from.left, dy: to.top - from.top, s: toSize / size, fromOpsz: Math.min(144, size), toOpsz: toSize, toWeight, rest: target.parentElement?.querySelector('.pd-brand-rest') };
+      geo = { dx: to.left - from.left, dy: to.top - from.top, s: toSize / size, first: target, rest: target.parentElement?.querySelector('.pd-brand-rest') };
       return geo;
     },
     render(state) {
       if (state.done) {
         root.style.visibility = 'hidden';
-        wordmark()?.closest('.pd-brand')?.removeAttribute('data-awaiting'); // same frame as the overlay hides
+        const first = wordmark();
+        first?.closest('.pd-brand')?.removeAttribute('data-awaiting'); // same frame as the overlay hides
+        if (first) { first.style.visibility = ''; first.style.opacity = ''; }
         const rest = document.querySelector('.pd-brand-rest');
         if (rest) rest.style.opacity = '';
         return;
@@ -95,11 +120,13 @@ function makeStage(root) {
         note.style.transform = `translate3d(0, ${((1 - state.note) * 6).toFixed(2)}px, 0)`;
       }
       if (state.flight != null && geo) {
-        const { up, across, rest } = state.flight;
+        const { up, across, rest, swap } = state.flight;
         const s = 1 + (geo.s - 1) * up;
         name.style.transform = `translate3d(${(geo.dx * across).toFixed(2)}px, ${(geo.dy * up).toFixed(2)}px, 0) scale(${s.toFixed(4)})`;
+        name.style.opacity = (1 - swap).toFixed(3);
+        geo.first.style.visibility = swap > 0 ? 'visible' : '';
+        geo.first.style.opacity = swap.toFixed(3);
         if (geo.rest) geo.rest.style.opacity = rest.toFixed(3);
-        name.style.fontVariationSettings = `'opsz' ${(geo.fromOpsz + (geo.toOpsz - geo.fromOpsz) * up).toFixed(1)}, 'wght' ${(400 + (geo.toWeight - 400) * up).toFixed(0)}`;
       }
     },
   };
@@ -189,7 +216,7 @@ export default function PourTide() {
       const size = parseFloat(getComputedStyle(stageRoot.querySelector('.pour-drop-name')).fontSize) || 96;
       const gate = window.setTimeout(() => tide.beginDrop(), FONT_GATE_MS);
       timers.push(gate);
-      document.fonts?.load(`400 ${size}px Fraunces`).then(() => {
+      document.fonts?.load(`500 ${size}px Montserrat`).then(() => {
         window.clearTimeout(gate);
         tide.beginDrop();
       }, () => {});
@@ -272,11 +299,15 @@ export default function PourTide() {
       {allowed && <canvas ref={canvasRef} className="pour-tide" data-mode="live" aria-hidden="true" role="presentation" />}
       {showDrop && (
         <div ref={dropRef} className="pour-drop" aria-hidden="true">
-          <p className="pour-drop-name">
-            {[...NAME].map((ch, i) => <span key={i} data-letter="">{ch}</span>)}
-            <span className="pour-drop-base" />
-          </p>
-          <p className="pour-drop-note">{NOTE}</p>
+          <div className="pour-drop-stage">
+            <div className="pour-drop-block">
+              <p className="pour-drop-name">
+                {[...NAME].map((ch, i) => <span key={i} data-letter="">{ch}</span>)}
+                <span className="pour-drop-base" />
+              </p>
+              <p className="pour-drop-note">{NOTE}</p>
+            </div>
+          </div>
         </div>
       )}
     </>

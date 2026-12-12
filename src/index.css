@@ -33,6 +33,15 @@
   src: url('/fonts/geist-mono-latin-wght.woff2') format('woff2');
 }
 
+/* The preloader's face (Pour Drop's refined drop): Montserrat, 10.7 KB, letters and space only. */
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: block; /* the letters wait for it anyway (PourTide.jsx font gate) */
+  src: url('/fonts/montserrat-preloader-wght.woff2') format('woff2');
+}
+
 /* Metric-matched fallbacks: the swap to the web font moves nothing. size-adjust is the
    ratio of the English-weighted average lowercase advance (web font / local font);
    ascent and descent are the web font's, divided by that ratio. */
@@ -94,6 +103,7 @@
   --font-sans: 'Geist', 'Geist Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-code: 'Geist Mono', 'Geist Mono Fallback', ui-monospace, 'SFMono-Regular', Menlo, monospace;
   --font-display: var(--font-serif);
+  --font-preloader: 'Montserrat', 'Geist Fallback', system-ui, sans-serif;
 
   /* Legacy names still read by Beyond Work and older rules */
   --bg-card: var(--surface);

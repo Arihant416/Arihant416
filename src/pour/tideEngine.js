@@ -1,5 +1,5 @@
-// Pour Drop: one canvas that is first the preloader (the letters of the name drop into a pool
-// of ink) and then, without being swapped for anything, the ink behind the page (its level
+// Pour Drop: one canvas that is first the preloader (the letters of the name drop, one by one,
+// onto a hairline) and then, without being swapped for anything, the ink behind the page (its level
 // follows how far down the page you are). The live ink is full strength: the page's text is
 // colour-encoded and blended with mix-blend-mode: difference (pour.css), so it reads normally
 // on paper and inverts where the ink is. Plain Canvas 2D, no React inside.
@@ -15,14 +15,19 @@
 // moves but the slow wave. Its curve is eased (progress^2.5), so for most of the page the
 // surface stays in the lower part of the screen, where the unread page waits under the ink.
 //
-// Night: the live ink is a light paper tone, so text really inverts. The preloader's pool is a
-// dark graphite instead (--pour-cover), and it turns into the live ink only in the last part
-// of the drain, when the ink is a band at the foot of the screen.
+// The preloader draws no pool: paper, and a hairline just under the name's baseline that draws
+// in from the name's left edge. Each letter lands on it with a small dip and sends a ripple
+// along it. In the handoff the hairline stretches to the full width and sinks to the live
+// level while the ink rises from below the screen to meet it, so the ink is only ever a band
+// at the foot of the screen (at night, where the live ink is light, that matters: no flash).
+//
+// Pace: the drop plays at half speed and the handoff at 0.75 (DROP_PACE, HANDOFF_PACE): the
+// name takes its time. Any key, click, wheel or touch still hurries it into the handoff.
 //
 // Motion Prompt #019 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#019
 //   Liquid transition: the handoff. A liquid front moves on a quadratic ease-in-out and its edge
-//   waves with 13 px and 8 px sines that are strongest midway. Here the front is the ink's own
-//   surface draining from where the drop left it to the live level, edge sines at half strength.
+//   waves with 13 px and 8 px sines that are strongest midway. Here the front is the hairline
+//   sinking from the name to the live level (and the ink rising to it), edge sines at half strength.
 // Motion Prompt #165 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#165
 //   Animated shape divider: the tide's surface, the pack's front wave (two sines running in
 //   opposite directions) at 0.7 of its height. The pack's 0.45 back wave is not used.
@@ -39,51 +44,51 @@ const eOut = (x) => 1 - Math.pow(1 - x, 3); // cubic out: settles, the note
 const ease = (current, target, dtMs, tauMs) => current + (target - current) * (1 - Math.exp(-dtMs / tauMs));
 const rgb = (hex) => { const h = hex.replace('#', ''); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); };
 const rgba = (hex, a) => `rgba(${rgb(hex).join(',')},${a})`;
-const mixHex = (a, b, t) => {
-  if (t <= 0 || a === b) return a;
-  if (t >= 1) return b;
-  const A = rgb(a), B = rgb(b);
-  return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], t))).join(',')})`;
-};
-// The cover turns into the live ink over this stretch of the drain's (eased) progress: by then
-// the ink is a band at the foot of the screen, so a light live ink never fills the screen.
-const COVER_TO_INK = [0.62, 1];
 
 // --- #165 surface ---------------------------------------------------------------------
 const WAVE_CYCLE = 9.4;
 const WAVE_K = 0.7;
 const front = (x, a) => WAVE_K * (9 * Math.sin((TAU * x) / 300 - a) + 3.5 * Math.sin((TAU * x) / 110 + 2 * a + 0.5));
 
+// --- Pace ------------------------------------------------------------------------------
+// Every duration below is written at full speed and slowed here: the drop at half speed, the
+// handoff at 0.75. Change these two numbers to retime the whole preloader.
+export const DROP_PACE = 0.5;
+export const HANDOFF_PACE = 0.75;
+const slow = (ms, pace) => Math.round(ms / pace);
+
 // --- The drop (all times in ms from the moment the letters start) -----------------------
 export const DROP = {
   first: 0, // the first letter leaves at once (the font gate already waited)
-  stagger: 85, // between letters
-  fall: 380, // gravity: distance grows with t², so the letter arrives at its fastest
-  settle: 180, // a small dip into the ink and back, ease-out
+  stagger: slow(85, DROP_PACE), // between letters
+  fall: slow(380, DROP_PACE), // gravity: distance grows with t², so the letter arrives at its fastest
+  settle: slow(180, DROP_PACE), // a small dip into the hairline and back, ease-out
   dip: 0.03, // of the name size
-  rise: 0.048, // the level rises this much (of the name size) with each landing
-  noteGap: 30, // after the last landing
-  noteMs: 280,
-  hold: 120, // a beat to read the note before the handoff may start
+  noteGap: slow(30, DROP_PACE), // after the last landing
+  noteMs: slow(280, DROP_PACE),
+  hold: slow(280, DROP_PACE), // a beat to read the note before the handoff may start
 };
 const FALL_FROM = 0.3; // of the viewport height above the letter's place
-const POOL_AT = 0.06; // the pool's surface at the start: this far (of the name size) below the baseline
-const POOL_CALM = 0.35; // the pool's own wave, smaller than the live tide's
-const RIPPLE = { amp: 0.034, speed: 0.34, decay: 420, width: 26, wavelength: 9 }; // amp of size; px/ms; ms; px; px
+const LINE_AT = 0.05; // the hairline: this far (of the name size) below the baseline
+const LINE_IN = slow(380, DROP_PACE); // the hairline draws in from the name's left edge
+const LINE_ALPHA = 0.42; // of the ink colour: a hairline, not a rule
+const LINE_CALM = 0.12; // the hairline's own wave: barely there
+const RIPPLE = { amp: 0.05, speed: 0.34 * DROP_PACE, decay: slow(420, DROP_PACE), dimple: slow(110, DROP_PACE), width: 26, wavelength: 9 }; // amp of size; px/ms; ms; ms; px; px
 
 export const dropLength = (letters) => DROP.first + DROP.stagger * Math.max(0, letters - 1) + DROP.fall
   + DROP.noteGap + DROP.noteMs + DROP.hold;
 
 // --- #019 handoff ---------------------------------------------------------------------
-export const DRAIN_MS = 900;
+export const DRAIN_MS = slow(900, HANDOFF_PACE);
 const EDGE_K = 0.5;
 const edge019 = (x, u, set) => 13 * Math.sin(x * 0.021 + u * 3 + set) + 8 * Math.sin(x * 0.05 + u * 4.3);
-const FLIGHT_MS = 700; // the name into the header wordmark, cubic in-out
-const NOTE_OUT_MS = 160;
+const FLIGHT_MS = slow(700, HANDOFF_PACE); // the name into the header wordmark, cubic in-out
+const NOTE_OUT_MS = slow(160, HANDOFF_PACE);
+const INK_RISE = [0.3, 1]; // of the handoff: the ink rises from below the screen to the live level
 // The paper above the ink is revealed top-down, a soft front sweeping from the top of the
 // screen to its foot over this window, so the header, then the claim, then each item below
 // arrive in reading order with the ink, never all at once.
-export const REVEAL = [260, DRAIN_MS];
+export const REVEAL = [slow(260, HANDOFF_PACE), DRAIN_MS];
 const FEATHER = 90; // px: the reveal front's soft edge
 const inverseEIOs = (v) => (v < 0.5 ? Math.sqrt(v / 2) : 1 - Math.sqrt(2 * (1 - v)) / 2);
 
@@ -152,8 +157,8 @@ export default class Tide {
   }
 
   // ---- preloader ----------------------------------------------------------------------
-  // The first frame: paper and a calm pool where the name will stand. The letters wait for
-  // beginDrop() (the page calls it once the display face is ready, or a short gate expires).
+  // The first frame: plain paper (the hairline starts drawing in on the next). The letters wait
+  // for beginDrop() (the page calls it once the display face is ready, or a short gate expires).
   startPreload({ budgetMs, stage }) {
     const now = performance.now();
     this.mode = 'preload';
@@ -165,11 +170,10 @@ export default class Tide {
       cap: now + budgetMs - DRAIN_MS, // the handoff starts by then, whatever happens
       layout,
       dropAt: null,
-      level: layout ? layout.baseline + POOL_AT * layout.size : this.vh * 0.6,
+      level: layout ? layout.baseline + LINE_AT * layout.size : this.vh * 0.6,
       landed: 0,
       ripples: [],
     };
-    this.pre.levelTarget = this.pre.level;
     this.cv.dataset.mode = 'preload';
     this.drawNow(); // the very first painted frame is already the preloader: no flash of page
     this.wake();
@@ -182,7 +186,7 @@ export default class Tide {
     const layout = this.stage?.layout() || pre.layout;
     if (layout) {
       pre.layout = layout;
-      pre.level = pre.levelTarget = layout.baseline + POOL_AT * layout.size;
+      pre.level = layout.baseline + LINE_AT * layout.size;
     }
     pre.dropAt = performance.now();
     this.wake();
@@ -203,18 +207,18 @@ export default class Tide {
   beginDrain(now) {
     const pre = this.pre;
     const fromY = pre ? pre.level : this.vh;
+    const L = pre?.layout;
     this.mode = 'drain';
-    this.drain = { start: now, fromY, noteFrom: pre?.noteShown ?? 0, flight: this.stage?.flight?.() || null };
+    this.drain = {
+      start: now, fromY, x0: L ? L.left : 0, x1: L ? L.right : 0,
+      noteFrom: pre?.noteShown ?? 0, flight: this.stage?.flight?.() || null,
+    };
     this.cv.dataset.mode = 'drain';
     const toY = this.liveY();
     const H = this.H || this.vh;
-    // When a page y (viewport px) is uncovered: the reveal front has passed it and so has the
-    // draining surface. The hero uses it to rise each item as it is uncovered.
-    const passAt = (y) => {
-      const byFront = REVEAL[0] + inverseEIOs(clamp01((y + FEATHER) / (H + 2 * FEATHER))) * (REVEAL[1] - REVEAL[0]);
-      const bySurface = y <= fromY ? 0 : inverseEIOs(clamp01((y - fromY) / Math.max(1, toY - fromY))) * DRAIN_MS;
-      return Math.max(byFront, bySurface);
-    };
+    // When a page y (viewport px) is uncovered: the reveal front has passed it (there is no pool
+    // to drain any more). The hero uses it to rise each item as it is uncovered.
+    const passAt = (y) => REVEAL[0] + inverseEIOs(clamp01((y + FEATHER) / (H + 2 * FEATHER))) * (REVEAL[1] - REVEAL[0]);
     this.onDrainStart?.({ ms: DRAIN_MS, fromY, toY, passAt });
     this.wake();
   }
@@ -331,17 +335,15 @@ export default class Tide {
           if (s.landed) landed += 1;
           return s;
         });
-        // Each landing: a ripple from the letter's centre, and the level rises a little.
+        // Each landing sends a ripple along the hairline from the letter's centre.
         for (let i = pre.landed; i < landed; i += 1) {
           pre.ripples.push({ x: L.letters[i].x, at: pre.dropAt + DROP.first + DROP.stagger * i + DROP.fall });
-          pre.levelTarget -= DROP.rise * L.size;
         }
         pre.landed = landed;
         const lastLand = DROP.first + DROP.stagger * (n - 1) + DROP.fall;
         pre.noteShown = eOut(P(t, lastLand + DROP.noteGap, lastLand + DROP.noteGap + DROP.noteMs));
         pre.done = t >= dropLength(n);
       }
-      pre.level = ease(pre.level, pre.levelTarget, ms, 110);
       pre.ripples = pre.ripples.filter((r) => now - r.at < RIPPLE.decay * 4);
       // Honest: the handoff waits for the real signals (fonts, load) and for the name to be
       // read, but never past the cap.
@@ -375,7 +377,7 @@ export default class Tide {
 
   amp() { return this.calm; }
 
-  // Ripples on the pool's surface (px, positive is down).
+  // Ripples along the hairline (px, positive is down).
   ripple(x, now) {
     const L = this.pre?.layout;
     if (!L || !this.pre.ripples.length) return 0;
@@ -388,7 +390,7 @@ export default class Tide {
       const k = Math.exp(-t / RIPPLE.decay);
       const off = d - RIPPLE.speed * t;
       y += A * k * Math.exp(-((off / RIPPLE.width) ** 2)) * Math.cos(off / RIPPLE.wavelength);
-      y += A * 0.8 * Math.exp(-t / 110) * Math.exp(-((d / 22) ** 2)); // the dimple where it lands
+      y += A * 0.8 * Math.exp(-t / RIPPLE.dimple) * Math.exp(-((d / 22) ** 2)); // the dimple where it lands
     }
     return y;
   }
@@ -421,12 +423,23 @@ export default class Tide {
     for (let i = 1; i <= n; i++) ctx.lineTo(-4 + i * STEP, yAt(-4 + i * STEP));
   }
 
-  // The ink itself, used by every mode so the frame after the handoff is the frame before
+  // The preloader's hairline, from x0 to x1 (px), on the surface f.
+  hairline(x0, x1, f, alpha) {
+    if (x1 - x0 < 0.5 || alpha <= 0) return;
+    const { ctx } = this;
+    ctx.beginPath();
+    ctx.moveTo(x0, f(x0));
+    for (let x = x0 + STEP; x < x1; x += STEP) ctx.lineTo(x, f(x));
+    ctx.lineTo(x1, f(x1));
+    ctx.lineWidth = 1; ctx.strokeStyle = rgba(this.c.ink, alpha); ctx.stroke();
+  }
+
+  // The ink itself, used by the handoff and the live mode so the frame after the handoff is the frame before
   // it: one solid wave and a hairline meniscus.
-  inkBody(f, color = this.c.ink) {
+  inkBody(f) {
     const { ctx, c } = this;
     this.region(f, 1);
-    ctx.fillStyle = color; ctx.fill();
+    ctx.fillStyle = c.ink; ctx.fill();
     this.line((x) => f(x) + 2);
     ctx.lineWidth = 1.25; ctx.strokeStyle = c.meniscus; ctx.stroke();
   }
@@ -439,8 +452,12 @@ export default class Tide {
     if (this.mode === 'preload') {
       const pre = this.pre;
       const y = pre.level;
+      const L = pre.layout;
       ctx.fillStyle = this.c.paper; ctx.fillRect(0, 0, W, H);
-      this.inkBody((x) => y + POOL_CALM * front(x, a) + this.ripple(x, now), this.c.cover);
+      if (L) {
+        const x1 = lerp(L.left, L.right, eOut(P(now - pre.start, 0, LINE_IN)));
+        this.hairline(L.left, x1, (x) => y + LINE_CALM * front(x, a) + this.ripple(x, now), LINE_ALPHA);
+      }
       this.stage?.render({ letters: pre.dropAt != null ? pre.letters : null, note: pre.noteShown || 0 });
       return;
     }
@@ -449,10 +466,10 @@ export default class Tide {
       const d = this.drain;
       const u = now - d.start;
       const s = eIOs(clamp01(u / DRAIN_MS));
-      const y = lerp(d.fromY, this.liveY(), s);
-      const k = lerp(POOL_CALM, this.amp(), s);
+      const live = this.liveY();
+      const k = lerp(LINE_CALM, this.amp(), s);
       const e = EDGE_K * Math.sin(Math.PI * clamp01(s * 1.05));
-      const f = (x) => y + k * front(x, a) + e * edge019(x, u / 1000, 0);
+      const wave = (x) => k * front(x, a) + e * edge019(x, u / 1000, 0);
       ctx.clearRect(0, 0, W, H);
       // The paper above the surface is uncovered top-down by a soft front.
       const revealY = lerp(-FEATHER, H + FEATHER, eIOs(P(u, REVEAL[0], REVEAL[1])));
@@ -464,14 +481,20 @@ export default class Tide {
         ctx.rect(0, revealY, W, H - revealY);
         ctx.fillStyle = g; ctx.fill();
       }
-      this.inkBody(f, mixHex(this.c.cover, this.c.ink, P(s, COVER_TO_INK[0], COVER_TO_INK[1])));
+      // The ink rises from below the screen to the live level...
+      const r = eIOs(P(u, INK_RISE[0] * DRAIN_MS, DRAIN_MS));
+      if (r > 0) this.inkBody((x) => lerp(H + 40, live, r) + wave(x));
+      // ...and the hairline stretches to the full width and sinks to meet it, fading as it lands.
+      const yl = lerp(d.fromY, live, s);
+      this.hairline(lerp(d.x0, -4, s), lerp(d.x1, W + 4, s), (x) => yl + wave(x), LINE_ALPHA * (1 - P(s, 0.85, 1)));
       if (!d.landed) {
         const fl = clamp01(u / FLIGHT_MS);
         this.stage?.render({
           // One curved path: up (and smaller) on an ease-out, across on an ease-in-out, so the
           // name rises clear of the claim first and arrives in the wordmark in one gesture.
           // "Jain" fades in over the last 30%, so the wordmark completes on the landing frame.
-          flight: { up: eOut(fl), across: eIOc(fl), rest: P(fl, 0.7, 1) },
+          // The Montserrat name crossfades into the Fraunces wordmark over 0.6-0.9 of the flight.
+          flight: { up: eOut(fl), across: eIOc(fl), rest: P(fl, 0.7, 1), swap: P(fl, 0.6, 0.9) },
           note: d.noteFrom * (1 - P(u, 0, NOTE_OUT_MS)),
         });
       }
