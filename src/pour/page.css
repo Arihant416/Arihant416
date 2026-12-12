@@ -1430,6 +1430,19 @@
   .foot-cta:hover { opacity: 0.88; }
 }
 
+/* The copy note: quiet, muted, and only there for two seconds after the click. */
+.foot-copied {
+  color: var(--muted);
+  font-size: var(--t-small);
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.foot-copied[data-on] { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .foot-copied { transition: none; }
+}
+
 .foot-cols {
   display: grid;
   gap: 1.75rem;

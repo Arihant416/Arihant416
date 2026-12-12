@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FiArrowRight, FiArrowUp, FiArrowUpRight, FiMail } from 'react-icons/fi';
 import {
   CONTACT_DEK, CONTACT_TITLE, EMAIL_DOMAIN, EMAIL_SUBJECT, EMAIL_USER, OFF_THE_CLOCK, PLACE, RESUME, SOCIALS,
@@ -36,14 +36,33 @@ function useDelhiTime() {
 }
 
 // The address is joined only when someone asks for it (contact.js): a bot reading the page
-// finds no address, a visitor's click opens their mail app as a plain mailto link would.
-const openMail = () => {
-  const subject = encodeURIComponent(EMAIL_SUBJECT);
-  window.location.href = `mailto:${EMAIL_USER}@${EMAIL_DOMAIN}?subject=${subject}`;
-};
+// finds no address. The click opens the visitor's mail app as a plain mailto link would, and
+// also copies the address, for anyone whose machine has no mail app set up. A failed copy
+// stays silent: the mail app still opens.
+const mailAddress = () => `${EMAIL_USER}@${EMAIL_DOMAIN}`;
+
+const COPIED_MS = 2000;
+
+function useMailAction() {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const openMail = () => {
+    const address = mailAddress();
+    const done = () => {
+      setCopied(true);
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setCopied(false), COPIED_MS);
+    };
+    navigator.clipboard?.writeText(address).then(done, () => {});
+    window.location.href = `mailto:${address}?subject=${encodeURIComponent(EMAIL_SUBJECT)}`;
+  };
+  return { copied, openMail };
+}
 
 export default function Footer() {
   const time = useDelhiTime();
+  const { copied, openMail } = useMailAction();
 
   return (
     <footer className="site-footer" id="contact">
@@ -62,6 +81,10 @@ export default function Footer() {
                 Resume
                 <FiArrowUpRight aria-hidden="true" />
               </a>
+              {/* Always in the page, so screen readers hear the note when its text appears. */}
+              <span className="foot-copied" role="status" aria-live="polite" data-on={copied || undefined}>
+                {copied ? 'Address copied' : ''}
+              </span>
             </p>
           </header>
 
