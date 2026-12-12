@@ -11,23 +11,24 @@
 //   hidden, and the flying name takes its place on the same pixels (src/pour/PourTide.jsx).
 // No refraction, no droplet: the ink is the page's one bold element.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { FiArrowUpRight, FiFileText, FiMenu, FiMoon, FiSun, FiX } from 'react-icons/fi';
+import { FiFileText, FiMenu, FiMoon, FiSun, FiX } from 'react-icons/fi';
 import { useTheme } from '../context/ThemeContext';
 import AppLink from './AppLink';
 import { usePour } from '../pour/pourStore';
 import '../pour/nav.css';
 
 const NAV = [
-  { label: 'Platform', href: '#platform' },
+  { label: 'Work', href: '#platform' },
   { label: 'Projects', href: '#projects' },
   { label: 'Experience', href: '#experience' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'Recommendations', href: '#recommendations' },
-  { label: 'Contact', href: '#contact' },
   { label: 'Beyond work', href: '/beyond-work', isRoute: true },
+  { label: 'Contact', href: '#contact' },
 ];
 
-const SECTIONS = NAV.filter(({ isRoute }) => !isRoute).map(({ href }) => href.slice(1));
+// The spy tracks every section, in page order, so the marker never stays on Experience while
+// Skills or Recommendations is on screen; those have no nav entry, so the marker hides there.
+const SECTIONS = ['platform', 'projects', 'experience', 'skills', 'recommendations', 'contact'];
+const NAV_HREFS = new Set(NAV.filter(({ isRoute }) => !isRoute).map(({ href }) => href));
 const FLOAT_AT = 24; // px of scroll before the bar gathers into the pill
 // #150: the current item is the last section whose top has passed a line 40 px below the
 // reading area, which starts under the floating pill (8 px gap + 52 px bar).
@@ -69,7 +70,8 @@ function useScrollState() {
       });
       // Short last sections never reach the line: the bottom of the page counts as "there".
       if (y + window.innerHeight >= docHeight - 2 && tops.length) active = tops.length - 1;
-      const next = { floating: y > FLOAT_AT, active: active === null ? null : `#${SECTIONS[active]}` };
+      const href = active === null ? null : `#${SECTIONS[active]}`;
+      const next = { floating: y > FLOAT_AT, active: NAV_HREFS.has(href) ? href : null };
       setState((previous) => (
         previous.floating === next.floating && previous.active === next.active ? previous : next
       ));
@@ -193,8 +195,7 @@ export default function Header() {
           {NAV.map(({ label, href, isRoute }) => (
             isRoute ? (
               <AppLink key={href} to={href} className="pd-link pd-link--route">
-                <span>{label}</span>
-                <FiArrowUpRight aria-hidden="true" />
+                {label}
               </AppLink>
             ) : (
               <a key={href} href={href} className="pd-link" aria-current={active === href ? 'location' : undefined}>
@@ -240,8 +241,7 @@ export default function Header() {
               className="pd-sheet-link pd-sheet-link--route"
               onClick={closeAnd(() => focusHeading(() => document.querySelector('.bw-page h1')))}
             >
-              <span>{label}</span>
-              <FiArrowUpRight aria-hidden="true" />
+              {label}
             </AppLink>
           ) : (
             <a

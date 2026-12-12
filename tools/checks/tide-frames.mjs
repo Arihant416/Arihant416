@@ -38,7 +38,7 @@ const stage = {
 };
 
 const { default: Tide, DRAIN_MS, FLIGHT_MS, dropLength } = await import('../../src/pour/tideEngine.js');
-const BUDGET = 4800; // PourTide.jsx BUDGET_MS, counted from mount
+const BUDGET = 3400; // PourTide.jsx BUDGET_MS, counted from mount
 // PourTide.jsx runs the intro only if the whole of it fits the budget: the drop, the note, the
 // font gate (250 ms), the handoff and the closing beat (80 ms).
 assert.ok(BUDGET >= dropLength(7) + 250 + DRAIN_MS + 80, `the intro fits its budget (${dropLength(7) + 250 + DRAIN_MS + 80} of ${BUDGET} ms)`);

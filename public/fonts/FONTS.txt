@@ -4,9 +4,9 @@ fraunces-latin-opsz-wght.woff2   Fraunces, latin subset from @fontsource-variabl
                                  (fraunces-latin-opsz-normal.woff2), axes limited to opsz 9-144, wght 350-560
 geist-latin-wght.woff2           Geist, latin subset from @fontsource-variable/geist 5.3.1, wght limited to 400-650
 geist-mono-latin-wght.woff2      Geist Mono, latin subset from @fontsource-variable/geist-mono 5.3.1, wght limited to 400-600
-montserrat-preloader-wght.woff2  Montserrat, the preloader only: from @fontsource-variable/montserrat 5.3.1
-                                 (montserrat-latin-wght-normal.woff2), glyphs limited to A-Z, a-z and space
-                                 (fontTools.subset, kern kept), wght limited to 400-600
+space-grotesk-wordmark-wght.woff2  Space Grotesk, the preloader and the header wordmark: from
+                                   @fontsource-variable/space-grotesk 5.3.1 (space-grotesk-latin-wght-normal.woff2),
+                                   glyphs limited to A-Z, a-z and space (fontTools.subset, kern kept), wght limited to 400-600
 
 Axis ranges were limited with fontTools.varLib.instancer (instantiateVariableFont with axis ranges).
 None of these families declares a Reserved Font Name.

@@ -10,16 +10,16 @@ import './pour.css';
 // note, their inputs and their lifetime. The engine draws and keeps time; this component wires
 // it to the page and hands it a `stage` that measures and moves the DOM name.
 
-// Preloader timing budget (ms). It takes its time on purpose (the drop at half speed, the
-// handoff at 0.75: tideEngine DROP_PACE, HANDOFF_PACE): a cached visit runs ~4.2 s (the drop
-// and the note 2.96 s, the handoff 1.2 s), and the page is fully uncovered within 4.8 s of the
+// Preloader timing budget (ms). The drop runs at 1.15x and the handoff at 1.3x (tideEngine
+// DROP_PACE, HANDOFF_PACE): a cached visit runs ~2.0 s (the drop and the note 1.29 s, the
+// handoff 0.69 s), and the page is fully uncovered within 3.4 s of the
 // page mounting even if loading signals lag. The budget counts from mount, not first paint: a
 // slow phone that mounts React a few hundred ms after its first paint still gets the intro,
 // and LATE_MOUNT_MS skips it when the visitor has already waited on a blank page. It runs once
 // per session; any click, wheel, touch or key hurries it into the handoff, and Escape ends it.
-const BUDGET_MS = 4800;
+const BUDGET_MS = 3400;
 const BEAT_MS = 80;
-const FONT_GATE_MS = 250; // the letters wait this long at most for the preloader's face (Montserrat, preloaded)
+const FONT_GATE_MS = 250; // the letters wait this long at most for the preloader's face (Space Grotesk, preloaded)
 const LATE_MOUNT_MS = 3000; // the visitor already waited on a blank page: don't add a preloader
 const NAME = 'Arihant';
 const NOTE = 'Backend and Platform Engineer';
@@ -84,8 +84,8 @@ function makeStage(root) {
     },
     // The shared element: from the name at rest to the header's "Arihant", aligned left edge
     // to left edge (both sit on the page's left edge, so the flight is mostly a rise) and top to
-    // top at the target's size (both at line-height 1). The name is Montserrat and the wordmark
-    // Fraunces: the name flies at full opacity and the two swap in one frame on landing.
+    // top at the target's size (both at line-height 1). Both are Space Grotesk
+    // (--font-preloader, --font-wordmark): the name flies at full opacity and the two swap in one frame on landing.
     flight() {
       const target = wordmark();
       if (!target) { geo = null; return null; }
@@ -228,7 +228,7 @@ export default function PourTide() {
       const size = parseFloat(getComputedStyle(stageRoot.querySelector('.pour-drop-name')).fontSize) || 96;
       const gate = window.setTimeout(() => tide.beginDrop(), FONT_GATE_MS);
       timers.push(gate);
-      document.fonts?.load(`500 ${size}px Montserrat`).then(() => {
+      document.fonts?.load(`500 ${size}px 'Space Grotesk'`).then(() => {
         window.clearTimeout(gate);
         tide.beginDrop();
       }, () => {});

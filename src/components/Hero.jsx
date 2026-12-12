@@ -6,9 +6,9 @@ import { riseProps } from '../pour/rise';
 import RoutingStory from './RoutingStory';
 
 const facts = [
-  { value: '99.9%+', label: 'platform availability' },
   { value: '7M+', label: 'daily requests' },
-  { value: '−55%', label: 'vendor spend across 12 flagship APIs' },
+  { value: '99.9%+', label: 'platform availability' },
+  { value: '55%', label: 'lower vendor spend across 12 flagship APIs' },
 ];
 
 // The lead story: the built item placed in the opening (health-aware routing).
@@ -57,10 +57,11 @@ export default function Hero() {
             the one solid action keeps its real cobalt. */}
         <div className="hero-copy">
           {/* No reveal on the headline: it must paint with the first frame (LCP). */}
-          <h1 className="hero-title">I build the platform behind 200+ production APIs.</h1>
+          <h1 className="hero-title">I build and run the infrastructure behind 200+ KYC APIs.</h1>
 
           <p className="hero-lede">
-            At Perfios, I build health-aware routing, Redis-backed session handling and deployment tooling for TotalKYC.
+            At Perfios, I build the systems that keep identity checks running for financial institutions, from a
+            shared egress framework adopted by 120+ APIs to distributed sessions and multi-region deployments.
           </p>
 
           {/* The name is in the header (the wordmark), so the byline starts with the role. */}

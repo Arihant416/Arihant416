@@ -65,7 +65,7 @@
   transform: none;
 }
 
-/* The wordmark: Fraunces, the preloader's name at reading size. */
+/* The wordmark: the preloader's name at reading size, in --font-wordmark (index.css). */
 .pd-brand {
   display: inline-flex;
   min-height: 44px;
@@ -74,11 +74,10 @@
   gap: 0.3em;
   margin-right: 0.75rem;
   color: var(--text);
-  font-family: var(--font-serif);
+  font-family: var(--font-wordmark);
   font-size: 1.125rem;
   font-weight: 500;
-  font-optical-sizing: auto;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em; /* same em tracking as the wordmark/preloader name: no width jump on landing */
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;

@@ -24,7 +24,7 @@ Senior Backend Engineer · Distributed Systems & Platform Infrastructure · Pyth
 
 | Role | Metric |
 | --- | --- |
-| Senior SWE, Perfios (Apr 2024 –) | Third-party vendor spend −55% across 12 flagship APIs; $200K–$300K saved over two years |
+| Senior SWE, Perfios (Apr 2024 –) | Third-party vendor spend −55% across 12 flagship APIs |
 | Senior | Incidents 12–13 → 2–3 a week; triage SLA 3 days → 3–4 hours; 70+ pull requests reviewed |
 | Senior | `shared-utilities` across 200+ production APIs; 300–400 duplicated lines removed; fleet-wide changes went from stack-by-stack redeploys that could take weeks to one pipeline run per stage; 3-tier config cache took 40% of the load off the database |
 | Senior | Health-aware routing for 120+ APIs: first-attempt success 60–70% → 90–95% |
