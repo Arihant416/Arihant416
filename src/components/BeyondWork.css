@@ -1,22 +1,22 @@
 .bw-page {
-  /* Pour Drop's palette: warm paper, cobalt only where you can act (--bw-highlight), quiet
-     labels and rules in the warm text tones (--bw-mark). */
-  --bw-base: #1a1714;
-  --bw-top: #211c18;
-  --bw-nav-bg: #1a1714;
+  /* Pour Drop's palette: warm white by day, graphite by night, cobalt only where you can act
+     (--bw-highlight), quiet labels and rules in the text tones (--bw-mark). */
+  --bw-base: #131416;
+  --bw-top: #18191c;
+  --bw-nav-bg: #131416;
   --bw-highlight: var(--accent);
   --bw-mark: var(--muted);
-  --bw-rule: #fff5e616;
-  --bw-panel: #fff5e605;
+  --bw-rule: #ffffff14;
+  --bw-panel: #ffffff05;
   --bw-gutter: clamp(1.25rem, 5vw, 4.5rem);
   min-height: 100svh;
   background: linear-gradient(175deg, var(--bw-top), var(--bw-base) 28rem);
 }
 
 [data-theme='light'] .bw-page {
-  --bw-base: #f5efe4;
-  --bw-top: #f8f3ea;
-  --bw-nav-bg: #f5efe4;
+  --bw-base: #f8f7f4;
+  --bw-top: #fbfaf8;
+  --bw-nav-bg: #f8f7f4;
   --bw-rule: #36251c24;
   --bw-panel: #ffffff5c;
 }

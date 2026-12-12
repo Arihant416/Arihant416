@@ -4,7 +4,7 @@
 
 /* ==========================================================================
    Pour Drop: type and palette (design notes: PR body, "Palette" and "Type").
-   Warm neutrals for everything structural, one cobalt accent for what you can
+   A warm white day paper, neutral graphite everywhere else, one cobalt accent for what you can
    act on and what changed. The ink (src/pour/pour.css) is the other theme's paper.
    ========================================================================== */
 
@@ -74,21 +74,21 @@
 
 :root,
 [data-theme='dark'] {
-  /* Night: warm charcoal paper, bone text. */
-  --bg: #1a1714;
-  --surface: #231f1b;
-  --surface2: #2b2621;
-  --line: #3b342d;
-  --text: #e4dccf;
-  --dim: #cdc4b5;
-  --muted: #a49c90;
+  /* Night: graphite paper, soft off-white text. No brown in any dark value. */
+  --bg: #131416;
+  --surface: #1b1c1f;
+  --surface2: #232428;
+  --line: #303236;
+  --text: #ece9e3;
+  --dim: #cfcdc9;
+  --muted: #a3a2a0;
   --accent: #8ea4ea;
-  --on-accent: #1a1714;
+  --on-accent: #131416;
   /* Status colours: the quota console only. */
   --ok: #6fcfb8;
   --bad: #f08f74;
   --shadow: 0 20px 44px -28px rgba(0, 0, 0, 0.7);
-  --plate-edge: #403830;
+  --plate-edge: #34363b;
 
   --font-serif: 'Fraunces', 'Fraunces Fallback', 'Fraunces Fallback TNR', Georgia, serif;
   --font-sans: 'Geist', 'Geist Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -111,20 +111,20 @@
 }
 
 [data-theme='light'] {
-  /* Day: warm ivory paper, warm near-black text. */
-  --bg: #f5efe4;
-  --surface: #fbf8f2;
-  --surface2: #eee7da;
-  --line: #ddd3c2;
-  --text: #1f1a15;
-  --dim: #3f3831;
-  --muted: #59534b;
+  /* Day: a warm white paper (the one warm surface), neutral graphite text and greys. */
+  --bg: #f8f7f4;
+  --surface: #fdfcfa;
+  --surface2: #efeeea;
+  --line: #dddcd7;
+  --text: #181819;
+  --dim: #3b3b3c;
+  --muted: #565657;
   --accent: #2b4cc0;
-  --on-accent: #f5efe4;
+  --on-accent: #f8f7f4;
   --ok: #0b6656;
   --bad: #a8402a;
-  --shadow: 0 1px 0 rgba(60, 40, 20, 0.04), 0 20px 44px -28px rgba(60, 40, 20, 0.3);
-  --plate-edge: #ddd3c2;
+  --shadow: 0 1px 0 rgba(20, 22, 26, 0.04), 0 20px 44px -28px rgba(20, 22, 26, 0.3);
+  --plate-edge: #dddcd7;
 }
 
 /* Soft tints follow whichever palette is active. */

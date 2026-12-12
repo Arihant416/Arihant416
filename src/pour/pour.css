@@ -1,35 +1,36 @@
 /* Pour Drop: the page fills like a glass as you read.
 
-   The ink is the other theme's paper: by day the night paper (#1a1714) pools under the ivory
-   page; by night a bone ink (#e6dfd2, a touch under the day paper) pools under the charcoal
-   page. It sits BEHIND the content (canvas at z -1 inside the isolated home page). Printed text
-   (every .ink block) is blended onto it with mix-blend-mode: difference; figures (.plate) are
-   solid and keep the real palette, so a chart, the map, the console or a quote card never
-   changes colour under the visitor.
+   The ink is the other theme's paper: by day a graphite ink (#1a1a1b) pools under the warm
+   white page; by night an off-white ink (#e8e6e2) pools under the graphite page. The warm
+   white day paper is the only warm surface; no dark value carries brown. It sits BEHIND the
+   content (canvas at z -1 inside the isolated home page). Printed text (every .ink block) is
+   blended onto it with mix-blend-mode: difference; figures (.plate) are solid and keep the
+   real palette, so a chart, the map, the console or a quote card never changes colour.
 
    For that to read normally on paper, every colour inside an .ink block is ENCODED so that
    |encoded - paper| = the real colour (day: encoded = paper - colour; night: colour + paper,
    every channel inside 0-255). On paper you see the palette exactly; under the ink the same
    pixels invert:
 
-     day (ink #1a1714)              on paper        under the ink
-     text    #1f1a15 -> #d6d5cf     15.08:1         #bcbebb  9.54:1
-     dim     #3f3831 -> #b6b7b3     10.07:1         #9ca09f  6.75:1
-     muted   #59534b -> #9c9c99      6.64:1         #828585  4.80:1
+     day (paper #f8f7f4, ink #1a1a1b)   on paper        under the ink
+     text    #181819 -> #e0dfdb         16.56:1         #c6c5c0 10.06:1  (Lab b* +2.6)
+     dim     #3b3b3c -> #bdbcb8         10.44:1         #a3a29d  6.80:1  (b* +2.7)
+     muted   #565657 -> #a2a19d          6.84:1         #888782  4.83:1  (b* +2.8)
 
-     night (ink #e6dfd2)
-     text    #e4dccf -> #fef3e3     13.12:1         #181411 13.82:1
-     dim     #cdc4b5 -> #e7dbc9     10.33:1         #010409 15.50:1
-     muted   #a49c90 -> #beb3a4      6.58:1         #282c2e 10.64:1
+     night (paper #131416, ink #e8e6e2)
+     text    #ece9e3 -> #fffdf9         15.21:1         #171717 14.38:1  (b* 0.0)
+     dim     #cfcdc9 -> #e2e1df         11.61:1         #060503 16.35:1  (b* +0.8)
+     muted   #a3a2a0 -> #b6b6b6          7.23:1         #32302c 10.56:1  (b* +2.9)
 
-   The paper is the warmest colour on the page and each text colour is less warm than paper
-   minus ink, so the negatives come out neutral (no khaki, no blue-grey).
+   Under a difference blend the negatives' warmth is the paper's warmth minus the ink's and
+   the text's, so the ink and the text are held neutral (no cool lean, which would tint the
+   negatives cream) and the paper is only faintly warm: the negatives read neutral.
 
    The accent is never used inside an .ink block (its negative would be gold by day and plum by
    night): printed links invert like text, and focus rings are drawn outside the blend.
 
-   The preloader's pool by night is --pour-cover (#3a322b, 1.42:1 against the paper), which
-   turns into the bone ink only in the last part of the drain, when the ink is a band at the
+   The preloader's pool by night is --pour-cover (#2d2f33, a dark graphite, 1.37:1 against the
+   paper), which turns into the off-white ink only in the last part of the drain, when the ink is a band at the
    foot of the screen: never a full-screen bright flash at night.
 
    The header is not blended; the ink never rises above it. An .ink block never contains a
@@ -37,15 +38,15 @@
 
 :root,
 [data-theme='dark'] {
-  --pour-ink: #e6dfd2;
-  --pour-cover: #3a322b;
-  --pour-meniscus: rgba(26, 23, 20, 0.22);
+  --pour-ink: #e8e6e2;
+  --pour-cover: #2d2f33;
+  --pour-meniscus: rgba(19, 20, 22, 0.22);
 }
 
 [data-theme='light'] {
-  --pour-ink: #1a1714;
-  --pour-cover: #1a1714;
-  --pour-meniscus: rgba(245, 239, 228, 0.24);
+  --pour-ink: #1a1a1b;
+  --pour-cover: #1a1a1b;
+  --pour-meniscus: rgba(248, 247, 244, 0.24);
 }
 
 /* --- Layering ------------------------------------------------------------------------ */
@@ -86,21 +87,21 @@
 }
 
 [data-theme='light'] :is(.portfolio-home[data-pour='live'] .ink, .pour-drop) {
-  --text: #d6d5cf;
-  --dim: #b6b7b3;
-  --muted: #9c9c99;
+  --text: #e0dfdb;
+  --dim: #bdbcb8;
+  --muted: #a2a19d;
   --on-accent: #000;
-  --line: #181c22;
-  --neutral-soft: color-mix(in srgb, #d6d5cf 7%, transparent);
+  --line: #1b1b1d;
+  --neutral-soft: color-mix(in srgb, #e0dfdb 7%, transparent);
 }
 
 [data-theme='dark'] :is(.portfolio-home[data-pour='live'] .ink, .pour-drop) {
-  --text: #fef3e3;
-  --dim: #e7dbc9;
-  --muted: #beb3a4;
+  --text: #fffdf9;
+  --dim: #e2e1df;
+  --muted: #b6b6b6;
   --on-accent: #000;
-  --line: #554b41;
-  --neutral-soft: color-mix(in srgb, #fef3e3 7%, transparent);
+  --line: #43464c;
+  --neutral-soft: color-mix(in srgb, #fffdf9 7%, transparent);
 }
 
 /* --- Focus rings for printed text: drawn outside the blend (FocusRing.jsx) -------------- */
@@ -184,23 +185,23 @@
    under a frozen Motion Prompt #165 surface (tide-still.svg), and inside it the page takes the
    other theme's palette: the ink is the other theme's paper. */
 [data-theme='light'] .portfolio-home[data-pour='still'] .site-footer {
-  --text: #e4dccf;
-  --dim: #cdc4b5;
-  --muted: #a49c90;
+  --text: #ece9e3;
+  --dim: #cfcdc9;
+  --muted: #a3a2a0;
   --accent: #8ea4ea;
-  --on-accent: #1a1714;
-  --line: #3b342d;
-  --surface: #231f1b;
+  --on-accent: #131416;
+  --line: #303236;
+  --surface: #1b1c1f;
 }
 
 [data-theme='dark'] .portfolio-home[data-pour='still'] .site-footer {
-  --text: #1f1a15;
-  --dim: #3f3831;
-  --muted: #59534b;
+  --text: #181819;
+  --dim: #3b3b3c;
+  --muted: #565657;
   --accent: #2b4cc0;
-  --on-accent: #f5efe4;
-  --line: #cbbfac;
-  --surface: #efe8dc;
+  --on-accent: #f8f7f4;
+  --line: #c9c8c3;
+  --surface: #efeeea;
 }
 
 .portfolio-home[data-pour='still'] .site-footer {

@@ -1431,7 +1431,7 @@
 
 .deck-card[data-pos='1'] {
   z-index: 3;
-  box-shadow: 0 10px 30px -24px rgba(40, 25, 10, 0.4);
+  box-shadow: 0 10px 30px -24px rgba(15, 16, 20, 0.4);
   transform: translate(var(--peek-x), var(--peek-y)) rotate(1.5deg) scale(0.975);
 }
 

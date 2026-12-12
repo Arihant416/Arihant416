@@ -5,7 +5,7 @@ const ThemeContext = createContext(null);
 
 // Browser chrome colour per theme; must match --bg in index.css and the pre-paint
 // script in index.html.
-const THEME_COLOR = { light: '#f5efe4', dark: '#1a1714' };
+const THEME_COLOR = { light: '#f8f7f4', dark: '#131416' };
 
 // Both <meta name="theme-color"> tags (one per prefers-color-scheme) follow the
 // active theme, so the chrome matches even when it differs from the OS setting.

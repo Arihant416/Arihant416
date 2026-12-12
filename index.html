@@ -4,8 +4,8 @@
 		<meta charset="utf-8" />
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta name="theme-color" content="#1a1714" media="(prefers-color-scheme: dark)" />
-		<meta name="theme-color" content="#f5efe4" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#131416" media="(prefers-color-scheme: dark)" />
+		<meta name="theme-color" content="#f8f7f4" media="(prefers-color-scheme: light)" />
 		<meta name="color-scheme" content="dark light" />
 		<!-- Apply the saved/system theme before first paint to avoid a flash -->
 		<script>
@@ -19,7 +19,7 @@
 				root.setAttribute('data-theme', theme);
 				if (theme === 'dark') root.classList.add('dark');
 				// Browser chrome follows the chosen theme, not just the OS setting.
-				var chrome = theme === 'dark' ? '#1a1714' : '#f5efe4';
+				var chrome = theme === 'dark' ? '#131416' : '#f8f7f4';
 				var metas = document.querySelectorAll('meta[name="theme-color"]');
 				for (var i = 0; i < metas.length; i++) metas[i].setAttribute('content', chrome);
 			})();

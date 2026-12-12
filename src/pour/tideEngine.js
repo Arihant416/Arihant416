@@ -16,7 +16,7 @@
 // surface stays in the lower part of the screen, where the unread page waits under the ink.
 //
 // Night: the live ink is a light paper tone, so text really inverts. The preloader's pool is a
-// dark espresso instead (--pour-cover), and it turns into the live ink only in the last part
+// dark graphite instead (--pour-cover), and it turns into the live ink only in the last part
 // of the drain, when the ink is a band at the foot of the screen.
 //
 // Motion Prompt #019 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#019
