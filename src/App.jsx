@@ -12,6 +12,7 @@ import Footer from './components/Footer';
 import PourTide from './pour/PourTide';
 import FocusRing from './pour/FocusRing';
 import { hashTarget } from './lib/hashTarget';
+import { installReveal, reveal } from './lib/reveal';
 import { applyHead, routeFor } from './routes';
 import './pour/page.css';
 
@@ -29,12 +30,17 @@ export default function App() {
     const id = hashTarget(window.location.hash);
     if (!id || pathname !== '/') return undefined;
     const frame = window.requestAnimationFrame(() => {
-      document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      const el = document.getElementById(id);
+      reveal(el); // a deep link into a closed Selected work row opens it
+      el?.scrollIntoView({ block: 'start', behavior: 'instant' });
     });
     return () => window.cancelAnimationFrame(frame);
     // Only on first render of the home page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // A link or hash change into a closed disclosure (Selected work's rows, the map) opens it.
+  useEffect(() => (pathname === '/' ? installReveal(window, hashTarget) : undefined), [pathname]);
 
   // Each route's title, description, canonical and social tags (src/routes.js), on every
   // navigation: a direct visit, an in-app link, back and forward all end on the right head.

@@ -23,13 +23,17 @@ export const workExperience = [
         systemCards: true,
         built: [
           {
-            name: 'health-aware routing',
+            // Public name per Arihant (Dec 12): "shared egress framework". The old anchor
+            // (#health-aware-routing) still lands on it (EgressStory renders an alias).
+            name: 'shared egress framework',
             verb: 'built',
             placement: 'hero',
             tone: 'coral',
-            text: 'Cooldowns across 120+ APIs replace random route selection.',
+            text: 'One egress layer, adopted by 120+ APIs. Health-checked cooldowns replaced random route selection.',
+            // Selected work: one line each, in plain words (Arihant, Dec 12: "not like a resume").
+            line: '120+ APIs stopped picking their route at random.',
             stat: { value: '90–95%', label: 'first-attempt success, up from 60–70%', tone: 'ok' },
-            // The same two ranges as numbers, for the opening's routing chart.
+            // The same two ranges as numbers, for the opening's measured rows.
             // tools/checks/content.mjs asserts they match the text above.
             range: { before: [60, 70], after: [90, 95] },
           },
@@ -38,6 +42,8 @@ export const workExperience = [
             verb: 'designed and rolled out',
             tone: 'cobalt',
             text: 'One package for secrets access, schema validation and request config. Its 3-tier config cache took 40% of the load off the database, and it replaced 300–400 duplicated lines.',
+            line: 'A fleet-wide change ships in one pipeline run per stage, not weeks of redeploys.',
+            figure: { value: '40%', label: 'less config load on the database' },
             stat: { value: '1 pipeline run', label: 'per stage for a fleet-wide change, down from stack-by-stack redeploys that could take weeks' },
           },
           {
@@ -45,6 +51,7 @@ export const workExperience = [
             verb: 'built',
             tone: 'teal',
             text: 'Redis-backed session state with distributed locks, so concurrent Lambda runs stop racing each other.',
+            line: 'Lambda runs that raced for the same session now take turns.',
             stat: { value: '−35%', label: 'session failures', sub: '15K–30K requests a day recovered', tone: 'ok' },
           },
           {
@@ -53,13 +60,16 @@ export const workExperience = [
             name: 'deployment pipeline',
             verb: 'implemented',
             text: 'GitLab CI/CD replaced a dedicated EC2 deployment box: parallel, multi-stage pipelines that ship many functions across both regions, with SAST and vulnerability reports on every run.',
+            // Shown in Selected work as "Multi-region deployments", with the failover result.
+            // No figure here: the failover timings stay for the interview (Arihant, Dec 12).
+            line: 'If Mumbai goes dark, TotalKYC moves to Hyderabad with one environment change.',
           },
         ],
         outcomes: [
           'Cut third-party vendor spend **55%** across 12 flagship APIs by rebuilding the routing and caching layer.',
           'Brought incidents from **12–13 a week to 2–3** with trend-based monitoring.',
           {
-            // Rendered by SystemMap (hero), not the timeline.
+            // Rendered by Selected work (the multi-region row) and the map, not the timeline.
             placement: 'map',
             chip: 'critical services under 30 min in failover tests',
             caption: 'I made the application layer failover-ready: CI/CD pipelines, package versions and secrets switch regions with one environment change. In failover tests, critical services came up in under 30 minutes; the slowest runs took 40–45.',

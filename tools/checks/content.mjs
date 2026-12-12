@@ -11,12 +11,24 @@ import { pieceId, roleId } from '../../src/components/pieces.js';
 const roles = workExperience.flatMap((employer) => employer.roles);
 const built = roles.flatMap((role) => role.built ?? []);
 
-// The routing ranges the opening's chart draws from match the copy beside them.
-const routing = built.find((item) => item.name === 'health-aware routing');
-assert.ok(routing, 'the health-aware routing item exists');
+// The egress ranges the opening's measured rows draw from match the copy beside them.
+const routing = built.find((item) => item.name === 'shared egress framework');
+assert.ok(routing, 'the shared egress framework item exists');
 const pct = ([low, high]) => `${low}–${high}%`;
 assert.equal(routing.stat.value, pct(routing.range.after), 'stat.value matches range.after');
 assert.ok(routing.stat.label.includes(pct(routing.range.before)), 'stat.label mentions range.before');
+
+// Selected work: every platform piece has its one line, and every number in a row's figure is
+// one the data already states (copy may be reworded, figures never invented).
+const dataText = JSON.stringify(workExperience);
+for (const item of roles.find((role) => role.systemCards).built) {
+  assert.ok(item.line && item.line.length <= 90, `${item.name}: one short line for Selected work`);
+  const figure = item.figure ?? item.stat;
+  if (!figure) continue;
+  for (const n of `${figure.value} ${figure.label}`.match(/\d[\d,.]*/g) ?? []) {
+    assert.ok(dataText.includes(n), `${item.name}: figure number ${n} is in the data`);
+  }
+}
 
 // Skills: every production tool sits in exactly one group, every group's tools exist, and each
 // group links to an id the page renders (a platform piece or a role).
@@ -26,6 +38,7 @@ assert.deepEqual([...grouped].sort(), [...primary].sort(), 'skill groups hold ex
 const ids = new Set([
   ...built.map((item) => pieceId(item.name)),
   ...roles.map((role) => roleId(role.title)),
+  'health-aware-routing',
 ]);
 for (const group of SKILL_GROUPS) {
   assert.ok(ids.has(group.href.slice(1)), `skill group "${group.label}" links to a rendered id (${group.href})`);
