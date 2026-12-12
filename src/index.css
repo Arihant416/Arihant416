@@ -215,6 +215,16 @@ html {
   outline-offset: 2px;
 }
 
+/* Read by screen readers, not shown. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* Large monitors: the page widens to about 80% of a 1920 px screen; reading measures stay
    capped by their own max-width, so lines never get long. */
 @media (min-width: 1600px) {

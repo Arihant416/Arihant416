@@ -15,7 +15,7 @@ export const workExperience = [
       {
         title: 'Senior Software Engineer',
         date: 'Apr 2024 – Present',
-        location: 'New Delhi, IN (Remote)',
+        location: 'Remote',
         promotedFrom: 'Software Engineer I',
         summary: 'Scale and maintain the core APIs of TotalKYC, Perfios\' identity-verification platform, and build the shared infrastructure underneath them.',
         // Arihant (Dec 12): no separate Selected work section; the shared pieces live here, as
@@ -25,16 +25,16 @@ export const workExperience = [
             // Public name per Arihant (Dec 12): "shared egress framework". The old anchor
             // (#health-aware-routing) still lands on it (Experience renders an alias).
             name: 'shared egress framework',
-            point: 'Built a shared egress framework adopted by **120+ APIs**: health-checked cooldowns took first-attempt success from 60–70% to **90–95%**.',
+            point: 'Built a shared egress framework for **120+ APIs**. Health checks and automatic cooldowns raised first-attempt success from 60–70% to **90–95%**.',
           },
           {
             // No failover timings in public copy (Arihant, Dec 12). The line is his pick.
             name: 'deployment pipeline',
-            point: "Made deployments multi-region on GitLab CI/CD, because outages don't send calendar invites: switching regions is **one environment change**.",
+            point: 'Built a multi-region deployment pipeline in GitLab CI/CD. Switching regions takes **a single configuration change**.',
           },
           {
             name: 'session library',
-            point: 'Built a Redis session library with distributed locks, so concurrent Lambda runs take turns: **35% fewer** session failures.',
+            point: 'Built a Redis-backed session library that lets one worker renew a shared session at a time. Session failures fell **35%**.',
           },
           {
             name: 'shared-utilities',
@@ -50,7 +50,7 @@ export const workExperience = [
       {
         title: 'Software Engineer I',
         date: 'Oct 2022 – Apr 2024',
-        location: 'Mumbai, IN (Remote)',
+        location: 'Remote',
         summary: 'Built and maintained TotalKYC\'s core verification APIs, with a focus on latency, throughput and safe migrations.',
         built: [
           {
@@ -62,7 +62,7 @@ export const workExperience = [
         ],
         outcomes: [
           'Moved a Lambda-based integration to long-running Celery workers on AWS Fargate, with RabbitMQ as the broker and Redis keeping state between jobs: **3× throughput**. Retries with backoff and rate limits let us drop an external vendor.',
-          'Led the Python 3.9 → 3.12 migration across **260 APIs**: 245 containerized for cloud and on-prem, **zero production rollbacks**.',
+          'Led the Python 3.9 to 3.12 migration across **200+ APIs**, containerizing workloads for cloud and on-premises deployments with **zero production rollbacks**.',
           'Cut P99 from **8s to 3s** on legacy client-facing KYC APIs by removing redundant ingestion steps and reworking each API\'s fetch strategy.',
         ],
         metrics: [
@@ -79,9 +79,9 @@ export const workExperience = [
       {
         title: 'Software Engineer',
         date: 'Aug 2021 – Sep 2022',
-        location: 'Jaipur, IN (Onsite)',
+        location: 'Onsite',
         promotedFrom: 'Intern (Mar – Aug 2021)',
-        org: 'InTimeTec · client RedBuilt (US) · Jaipur, IN (Onsite)',
+        org: 'InTimeTec · client RedBuilt (US) · Onsite',
         summary: "Led front-end, then the whole project, taking the client's desktop-only .NET tool to the web.",
         outcomes: [
           'Rebuilt the desktop tool as a responsive Angular web app: from a handful of on-site users to **~70**, plus 6 new modules.',

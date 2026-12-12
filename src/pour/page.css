@@ -1424,6 +1424,8 @@
 }
 
 .foot-cta svg { flex: none; }
+/* Still: no blend, so the words take the ground's colour, not the page's paper. */
+.portfolio-home[data-pour='still'] .foot-cta { color: var(--pour-ink); }
 .foot-cta:active { transform: scale(0.97); }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1432,12 +1434,14 @@
 
 /* The copy note: quiet, muted, and only there for two seconds after the click. */
 .foot-copied {
+  position: relative;
   color: var(--muted);
   font-size: var(--t-small);
   opacity: 0;
   transition: opacity 200ms ease;
 }
 .foot-copied[data-on] { opacity: 1; }
+
 
 @media (prefers-reduced-motion: reduce) {
   .foot-copied { transition: none; }
@@ -1482,19 +1486,29 @@
   .foot-off { grid-column: 4 / 9; }
 }
 
+/* Tablet: the Elsewhere column is narrow, so the four names sit two by two instead of leaving
+   Instagram alone on a second line (Astra P3-02). Phones and large screens keep one row. */
+@media (min-width: 700px) and (max-width: 1199px) {
+  .socials {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+  }
+}
+
 @media (min-width: 1000px) {
   .foot-cols { grid-template-columns: repeat(12, minmax(0, 1fr)); }
   .foot-elsewhere { grid-column: 1 / 5; }
   .foot-off { grid-column: 5 / 13; }
 }
 
-/* Elsewhere: each network's name in its own colours (Arihant, Dec 12). The footer is printed
-   and, while the pour is live, always in the ink, so what shows is the ink's opposite: by day
-   a dark ground, by night a light one. Each set below is the brand's colours for that ground;
-   under the live blend each is encoded against the ink like the flag (day: colour + ink,
-   night: ink - colour, clamped), so the blend shows the real colour. In still mode there is
-   no blend and the ground is the paper: light by day, dark by night. A gradient name needs
-   background-clip: text; without it the name takes the solid colour. */
+/* Elsewhere: each network's name in its own colours (Arihant, Dec 12). The footer is always on
+   the ink's ground, live or still: by day a dark ground (#1a1a1b), by night a light one
+   (#e8e6e2). Each set below is that ground's accessible variant of the brand colours: every
+   stop is 4.5:1 or better against it, lightness shifted where needed, hue kept
+   (tools/checks/contrast.mjs). Still mode shows the colours as written. Under the live blend
+   each is encoded against the ink like the flag (day: colour + ink, night: ink - colour), so
+   the blend shows the same colour. A gradient name needs background-clip: text; without it
+   the name takes the solid colour. */
 .socials {
   display: flex;
   flex-wrap: wrap;
@@ -1504,46 +1518,48 @@
   list-style: none;
 }
 
-/* On a light ground (still by day, live by night). */
+/* Night: a light ground. */
 .foot {
-  --b-li: #0a66c2;
-  --b-gh: #24292f, #6e7781;
+  --b-li: #0a63bd;
+  --b-gh: #24292f, #5e656e;
   --b-x: #0f1419, #536471;
-  --b-ig: #fa7e1e, #d62976, #962fbf, #4f5bd5;
+  --b-ig: #a44a04, #ba2467, #962fbf, #4955d4;
   --b-gh-solid: #24292f;
   --b-x-solid: #0f1419;
-  --b-ig-solid: #d62976;
+  --b-ig-solid: #ba2467;
 }
 
-/* On a dark ground (still by night, live by day). */
-[data-theme='dark'] .foot {
+/* Day: a dark ground. */
+[data-theme='light'] .foot {
   --b-li: #70b5f9;
   --b-gh: #ffffff, #8b949e;
-  --b-x: #ffffff, #71767b;
-  --b-ig: #feda75, #fa7e1e, #d62976, #962fbf;
+  --b-x: #ffffff, #81878c;
+  --b-ig: #feda75, #fa7e1e, #de5290, #b762d8;
   --b-gh-solid: #ffffff;
   --b-x-solid: #ffffff;
   --b-ig-solid: #fa7e1e;
 }
 
+/* Live, day: each colour + #1a1a1b (clamped at white). */
 [data-theme='light'] .portfolio-home[data-pour='live'] .foot {
   --b-li: #8acfff;
   --b-gh: #ffffff, #a5aeb9;
-  --b-x: #ffffff, #8b9096;
-  --b-ig: #fff490, #ff9839, #f04391, #b049da;
+  --b-x: #ffffff, #9ba1a7;
+  --b-ig: #fff490, #ff9839, #f86cab, #d17cf3;
   --b-gh-solid: #ffffff;
   --b-x-solid: #ffffff;
   --b-ig-solid: #ff9839;
 }
 
+/* Live, night: #e8e6e2 - each colour. */
 [data-theme='dark'] .portfolio-home[data-pour='live'] .foot {
-  --b-li: #de8020;
-  --b-gh: #c4bdb3, #7a6f61;
+  --b-li: #de8325;
+  --b-gh: #c4bdb3, #8a8174;
   --b-x: #d9d2c9, #958271;
-  --b-ig: #0068c4, #12bd6c, #52b723, #998b0d;
+  --b-ig: #449cde, #2ec27b, #52b723, #9f910e;
   --b-gh-solid: #c4bdb3;
   --b-x-solid: #d9d2c9;
-  --b-ig-solid: #12bd6c;
+  --b-ig-solid: #2ec27b;
 }
 
 .social {

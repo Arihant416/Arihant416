@@ -7,8 +7,9 @@
 import { workExperience, projects } from './data/experience.js';
 import { testimonials } from './data/testimonials.js';
 import { SKILL_GROUPS } from './components/skillGroups.js';
+import { pieceId, roleId } from './components/pieces.js';
 import { byline, facts, headline, lede, status } from './data/hero.js';
-import { CONTACT_DEK, CONTACT_TITLE, EMAIL_DOMAIN, EMAIL_USER, OFF_THE_CLOCK, PLACE, RESUME, SOCIALS } from './data/contact.js';
+import { CONTACT_DEK, CONTACT_TITLE, OFF_THE_CLOCK, PLACE, RESUME, SOCIALS } from './data/contact.js';
 import { favorites, filmNotes, nowNotes, watchArchive } from './data/beyondWork.js';
 
 const esc = (value) => String(value)
@@ -23,14 +24,15 @@ const outcomeText = (outcome) => (typeof outcome === 'string' ? outcome : outcom
 const role = (r) => {
   const lines = [
     // Everything the role shows, its "More from this role" included, in the page's order.
-    ...(r.built ?? []).filter((item) => item.point).map((item) => item.point),
+    // A built piece keeps the app's anchor (#shared-egress-framework and the rest).
+    ...(r.built ?? []).filter((item) => item.point).map((item) => ({ id: pieceId(item.name), text: item.point })),
     ...(r.outcomes ?? []).filter((item) => !item.more).map(outcomeText),
     ...(r.built ?? []).filter((item) => !item.point).map((item) => sentence(item.text)),
     ...(r.outcomes ?? []).filter((item) => item.more).map(outcomeText),
-  ];
+  ].map((line) => (typeof line === 'string' ? { text: line } : line));
   const promoted = r.promotedFrom ? `, promoted from ${esc(r.promotedFrom)}` : '';
-  return `<li><h4>${esc(r.title)}</h4><p class="nojs-meta">${esc(r.date)} · ${esc(r.org ?? r.location)}${promoted}</p>`
-    + `<p>${esc(r.summary)}</p>${lines.length ? `<ul>${lines.map((line) => `<li>${rich(line)}</li>`).join('')}</ul>` : ''}</li>`;
+  return `<li id="${roleId(r.title)}"><h4>${esc(r.title)}</h4><p class="nojs-meta">${esc(r.date)} · ${esc(r.org ?? r.location)}${promoted}</p>`
+    + `<p>${esc(r.summary)}</p>${lines.length ? `<ul>${lines.map(({ id, text }) => `<li${id ? ` id="${id}"` : ''}>${rich(text)}</li>`).join('')}</ul>` : ''}</li>`;
 };
 
 const elsewhere = [...SOCIALS, { label: 'Resume', href: RESUME }]
@@ -44,17 +46,17 @@ const home = () => `
 <h1>${esc(headline)}</h1>
 <p class="nojs-lede">${esc(lede)}</p>
 <dl class="nojs-facts">${facts.map(({ value, label }) => `<div><dt>${esc(value)}</dt><dd>${esc(label)}</dd></div>`).join('')}</dl>
-<h2>Experience</h2>
+<h2 id="experience">Experience</h2>
 <ol class="nojs-list">${workExperience.map((e) => `<li><h3>${esc(e.company)}</h3><p class="nojs-meta">${esc(e.date)}</p><ol class="nojs-list">${e.roles.map(role).join('')}</ol></li>`).join('')}</ol>
-<h2>Projects</h2>
+<h2 id="projects">Projects</h2>
 <ul class="nojs-list">${projects.map((p) => `<li><h3>${out(p.url, p.name)}</h3><p>${esc(p.problem)}</p><p>${esc(p.solution)}</p>${p.tested ? `<p>${esc(p.tested)}</p>` : ''}</li>`).join('')}</ul>
-<h2>Skills</h2>
+<h2 id="skills">Skills</h2>
 <dl class="nojs-skills">${SKILL_GROUPS.map((g) => `<div><dt>${esc(g.label)}</dt><dd>${g.tools.map(esc).join(', ')}</dd></div>`).join('')}</dl>
-<h2>Recommendations</h2>
+<h2 id="recommendations">Recommendations</h2>
 <ul class="nojs-list">${testimonials.map((t) => `<li><blockquote><p>“${esc(t.quote)}”</p></blockquote><p class="nojs-meta">${out(t.linkedin, t.name)} · ${esc(t.relation)}</p></li>`).join('')}</ul>
 <h2 id="contact">${esc(CONTACT_TITLE)}</h2>
 <p>${esc(CONTACT_DEK)}</p>
-<p>Email: ${esc(EMAIL_USER)} at ${esc(EMAIL_DOMAIN)} · ${esc(PLACE)}</p>
+<p>${esc(PLACE)}</p>
 <ul class="nojs-links">${elsewhere}</ul>
 <p>Off the clock: ${esc(OFF_THE_CLOCK)} <a href="/beyond-work">Beyond work</a></p>
 </main>`;
@@ -65,11 +67,11 @@ const beyondWork = () => `
 <main>
 <h1>Beyond work</h1>
 <ul class="nojs-list">${favorites.map((f) => `<li><h2>${esc(f.title)}</h2><p class="nojs-meta">${esc(f.signal)}</p><p>${esc(f.note)}</p></li>`).join('')}</ul>
-<h2>The wider shelf</h2>
+<h2 id="watchlist">The wider shelf</h2>
 <p>${watchArchive.map(({ title }) => esc(title)).join(' · ')}</p>
 <h2>Films I go back to</h2>
 <ul class="nojs-list">${filmNotes.map((f) => `<li><h3>${esc(f.title)}</h3><p class="nojs-meta">${esc(f.films)}</p><p>${esc(f.note)}</p></li>`).join('')}</ul>
-<h2>Right now</h2>
+<h2 id="off-screen">Right now</h2>
 <ul class="nojs-list">${nowNotes.map((n) => `<li><h3>${esc(n.label)}: ${esc(n.title)}</h3><p>${esc(n.note)}</p></li>`).join('')}</ul>
 <p><a href="/">Back to the portfolio</a></p>
 </main>`;

@@ -42,7 +42,10 @@ export default function QuotaDemo({ flow }) {
       </div>
 
       <div className="demo-status">
-        <p key={state.seq} className={`demo-result tone-${tone}`} role="status" aria-live="polite">{text}</p>
+        {/* The visible line is keyed so each result replays its tick; the status line beside it
+            stays mounted, so screen readers hear every result (Astra P3-03). */}
+        <p key={state.seq} className={`demo-result tone-${tone}`} aria-hidden="true">{text}</p>
+        <p className="sr-only" role="status" aria-live="polite">{text}</p>
         <button type="button" className="ctl ctl--quiet" onClick={reset}>Reset</button>
       </div>
 

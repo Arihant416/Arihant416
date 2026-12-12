@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ThemeProvider } from './context/ThemeContext';
 
 import Header from './components/Header';
@@ -45,6 +45,26 @@ export default function App() {
   // navigation: a direct visit, an in-app link, back and forward all end on the right head.
   useEffect(() => {
     applyHead(document, routeFor(pathname));
+  }, [pathname]);
+
+  // After an in-app route change, focus the new page's heading so keyboard and screen reader
+  // users start at the top of what changed (Astra P3-04). Not on the first load, and not when
+  // a link already moved focus to a heading (the header's menu does). The Beyond work page
+  // loads lazily, so look for its heading for a few frames.
+  const firstRoute = useRef(true);
+  useEffect(() => {
+    if (firstRoute.current) { firstRoute.current = false; return undefined; }
+    let frame = 0;
+    let left = 120;
+    const focus = () => {
+      const heading = document.querySelector('#main h1, .bw-page h1');
+      if (!heading) { if (left-- > 0) frame = window.requestAnimationFrame(focus); return; }
+      if (document.activeElement?.matches?.('h1, h2')) return;
+      if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
+      heading.focus({ preventScroll: true });
+    };
+    frame = window.requestAnimationFrame(focus);
+    return () => window.cancelAnimationFrame(frame);
   }, [pathname]);
 
   useEffect(() => {

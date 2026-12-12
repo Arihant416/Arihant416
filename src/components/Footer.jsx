@@ -46,15 +46,21 @@ const COPIED_MS = 2000;
 function useMailAction() {
   const [copied, setCopied] = useState(false);
   const timer = useRef(0);
-  useEffect(() => () => clearTimeout(timer.current), []);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; clearTimeout(timer.current); };
+  }, []);
   const openMail = () => {
     const address = mailAddress();
     const done = () => {
+      if (!mounted.current) return; // the copy can settle after the footer has gone
       setCopied(true);
       clearTimeout(timer.current);
       timer.current = setTimeout(() => setCopied(false), COPIED_MS);
     };
-    navigator.clipboard?.writeText(address).then(done, () => {});
+    // Copying is a courtesy; mailto must fire even where the Clipboard API throws (Astra P2-03).
+    try { navigator.clipboard?.writeText?.(address)?.then(done).catch(() => {}); } catch { /* Clipboard support is optional. */ }
     window.location.href = `mailto:${address}?subject=${encodeURIComponent(EMAIL_SUBJECT)}`;
   };
   return { copied, openMail };
@@ -82,8 +88,11 @@ export default function Footer() {
                 <FiArrowUpRight aria-hidden="true" />
               </a>
               {/* Always in the page, so screen readers hear the note when its text appears. */}
-              <span className="foot-copied" role="status" aria-live="polite" data-on={copied || undefined}>
-                {copied ? 'Address copied' : ''}
+              {/* The note's words are always laid out (only their opacity changes), so showing
+                  it never moves the card; screen readers hear it from the status line inside. */}
+              <span className="foot-copied" data-on={copied || undefined}>
+                <span aria-hidden="true">Address copied</span>
+                <span className="sr-only" role="status" aria-live="polite">{copied ? 'Address copied' : ''}</span>
               </span>
             </p>
           </header>

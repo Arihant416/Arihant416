@@ -151,11 +151,15 @@ export default function Header() {
     const closeOutside = (event) => {
       if (!headerRef.current?.contains(event.target)) setMenuOpen(false);
     };
+    // Tabbing (or any focus move) out of the header closes the sheet, so it never covers the
+    // control that now has focus (Astra P2-02).
     window.addEventListener('keydown', closeOnEscape);
     document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('focusin', closeOutside);
     return () => {
       window.removeEventListener('keydown', closeOnEscape);
       document.removeEventListener('pointerdown', closeOutside);
+      document.removeEventListener('focusin', closeOutside);
     };
   }, [menuOpen]);
 

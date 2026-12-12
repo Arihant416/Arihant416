@@ -1,7 +1,8 @@
 // The no-JavaScript text page (src/fallback.js): both routes' HTML carries real copy, every
 // item the app shows is there, and the public copy rules hold in what it renders.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { FALLBACK_STYLE, fallbackBody, withFallback } from '../../src/fallback.js';
 import { workExperience, projects } from '../../src/data/experience.js';
 import { testimonials } from '../../src/data/testimonials.js';
@@ -9,6 +10,7 @@ import { tools } from '../../src/data/skills.js';
 import { headline, facts } from '../../src/data/hero.js';
 import { EMAIL_DOMAIN, EMAIL_USER } from '../../src/data/contact.js';
 import { favorites } from '../../src/data/beyondWork.js';
+import { pieceId, roleId } from '../../src/components/pieces.js';
 
 const index = readFileSync('index.html', 'utf8');
 const unescape = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
@@ -28,7 +30,7 @@ assert.ok(!beyondHtml.includes(headline), 'beyond-work does not carry the home t
 const home = fallbackBody('/');
 const homeText = text(home);
 const must = [
-  headline, `${EMAIL_USER} at ${EMAIL_DOMAIN}`, ...facts.map((f) => f.value),
+  headline, ...facts.map((f) => f.value),
   'shared egress framework', 'session library', 'multi-region', 'shared-utilities',
   ...projects.map((p) => p.name),
   ...workExperience.flatMap((e) => [e.company, ...e.roles.map((r) => r.title)]),
@@ -36,11 +38,46 @@ const must = [
   ...testimonials.map((t) => t.name),
 ];
 for (const item of must) assert.ok(homeText.includes(item), `home text page shows "${item}"`);
-// The email address is never written whole into what ships (Arihant, Dec 12): not in either
-// route's HTML, nor in the source, where only its two parts live (src/data/contact.js).
-const whole = `${EMAIL_USER}@${EMAIL_DOMAIN}`;
-for (const [path, html] of [['/', homeHtml], ['/beyond-work', beyondHtml]]) {
-  assert.ok(!html.includes(whole), `${path}: the whole email address is not in the HTML`);
+// The email address never ships in a readable form (Arihant, Dec 12; Astra P1-01): not whole,
+// not spelled out ("at", "[at]", "&#64;", "%40", " dot "), in no route's HTML and, when a build
+// exists, in no built file. Only the button assembles it, from its two parts in
+// src/data/contact.js. The text page carries neither part.
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const AT = String.raw`\s*(?:@|&#0*64;|&#x0*40;|%40|\\u0040|[[({]\s*at\s*[\])}]|\bat\b)\s*`;
+const DOT = String.raw`\s*(?:\.|&#0*46;|%2e|[[({]\s*dot\s*[\])}]|\bdot\b)\s*`;
+const address = new RegExp(esc(EMAIL_USER) + AT + EMAIL_DOMAIN.split('.').map(esc).join(DOT), 'i');
+const leaks = (label, body) => assert.ok(!address.test(body), `${label}: no email address, whole or spelled out`);
+// The pattern itself catches the forms it claims to.
+for (const form of [`${EMAIL_USER}@${EMAIL_DOMAIN}`, `${EMAIL_USER} at ${EMAIL_DOMAIN}`,
+  `${EMAIL_USER} [at] ${EMAIL_DOMAIN.replace(/\./g, ' [dot] ')}`, `${EMAIL_USER}&#64;${EMAIL_DOMAIN}`,
+  `${EMAIL_USER}%40${EMAIL_DOMAIN}`, `${EMAIL_USER.toUpperCase()} AT ${EMAIL_DOMAIN.replace(/\./g, ' dot ')}`]) {
+  assert.ok(address.test(form), `the address check catches "${form.replace(EMAIL_USER, 'user')}"`);
+}
+for (const path of ['/', '/beyond-work', '/404']) {
+  const body = fallbackBody(path);
+  leaks(`${path} text page`, body);
+  assert.ok(!body.toLowerCase().includes(EMAIL_USER.toLowerCase()), `${path}: the text page has no part of the address`);
+}
+for (const [path, html] of [['/', homeHtml], ['/beyond-work', beyondHtml]]) leaks(`${path} HTML`, html);
+const walk = (dir) => readdirSync(dir, { withFileTypes: true })
+  .flatMap((d) => (d.isDirectory() ? walk(join(dir, d.name)) : [join(dir, d.name)]));
+if (existsSync('dist')) {
+  for (const file of walk('dist').filter((f) => /\.(html|js|css|json|txt|xml|svg)$/.test(f))) leaks(file, readFileSync(file, 'utf8'));
+}
+for (const file of walk('src').filter((f) => /\.(js|jsx|css|html)$/.test(f))) leaks(file, readFileSync(file, 'utf8'));
+
+// The app's anchors land in the text page too (Astra P2-06): sections, roles, built pieces.
+const ids = (html) => new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+const homeIds = ids(home);
+for (const id of ['experience', 'projects', 'skills', 'recommendations', 'contact',
+  ...workExperience.flatMap((e) => e.roles.map((r) => roleId(r.title))),
+  ...workExperience.flatMap((e) => e.roles.flatMap((r) => (r.built ?? []).filter((b) => b.point).map((b) => pieceId(b.name))))]) {
+  assert.ok(homeIds.has(id), `home text page has #${id}`);
+}
+for (const id of ['watchlist', 'off-screen']) assert.ok(ids(fallbackBody('/beyond-work')).has(id), `beyond-work text page has #${id}`);
+for (const path of ['/', '/beyond-work']) {
+  const all = [...fallbackBody(path).matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(new Set(all).size, all.length, `${path}: text page ids are unique`);
 }
 const beyondText = text(fallbackBody('/beyond-work'));
 for (const f of favorites) assert.ok(beyondText.includes(f.title), `beyond-work text page shows "${f.title}"`);

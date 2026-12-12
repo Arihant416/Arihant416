@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FiArrowLeft, FiArrowRight, FiArrowUpRight } from 'react-icons/fi';
 import { testimonials } from '../data/testimonials';
 
@@ -64,9 +64,22 @@ export default function Testimonials() {
     setAnnounce(`Recommendation ${next + 1} of ${N}, ${testimonials[next].name}`);
   };
 
+  // The outgoing card turns inert, so focus inside it would fall to the page. When the arrow
+  // keys move the deck from inside the card, focus follows to the incoming card (Astra P2-05).
+  const followFocus = useRef(false);
+  useEffect(() => {
+    if (!followFocus.current) return;
+    followFocus.current = false;
+    frontRef.current?.focus({ preventScroll: true });
+  }, [current]);
+
   const onKeyDown = (event) => {
-    if (event.key === 'ArrowRight') { event.preventDefault(); go(1); }
-    if (event.key === 'ArrowLeft') { event.preventDefault(); go(-1); }
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+    // Arrow keys belong to a text field or an open summary's own use; leave those alone.
+    if (event.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+    event.preventDefault();
+    followFocus.current = Boolean(frontRef.current?.contains(document.activeElement));
+    go(event.key === 'ArrowRight' ? 1 : -1);
   };
 
   const onPointerDown = (event) => {
@@ -139,6 +152,7 @@ export default function Testimonials() {
                 <figure
                   key={item.name}
                   ref={front ? frontRef : undefined}
+                  tabIndex={front ? -1 : undefined}
                   className={`plate deck-card ${dense.has(index) ? 'is-dense' : ''}`}
                   data-pos={pos === N - 1 ? 'gone' : Math.min(pos, 3)}
                   role="group"

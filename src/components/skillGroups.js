@@ -8,7 +8,7 @@ export const SKILL_GROUPS = [
     label: 'APIs and services',
     tools: ['Python', 'FastAPI', 'Docker', 'Pytest', 'Node.js', 'JavaScript', 'REST APIs', 'Microservices'],
     href: `#${roleId('Software Engineer I')}`,
-    where: '260 APIs moved to Python 3.12',
+    where: '200+ APIs migrated to Python 3.12',
   },
   {
     label: 'State and data',

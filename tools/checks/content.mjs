@@ -51,6 +51,9 @@ const BANNED = [
   /\b21%/, /12[-–]20 manual/i, /\bdrills?\b/i, /own(ed|s)? DR\b/, /P99 40s/i, /40s\s*(→|->)\s*6s/,
   /1M\+ daily/i, /\bKafka\b/, /PostgreSQL/i, /Kubernetes/i, /\bEKS\b/, /\b10K\b/, /10,000/, /scrap(ing|er)/i,
   /\bcrawl(er|ing)\b/i, /\bWAF\b/, /anti-bot/i, /\$\d+K/, /\bprox(y|ies)\b/i,
+  // The fleet is "200+" everywhere (Arihant, Dec 12; Astra P1-02); employers' cities stay off
+  // the page (New Delhi as where he is now, in the footer and byline, stays).
+  /\b(?:260|245)\s*(?:\*\*)?\s*(?:APIs|containerized)/i, /\b(?:Mumbai|Jaipur)\b/,
 ];
 const files = [];
 const walk = (dir) => readdirSync(dir).forEach((name) => {
@@ -59,7 +62,7 @@ const walk = (dir) => readdirSync(dir).forEach((name) => {
   else if (/\.(jsx?|css|html|md)$/.test(name)) files.push(path);
 });
 walk('src');
-files.push('index.html', 'README.md');
+files.push('index.html', 'README.md', 'tools/og/index.html');
 for (const file of files) {
   const text = readFileSync(file, 'utf8');
   for (const pattern of BANNED) assert.ok(!pattern.test(text), `${file} contains a never-publish term (${pattern})`);
