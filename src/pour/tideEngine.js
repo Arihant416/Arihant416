@@ -22,7 +22,13 @@
 // at the foot of the screen (at night, where the live ink is light, that matters: no flash).
 //
 // Pace: the drop plays at half speed and the handoff at 0.75 (DROP_PACE, HANDOFF_PACE): the
-// name takes its time. Any key, click, wheel or touch still hurries it into the handoff.
+// name takes its time. Any key, click, wheel or touch still hurries it into the handoff, and
+// Escape finishes it at once (hurry(true)).
+//
+// The name flies as Montserrat and lands on the header's Fraunces wordmark: it stays opaque for
+// the whole flight and is swapped for the wordmark in one frame, on landing, once it sits on the
+// wordmark's place (land()). "Jain" joins after the swap (nav.css), so the two names never show
+// at once in motion.
 //
 // Motion Prompt #019 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#019
 //   Liquid transition: the handoff. A liquid front moves on a quadratic ease-in-out and its edge
@@ -82,7 +88,7 @@ export const dropLength = (letters) => DROP.first + DROP.stagger * Math.max(0, l
 export const DRAIN_MS = slow(900, HANDOFF_PACE);
 const EDGE_K = 0.5;
 const edge019 = (x, u, set) => 13 * Math.sin(x * 0.021 + u * 3 + set) + 8 * Math.sin(x * 0.05 + u * 4.3);
-const FLIGHT_MS = slow(700, HANDOFF_PACE); // the name into the header wordmark, cubic in-out
+export const FLIGHT_MS = slow(700, HANDOFF_PACE); // the name into the header wordmark, cubic in-out
 const NOTE_OUT_MS = slow(160, HANDOFF_PACE);
 const INK_RISE = [0.3, 1]; // of the handoff: the ink rises from below the screen to the live level
 // The paper above the ink is revealed top-down, a soft front sweeping from the top of the
@@ -198,13 +204,15 @@ export default class Tide {
     this.wake();
   }
 
-  // Skip ahead (the visitor scrolled, clicked, pressed a key, or a failsafe fired).
+  // Skip ahead (the visitor scrolled, clicked or pressed a key: the handoff starts). With
+  // `instant` (Escape, a failsafe, a page restored from the back/forward cache) the intro ends
+  // on this call: the name lands, the cover goes, and no handoff is announced to the page.
   hurry(instant) {
-    if (this.mode === 'preload') this.beginDrain(performance.now());
-    if (instant && this.mode === 'drain') this.finishDrain();
+    if (this.mode === 'preload') this.beginDrain(performance.now(), instant);
+    if (instant && this.mode === 'drain') this.finishDrain(true);
   }
 
-  beginDrain(now) {
+  beginDrain(now, instant = false) {
     const pre = this.pre;
     const fromY = pre ? pre.level : this.vh;
     const L = pre?.layout;
@@ -219,16 +227,18 @@ export default class Tide {
     // When a page y (viewport px) is uncovered: the reveal front has passed it (there is no pool
     // to drain any more). The hero uses it to rise each item as it is uncovered.
     const passAt = (y) => REVEAL[0] + inverseEIOs(clamp01((y + FEATHER) / (H + 2 * FEATHER))) * (REVEAL[1] - REVEAL[0]);
-    this.onDrainStart?.({ ms: DRAIN_MS, fromY, toY, passAt });
+    if (!instant) this.onDrainStart?.({ ms: DRAIN_MS, fromY, toY, passAt });
     this.wake();
   }
 
-  finishDrain() {
-    if (this.drain && !this.drain.landed) this.land();
+  // Runs once per intro: the mode leaves 'drain' here, and nothing re-enters it.
+  finishDrain(instant = false) {
+    if (this.mode !== 'drain') return;
+    if (!this.drain.landed) this.land();
     this.mode = 'live';
     this.cv.dataset.mode = 'live';
     this.pre = null; this.drain = null;
-    this.onIntroDone?.();
+    this.onIntroDone?.({ instant });
     this.drawNow();
     this.wake();
   }
@@ -491,10 +501,9 @@ export default class Tide {
         const fl = clamp01(u / FLIGHT_MS);
         this.stage?.render({
           // One curved path: up (and smaller) on an ease-out, across on an ease-in-out, so the
-          // name rises clear of the claim first and arrives in the wordmark in one gesture.
-          // "Jain" fades in over the last 30%, so the wordmark completes on the landing frame.
-          // The Montserrat name crossfades into the Fraunces wordmark over 0.6-0.9 of the flight.
-          flight: { up: eOut(fl), across: eIOc(fl), rest: P(fl, 0.7, 1), swap: P(fl, 0.6, 0.9) },
+          // name rises clear of the claim first and arrives in the wordmark in one gesture. The
+          // wordmark stays hidden in flight: land() swaps the two in one frame (see the top).
+          flight: { up: eOut(fl), across: eIOc(fl) },
           note: d.noteFrom * (1 - P(u, 0, NOTE_OUT_MS)),
         });
       }

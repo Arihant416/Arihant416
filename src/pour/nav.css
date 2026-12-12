@@ -93,7 +93,7 @@
 }
 
 .pd-brand[data-awaiting] .pd-brand-rest {
-  opacity: 0; /* the flight writes this inline over its last 30% (PourTide.jsx) */
+  opacity: 0; /* "Jain" fades in once the name has landed (the transition above) */
   transition: none;
 }
 

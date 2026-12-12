@@ -37,7 +37,8 @@ function decidePreloader() {
 const planned = decidePreloader();
 // intro: 'pending' (the drop) -> 'draining' (the handoff) -> 'done'. landed: the flying name has
 // reached the header wordmark (the wordmark's first word is held hidden until then).
-let state = { intro: planned ? 'pending' : 'done', live: false, drain: null, landed: !planned };
+// instant: the intro was ended at once (Escape, a failsafe), so the page skips its staged rise.
+let state = { intro: planned ? 'pending' : 'done', live: false, drain: null, landed: !planned, instant: false };
 
 const inverseEIOs = (v) => (v < 0.5 ? Math.sqrt(v / 2) : 1 - Math.sqrt(2 * (1 - v)) / 2);
 
