@@ -119,7 +119,7 @@ export default function Footer() {
           </nav>
 
           <p className="foot-off">
-            Off the clock: nine watches of Haikyu!!, a lot of rock, and a college band I used to front.{' '}
+            Off the clock: Haikyu!!, Bleach, and a lot of alt-rock (Creed, Linkin Park, Radiohead, Nirvana).{' '}
             <AppLink to="/beyond-work" className="ink-link">
               Beyond work
               <FiArrowRight aria-hidden="true" />
