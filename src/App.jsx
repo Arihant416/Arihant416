@@ -10,6 +10,7 @@ import Skills from './components/Skills';
 import Testimonials from './components/Testimonials';
 import Footer from './components/Footer';
 import PourTide from './pour/PourTide';
+import FocusRing from './pour/FocusRing';
 import { hashTarget } from './lib/hashTarget';
 import './pour/page.css';
 
@@ -65,6 +66,7 @@ export default function App() {
             <section id="recommendations"><Testimonials /></section>
           </main>
           <Footer />
+          <FocusRing />
         </div>
       )}
     </ThemeProvider>

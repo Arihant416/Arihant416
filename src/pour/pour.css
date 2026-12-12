@@ -16,16 +16,17 @@
      text    #1f1a15 -> #d6d5cf     15.08:1         #bcbebb  9.54:1
      dim     #3f3831 -> #b6b7b3     10.07:1         #9ca09f  6.75:1
      muted   #59534b -> #9c9c99      6.64:1         #828585  4.80:1
-     accent  #2b4cc0 -> #caa324      6.33:1         #b08c10  5.61:1 (only underlines and arrows)
 
      night (ink #e6dfd2)
      text    #e4dccf -> #fef3e3     13.12:1         #181411 13.82:1
      dim     #cdc4b5 -> #e7dbc9     10.33:1         #010409 15.50:1
      muted   #a49c90 -> #beb3a4      6.58:1         #282c2e 10.64:1
-     accent  #8ea4ea -> #a8bbfe      7.35:1         #3e242c 10.61:1
 
    The paper is the warmest colour on the page and each text colour is less warm than paper
    minus ink, so the negatives come out neutral (no khaki, no blue-grey).
+
+   The accent is never used inside an .ink block (its negative would be gold by day and plum by
+   night): printed links invert like text, and focus rings are drawn outside the blend.
 
    The preloader's pool by night is --pour-cover (#3a322b, 1.42:1 against the paper), which
    turns into the bone ink only in the last part of the drain, when the ink is a band at the
@@ -88,7 +89,6 @@
   --text: #d6d5cf;
   --dim: #b6b7b3;
   --muted: #9c9c99;
-  --accent: #caa324;
   --on-accent: #000;
   --line: #181c22;
   --neutral-soft: color-mix(in srgb, #d6d5cf 7%, transparent);
@@ -98,10 +98,35 @@
   --text: #fef3e3;
   --dim: #e7dbc9;
   --muted: #beb3a4;
-  --accent: #a8bbfe;
   --on-accent: #000;
   --line: #554b41;
   --neutral-soft: color-mix(in srgb, #fef3e3 7%, transparent);
+}
+
+/* --- Focus rings for printed text: drawn outside the blend (FocusRing.jsx) -------------- */
+.portfolio-home[data-pour='live'] .ink :focus-visible {
+  outline: none;
+}
+
+/* Selected text inside the blend: the text colour as the highlight (it inverts with the text). */
+.portfolio-home[data-pour='live'] .ink ::selection {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.focus-ring {
+  position: fixed;
+  z-index: 90;
+  top: 0;
+  left: 0;
+  display: none;
+  border-radius: 8px;
+  box-shadow: 0 0 0 2px var(--accent), 0 0 0 4px var(--bg);
+  pointer-events: none;
+}
+
+.portfolio-home[data-pour='live'] .focus-ring[data-on] {
+  display: block;
 }
 
 /* --- The preloader's name and note ("Pour Drop") ------------------------------------- */

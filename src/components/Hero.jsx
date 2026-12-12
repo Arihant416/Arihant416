@@ -1,9 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { FiArrowDown, FiArrowDownRight, FiArrowUpRight } from 'react-icons/fi';
+import { FiArrowDownRight, FiArrowUpRight } from 'react-icons/fi';
 import { workExperience } from '../data/experience';
 import { pourStore, surfacePassesAt, usePour } from '../pour/pourStore';
 import RoutingStory from './RoutingStory';
-import { pieceId } from './pieces';
 
 const facts = [
   { value: '99.9%+', label: 'platform availability' },
@@ -31,12 +30,15 @@ export default function Hero() {
   const [delays, setDelays] = useState(null);
 
   // The drain started: measure where each item sits and when the surface will pass it.
-  // Items above the surface arrive with the paper cover's fade (drain.coverAt).
+  // drain.passAt(y): when the reveal front and the draining surface have both passed y.
   useLayoutEffect(() => {
     if (intro !== 'draining' || !drain || delays) return;
     const next = {};
     for (const key of KEYS) {
-      const at = Math.max(drain.coverAt ?? 0, surfacePassesAt(refs[key].current, drain) - LEAD_MS);
+      const el = refs[key].current;
+      const r = el?.getBoundingClientRect();
+      const passed = drain.passAt && r ? drain.passAt(r.top + Math.min(r.height, 120) * 0.5) : surfacePassesAt(el, drain);
+      const at = Math.max(0, passed - LEAD_MS);
       next[key] = Math.round(at);
     }
     setDelays(next);
@@ -59,7 +61,9 @@ export default function Hero() {
   return (
     <section id="top" className="hero">
       <div className="page-shell grid12 opening">
-        <div className="ink hero-copy">
+        {/* Not blended: the live ink always rests below the hero copy (tideEngine liveY), so
+            the one solid action keeps its real cobalt. */}
+        <div className="hero-copy">
           {/* No reveal on the headline: it must paint with the first frame (LCP). */}
           <h1 className="hero-title">I build the platform behind 200+ production APIs.</h1>
 
@@ -73,15 +77,7 @@ export default function Hero() {
           </p>
 
           <p ref={r.ctas.ref} className={`hero-actions ${r.ctas.className}`} style={r.ctas.style}>
-            {/* Below 1000px the routing story sits under the copy; from 1000px it sits beside
-                it, so the primary action points at the next thing: the platform map. */}
-            {lead && (
-              <a href={`#${pieceId(lead.name)}`} className="act act--primary act--narrow">
-                Read the routing story
-                <FiArrowDown aria-hidden="true" />
-              </a>
-            )}
-            <a href="#platform" className={`act act--primary act--wide ${lead ? '' : 'is-always'}`}>
+            <a href="#platform" className="act act--primary">
               See the platform map
               <FiArrowDownRight aria-hidden="true" />
             </a>
