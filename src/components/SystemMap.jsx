@@ -5,13 +5,13 @@ import { pieceId } from './pieces';
 
 const roles = workExperience.flatMap((employer) => employer.roles);
 
-// DR lives in experience.js as the outcome with placement 'map': the map shows its chip, Selected work its story.
+// DR lives in experience.js as the outcome with placement 'map'; the map only shows that it exists.
 const dr = roles
   .flatMap((role) => role.outcomes || [])
   .find((outcome) => typeof outcome === 'object' && outcome.placement === 'map');
 
-// The passive region carries the failover result (the outcome's chip) and links to the
-// multi-region row in Selected work, which tells the whole story.
+// The passive region links to the multi-region row in Selected work. The failover timings
+// stay off the page (for the interview).
 const built = roles.find((role) => role.systemCards)?.built || [];
 const piece = (name) => built.find((item) => item.name === name);
 const routing = piece('shared egress framework');
@@ -96,7 +96,7 @@ export default function SystemMap() {
           {dr?.chip && (
             <Node
               name="Failover-ready"
-              note={keepRanges(dr.chip)}
+              sub="one environment change"
               href={pipeline ? `#${pieceId(pipeline.name)}` : null}
               up
             />

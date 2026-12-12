@@ -30,6 +30,8 @@ export const workExperience = [
             placement: 'hero',
             tone: 'coral',
             text: 'One egress layer, adopted by 120+ APIs. Health-checked cooldowns replaced random route selection.',
+            // Selected work: one line each, in plain words (Arihant, Dec 12: "not like a resume").
+            line: '120+ APIs stopped picking their route at random.',
             stat: { value: '90–95%', label: 'first-attempt success, up from 60–70%', tone: 'ok' },
             // The same two ranges as numbers, for the opening's measured rows.
             // tools/checks/content.mjs asserts they match the text above.
@@ -40,6 +42,8 @@ export const workExperience = [
             verb: 'designed and rolled out',
             tone: 'cobalt',
             text: 'One package for secrets access, schema validation and request config. Its 3-tier config cache took 40% of the load off the database, and it replaced 300–400 duplicated lines.',
+            line: 'A fleet-wide change ships in one pipeline run per stage, not weeks of redeploys.',
+            figure: { value: '40%', label: 'less config load on the database' },
             stat: { value: '1 pipeline run', label: 'per stage for a fleet-wide change, down from stack-by-stack redeploys that could take weeks' },
           },
           {
@@ -47,6 +51,7 @@ export const workExperience = [
             verb: 'built',
             tone: 'teal',
             text: 'Redis-backed session state with distributed locks, so concurrent Lambda runs stop racing each other.',
+            line: 'Lambda runs that raced for the same session now take turns.',
             stat: { value: '−35%', label: 'session failures', sub: '15K–30K requests a day recovered', tone: 'ok' },
           },
           {
@@ -55,6 +60,9 @@ export const workExperience = [
             name: 'deployment pipeline',
             verb: 'implemented',
             text: 'GitLab CI/CD replaced a dedicated EC2 deployment box: parallel, multi-stage pipelines that ship many functions across both regions, with SAST and vulnerability reports on every run.',
+            // Shown in Selected work as "Multi-region deployments", with the failover result.
+            // No figure here: the failover timings stay for the interview (Arihant, Dec 12).
+            line: 'If Mumbai goes dark, TotalKYC moves to Hyderabad with one environment change.',
           },
         ],
         outcomes: [

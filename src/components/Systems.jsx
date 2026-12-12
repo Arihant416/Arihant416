@@ -4,91 +4,64 @@ import SystemMap from './SystemMap';
 import { keepRanges } from './text';
 import { pieceId } from './pieces';
 
-// Selected work: the shared pieces under TotalKYC, one row each. The lead (the shared egress
-// framework) is told in the opening, so its row here is a pointer up to it. The others are
-// native disclosures: the closed row already says what the piece is and what it changed, and
-// opening it gives the how. The map (how the pieces connect) sits behind its own disclosure.
-// Every id is stable, and a link into a closed row opens it (src/lib/reveal.js).
+// Selected work: the shared pieces under TotalKYC, one row each and kept lean: the name, one
+// line in plain words (`line` in experience.js) and the one figure it changed. Not resume
+// bullets: the how is for the interview. The lead (the shared egress framework) is told in
+// the opening, so its row points up to the sketch. The map sits behind its own disclosure,
+// which opens itself when a link points into it (src/lib/reveal.js). Ids are stable.
 const roles = workExperience.flatMap((employer) => employer.roles);
 const cardRole = roles.find((role) => role.systemCards);
 const built = cardRole?.built || [];
-const lead = built.find((item) => item.placement === 'hero');
 const piece = (name) => built.find((item) => item.name === name);
-
-// The failover result lives with the deployment pipeline: one multi-region story.
-const failover = (cardRole?.outcomes || []).find((o) => typeof o === 'object' && o.placement === 'map');
-const failoverHow = failover?.caption?.split('In failover tests')[0].trim();
-const failoverResult = failover?.caption?.includes('In failover tests')
-  ? `In failover tests${failover.caption.split('In failover tests')[1]}`.replace(/\.$/, '')
-  : null;
-
-// The figure a reader scans for, in bold, as the other rows' results have it.
-const boldFirst = (text, part) => {
-  const at = text.indexOf(part);
-  if (at < 0) return keepRanges(text);
-  return <>{text.slice(0, at)}<strong>{part}</strong>{keepRanges(text.slice(at + part.length))}</>;
-};
 
 const CODE_NAMES = new Set(['shared-utilities']);
 const sentence = (text) => text.charAt(0).toUpperCase() + text.slice(1);
-const nameOf = (item) => (CODE_NAMES.has(item.name) ? <code>{item.name}</code> : sentence(item.name));
 
-const result = (stat) => stat && (
-  <>
-    <strong>{keepRanges(stat.value)}</strong> {keepRanges(stat.label)}
-    {stat.sub && <>; {keepRanges(stat.sub)}</>}
-  </>
-);
-
-// The rows, in the order the opening's lede names them: sessions, then multi-region deployments,
-// then the shared package underneath both.
-const sessions = piece('session library');
-const pipeline = piece('deployment pipeline');
-const shared = piece('shared-utilities');
+// The order the opening's lede names them: egress, sessions, multi-region; then the package
+// underneath them all.
 const rows = [
-  sessions && {
-    id: pieceId(sessions.name),
-    name: nameOf(sessions),
-    verb: sessions.verb,
-    result: result(sessions.stat),
-    body: [sessions.text],
-  },
-  pipeline && {
-    id: pieceId(pipeline.name),
-    name: 'Multi-region deployments',
-    verb: pipeline.verb,
-    result: failoverResult ? boldFirst(failoverResult, 'under 30 minutes') : null,
-    body: [failoverHow, pipeline.text].filter(Boolean),
-  },
-  shared && {
-    id: pieceId(shared.name),
-    name: nameOf(shared),
-    verb: shared.verb,
-    result: result(shared.stat),
-    body: [shared.text],
-  },
-].filter(Boolean);
+  piece('shared egress framework'),
+  piece('session library'),
+  piece('deployment pipeline'),
+  piece('shared-utilities'),
+].filter(Boolean).map((item) => {
+  const figure = item.figure ?? item.stat;
+  return {
+    id: pieceId(item.name),
+    lead: item.placement === 'hero',
+    title: item.name === 'deployment pipeline'
+      ? 'Multi-region deployments'
+      : CODE_NAMES.has(item.name) ? <code>{item.name}</code> : sentence(item.name),
+    line: item.line,
+    value: figure?.value,
+    label: figure?.label,
+  };
+});
 
 function Row({ row }) {
-  return (
-    <li className="work">
-      <details id={row.id} className="work-fold">
-        <summary className="work-summary">
-          <span className="work-head">
-            <span className="work-name">
-              <span className="work-title">{row.name}</span>
-              {row.verb && <span className="work-verb">{sentence(row.verb)}</span>}
-            </span>
-            {row.result && <span className="work-result">{row.result}.</span>}
-            <span className="work-toggle" aria-hidden="true"><FiChevronDown /></span>
-          </span>
-        </summary>
-        <div className="work-body">
-          {row.body.map((text) => <p key={text}>{keepRanges(text)}</p>)}
-        </div>
-      </details>
-    </li>
+  const body = (
+    <>
+      <h3 className="work-title">{row.title}</h3>
+      <p className="work-line">{row.line}</p>
+      {row.value && (
+        <p className="work-figure">
+          <strong>{keepRanges(row.value)}</strong> {keepRanges(row.label)}
+        </p>
+      )}
+    </>
   );
+  if (row.lead) {
+    return (
+      <li className="work work--lead">
+        {body}
+        <a className="work-up" href={`#${row.id}`}>
+          See it run
+          <FiArrowUp aria-hidden="true" />
+        </a>
+      </li>
+    );
+  }
+  return <li id={row.id} className="work">{body}</li>;
 }
 
 export default function Systems() {
@@ -99,22 +72,10 @@ export default function Systems() {
       <div className="page-shell grid12">
         <header className="ink sec-head">
           <h2 className="sec-title">Selected work</h2>
-          <p className="sec-dek">The shared systems I built under TotalKYC, and what each one changed.</p>
+          <p className="sec-dek">What I build at Perfios, and the one number each piece moved.</p>
         </header>
 
         <ol className="ink works">
-          {lead && (
-            <li className="work work--lead">
-              <a className="work-head work-link" href={`#${pieceId(lead.name)}`}>
-                <span className="work-name">
-                  <span className="work-title">{nameOf(lead)}</span>
-                  {lead.verb && <span className="work-verb">{sentence(lead.verb)}</span>}
-                </span>
-                {lead.stat && <span className="work-result">{result(lead.stat)}.</span>}
-                <span className="work-toggle work-toggle--up"><span>See it run</span><FiArrowUp aria-hidden="true" /></span>
-              </a>
-            </li>
-          )}
           {rows.map((row) => <Row key={row.id} row={row} />)}
         </ol>
 

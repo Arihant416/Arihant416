@@ -18,6 +18,18 @@ const pct = ([low, high]) => `${low}–${high}%`;
 assert.equal(routing.stat.value, pct(routing.range.after), 'stat.value matches range.after');
 assert.ok(routing.stat.label.includes(pct(routing.range.before)), 'stat.label mentions range.before');
 
+// Selected work: every platform piece has its one line, and every number in a row's figure is
+// one the data already states (copy may be reworded, figures never invented).
+const dataText = JSON.stringify(workExperience);
+for (const item of roles.find((role) => role.systemCards).built) {
+  assert.ok(item.line && item.line.length <= 90, `${item.name}: one short line for Selected work`);
+  const figure = item.figure ?? item.stat;
+  if (!figure) continue;
+  for (const n of `${figure.value} ${figure.label}`.match(/\d[\d,.]*/g) ?? []) {
+    assert.ok(dataText.includes(n), `${item.name}: figure number ${n} is in the data`);
+  }
+}
+
 // Skills: every production tool sits in exactly one group, every group's tools exist, and each
 // group links to an id the page renders (a platform piece or a role).
 const primary = tools.filter((tool) => tool.primary).map((tool) => tool.name);
