@@ -4,7 +4,7 @@
 
 export const SITE = 'https://arihant416.vercel.app';
 
-const HOME_DESCRIPTION = 'Senior Backend Engineer building the shared infrastructure behind 200+ production APIs: health-aware routing, distributed session coordination, and environment-driven multi-region failover for 7M+ daily requests.';
+const HOME_DESCRIPTION = 'Senior Backend Engineer building the infrastructure behind 200+ KYC APIs: a shared egress framework adopted by 120+ APIs, distributed sessions and multi-region deployments, serving 7M+ daily requests.';
 
 export const ROUTES = [
   {

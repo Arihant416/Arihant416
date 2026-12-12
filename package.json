@@ -13,7 +13,7 @@
     "start": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/checks/content.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/checks/tide-frames.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/checks/cover-guard.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/checks/routes.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/checks/intro-page.mjs"
+    "check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/checks/content.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/checks/tide-frames.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/checks/cover-guard.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/checks/routes.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/checks/intro-page.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/checks/egress-sim.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/checks/reveal.mjs"
   },
   "overrides": {
     "rolldown": "1.1.3"
