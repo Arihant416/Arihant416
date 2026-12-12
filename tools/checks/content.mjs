@@ -41,7 +41,7 @@ for (const item of testimonials) {
 const BANNED = [
   /\b21%/, /12[-–]20 manual/i, /\bdrills?\b/i, /own(ed|s)? DR\b/, /P99 40s/i, /40s\s*(→|->)\s*6s/,
   /1M\+ daily/i, /\bKafka\b/, /PostgreSQL/i, /Kubernetes/i, /\bEKS\b/, /\b10K\b/, /10,000/, /scrap(ing|er)/i,
-  /\bcrawl(er|ing)\b/i, /\bWAF\b/, /anti-bot/i,
+  /\bcrawl(er|ing)\b/i, /\bWAF\b/, /anti-bot/i, /\$\d+K/,
 ];
 const files = [];
 const walk = (dir) => readdirSync(dir).forEach((name) => {

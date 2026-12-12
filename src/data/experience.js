@@ -56,7 +56,7 @@ export const workExperience = [
           },
         ],
         outcomes: [
-          'Cut third-party vendor spend **55%** across 12 flagship APIs by rebuilding the routing and caching layer, saving **$200K–$300K** over two years.',
+          'Cut third-party vendor spend **55%** across 12 flagship APIs by rebuilding the routing and caching layer.',
           'Brought incidents from **12–13 a week to 2–3** with trend-based monitoring.',
           {
             // Rendered by SystemMap (hero), not the timeline.
