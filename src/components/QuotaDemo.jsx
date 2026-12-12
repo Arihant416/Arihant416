@@ -1,81 +1,23 @@
 import { useState } from 'react';
+import { BATCH, HISTORY, LIMIT, decide, describe, initial, retry } from './quotaSim';
 
-// An in-browser illustration of the quota-meter decision path. The real engine runs
-// this inside one atomic Redis Lua script; here it is plain React state.
-const LIMIT = 3;
-const BATCH = 4;
-// State keeps only the last key, its decision and its cost (requests it asked for).
-// `seq` numbers log rows so React keys stay unique and updaters stay pure.
-const initial = { usage: 0, n: 0, seq: 0, last: null, path: '', log: [], msg: '' };
-const keyFor = (n) => `req-${String(n).padStart(2, '0')}`;
-
-function decide(state, cost) {
-  const n = state.n + 1;
-  const key = keyFor(n);
-  // All-or-nothing: the whole request (or batch) fits, or nothing is deducted.
-  const allow = state.usage + cost <= LIMIT;
-  const usage = allow ? state.usage + cost : state.usage;
-  const decision = allow ? 'ALLOW' : 'DENY';
-  const kind = cost > 1 ? `batch ×${cost}` : 'new';
-  const note = allow
-    ? `deducted ${cost} · usage ${usage}/${LIMIT}`
-    : `${cost > 1 ? 'all-or-nothing · ' : ''}usage unchanged at ${usage}/${LIMIT}`;
-  return {
-    ...state,
-    n,
-    seq: state.seq + 1,
-    usage,
-    last: { key, decision, cost },
-    path: allow ? 'allow' : 'deny',
-    msg: '',
-    log: [{ id: state.seq + 1, key, kind, result: decision, note, tone: allow ? 'ok' : 'bad' }, ...state.log].slice(0, 4),
-  };
-}
-
+// An in-browser illustration of the quota-meter decision path (logic in quotaSim.js).
+// The console keeps one height whatever you press: the status line reserves two lines, and the
+// history sits behind a closed disclosure, so a press never pushes the page down.
 export default function QuotaDemo({ flow }) {
   const [state, setState] = useState(initial);
-  const { usage, path, last } = state;
+  const { usage, path } = state;
 
   const send = () => setState((s) => decide(s, 1));
   const batch = () => setState((s) => decide(s, BATCH));
   const reset = () => setState(initial);
-  const retry = () => setState((s) => {
-    if (!s.last) return { ...s, path: '', msg: 'Nothing to retry yet. Send a request first.' };
-    return {
-      ...s,
-      path: 'replay',
-      msg: '',
-      seq: s.seq + 1,
-      log: [{
-        id: s.seq + 1,
-        key: s.last.key,
-        kind: 'retry',
-        result: `REPLAY ${s.last.decision}`,
-        note: `saved decision returned · usage unchanged at ${s.usage}/${LIMIT}`,
-        tone: 'neutral',
-      }, ...s.log].slice(0, 4),
-    };
-  });
+  const replay = () => setState(retry);
 
-  const batchTag = last && last.cost > 1 ? ` · batch ×${last.cost}` : '';
-  let result;
-  let tone = 'idle';
-  if (path === 'allow') {
-    result = `ALLOW · ${last.key}${batchTag} · deducted ${last.cost} · usage ${usage} / ${LIMIT}`;
-    tone = 'ok';
-  } else if (path === 'deny') {
-    result = `DENY · ${last.key}${batchTag} · ${last.cost > 1 ? 'all-or-nothing · ' : ''}usage unchanged at ${usage} / ${LIMIT}`;
-    tone = 'bad';
-  } else if (path === 'replay') {
-    result = `REPLAY · ${last.key} returned its saved ${last.decision} · nothing deducted`;
-    tone = 'neutral';
-  } else {
-    result = state.msg || `Ready · usage ${usage} / ${LIMIT} · press Send request`;
-  }
-
+  const { tone, text } = describe(state);
   // The highlighted path is the response to a control, so it uses the control colour.
   const ran = path === 'allow' || path === 'deny';
   const on = (cond) => (cond ? 'is-on' : '');
+  const count = state.log.length;
 
   return (
     <div className="demo">
@@ -95,12 +37,12 @@ export default function QuotaDemo({ flow }) {
 
       <div className="demo-controls">
         <button type="button" className="ctl ctl--primary" onClick={send}>Send request</button>
-        <button type="button" className="ctl" onClick={retry}>Retry same key</button>
+        <button type="button" className="ctl" onClick={replay}>Retry same key</button>
         <button type="button" className="ctl" onClick={batch}>Send batch of {BATCH}</button>
       </div>
 
       <div className="demo-status">
-        <p key={state.seq} className={`demo-result tone-${tone}`} role="status" aria-live="polite">{result}</p>
+        <p key={state.seq} className={`demo-result tone-${tone}`} role="status" aria-live="polite">{text}</p>
         <button type="button" className="ctl ctl--quiet" onClick={reset}>Reset</button>
       </div>
 
@@ -123,20 +65,25 @@ export default function QuotaDemo({ flow }) {
         </ol>
       </figure>
 
-      {state.log.length > 0 && (
-        <ol className="demo-log" aria-label="Last 4 decisions">
-          {state.log.map((entry) => (
-            <li key={entry.id} className={`tone-${entry.tone}`}>
-              <span>{entry.key}</span>
-              <span>{entry.kind}</span>
-              <b>{entry.result}</b>
-              <span className="demo-log-note">{entry.note}</span>
-            </li>
-          ))}
-        </ol>
-      )}
+      <details className="demo-history">
+        <summary>
+          Last {HISTORY} decisions <span>{count ? `(${count})` : '(none yet)'}</span>
+        </summary>
+        {count > 0 && (
+          <ol className="demo-log" aria-label={`Last ${HISTORY} decisions`}>
+            {state.log.map((entry) => (
+              <li key={entry.id} className={`tone-${entry.tone}`}>
+                <span>{entry.key}</span>
+                <span>{entry.kind}</span>
+                <b>{entry.result}</b>
+                <span className="demo-log-note">{entry.note}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </details>
 
-      <p className="demo-note">An illustration that runs in your browser. The engine does this inside one atomic Redis Lua script.</p>
+      <p className="demo-note">Runs in your browser. The engine does this inside one atomic Redis Lua script.</p>
     </div>
   );
 }

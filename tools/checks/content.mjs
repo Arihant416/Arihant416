@@ -30,11 +30,16 @@ for (const item of roles.find((role) => role.systemCards).built) {
   }
 }
 
-// Skills: every production tool sits in exactly one group, every group's tools exist, and each
-// group links to an id the page renders (a platform piece or a role).
-const primary = tools.filter((tool) => tool.primary).map((tool) => tool.name);
+// Skills: four rows; every tool (all 26) sits in exactly one row, so no skill is lost, and each
+// row links to an id the page renders (a platform piece or a role).
+assert.equal(SKILL_GROUPS.length, 4, 'four skill rows');
 const grouped = SKILL_GROUPS.flatMap((group) => group.tools);
-assert.deepEqual([...grouped].sort(), [...primary].sort(), 'skill groups hold exactly the primary tools, once each');
+assert.deepEqual([...grouped].sort(), tools.map((tool) => tool.name).sort(), 'skill rows hold every tool, once each');
+for (const group of SKILL_GROUPS) {
+  for (const n of group.where.match(/\d[\d,.]*/g) ?? []) {
+    assert.ok(dataText.includes(n), `skill row "${group.label}": link number ${n} is in the data`);
+  }
+}
 const ids = new Set([
   ...built.map((item) => pieceId(item.name)),
   ...roles.map((role) => roleId(role.title)),

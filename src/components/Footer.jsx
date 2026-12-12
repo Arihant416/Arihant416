@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { FaGithub, FaInstagram, FaLinkedinIn, FaXTwitter } from 'react-icons/fa6';
-import { FiArrowUp, FiArrowUpRight, FiCheck, FiCopy } from 'react-icons/fi';
+import { FiArrowRight, FiArrowUp, FiArrowUpRight, FiCheck, FiCopy } from 'react-icons/fi';
+import AppLink from './AppLink';
 
 const EMAIL = 'arihantjain416@gmail.com';
 
@@ -23,6 +24,20 @@ const delhiTime = () => new Intl.DateTimeFormat('en-IN', {
   hour12: false,
   timeZone: 'Asia/Kolkata',
 }).format(new Date());
+
+// India's flag, drawn (a flag emoji shows as the letters "IN" on Windows). Decorative: the
+// words beside it say where. Its colours come from page.css, encoded for the ink like text.
+function IndiaFlag() {
+  return (
+    <svg className="foot-flag" viewBox="0 0 30 20" width="21" height="14" aria-hidden="true" focusable="false">
+      <rect className="flag-w" width="30" height="20" />
+      <rect className="flag-s" width="30" height="6.667" />
+      <rect className="flag-g" y="13.333" width="30" height="6.667" />
+      <circle className="flag-c" cx="15" cy="10" r="2.8" fill="none" strokeWidth="0.6" />
+      <circle className="flag-n" cx="15" cy="10" r="0.6" />
+    </svg>
+  );
+}
 
 function useDelhiTime() {
   const [time, setTime] = useState(delhiTime);
@@ -73,7 +88,10 @@ export default function Footer() {
                 {copied ? 'Copied' : 'Copy email'}
               </button>
               <span className="sr-only" aria-live="polite">{copied ? 'Email address copied' : ''}</span>
-              <span className="foot-where">It's {time} in New Delhi</span>
+              <span className="foot-where">
+                <IndiaFlag />
+                New Delhi · IST · it's {time}
+              </span>
             </div>
           </div>
 
@@ -99,6 +117,14 @@ export default function Footer() {
               <FiArrowUpRight aria-hidden="true" />
             </a>
           </nav>
+
+          <p className="foot-off">
+            Off the clock: nine watches of Haikyu!!, a lot of rock, and a college band I used to front.{' '}
+            <AppLink to="/beyond-work" className="ink-link">
+              Beyond work
+              <FiArrowRight aria-hidden="true" />
+            </AppLink>
+          </p>
 
           <div className="foot-legal">
             <p>&copy; {new Date().getFullYear()} Arihant Jain</p>
