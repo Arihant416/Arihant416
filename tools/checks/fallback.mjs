@@ -7,7 +7,7 @@ import { workExperience, projects } from '../../src/data/experience.js';
 import { testimonials } from '../../src/data/testimonials.js';
 import { tools } from '../../src/data/skills.js';
 import { headline, facts } from '../../src/data/hero.js';
-import { EMAIL } from '../../src/data/contact.js';
+import { EMAIL_DOMAIN, EMAIL_USER } from '../../src/data/contact.js';
 import { favorites } from '../../src/data/beyondWork.js';
 
 const index = readFileSync('index.html', 'utf8');
@@ -28,7 +28,7 @@ assert.ok(!beyondHtml.includes(headline), 'beyond-work does not carry the home t
 const home = fallbackBody('/');
 const homeText = text(home);
 const must = [
-  headline, EMAIL, ...facts.map((f) => f.value),
+  headline, `${EMAIL_USER} at ${EMAIL_DOMAIN}`, ...facts.map((f) => f.value),
   'shared egress framework', 'session library', 'multi-region', 'shared-utilities',
   ...projects.map((p) => p.name),
   ...workExperience.flatMap((e) => [e.company, ...e.roles.map((r) => r.title)]),
@@ -36,6 +36,12 @@ const must = [
   ...testimonials.map((t) => t.name),
 ];
 for (const item of must) assert.ok(homeText.includes(item), `home text page shows "${item}"`);
+// The email address is never written whole into what ships (Arihant, Dec 12): not in either
+// route's HTML, nor in the source, where only its two parts live (src/data/contact.js).
+const whole = `${EMAIL_USER}@${EMAIL_DOMAIN}`;
+for (const [path, html] of [['/', homeHtml], ['/beyond-work', beyondHtml]]) {
+  assert.ok(!html.includes(whole), `${path}: the whole email address is not in the HTML`);
+}
 const beyondText = text(fallbackBody('/beyond-work'));
 for (const f of favorites) assert.ok(beyondText.includes(f.title), `beyond-work text page shows "${f.title}"`);
 assert.ok(/isn't here/.test(text(fallbackBody('/404'))), '404 body');

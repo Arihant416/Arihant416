@@ -1,11 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
-import { FaGithub, FaInstagram, FaLinkedinIn, FaXTwitter } from 'react-icons/fa6';
-import { FiArrowRight, FiArrowUp, FiArrowUpRight, FiCheck, FiCopy } from 'react-icons/fi';
-import { CONTACT_DEK, CONTACT_TITLE, EMAIL, OFF_THE_CLOCK, PLACE, RESUME, SOCIALS as LINKS } from '../data/contact';
+import { useEffect, useState } from 'react';
+import { FiArrowRight, FiArrowUp, FiArrowUpRight } from 'react-icons/fi';
+import {
+  CONTACT_DEK, CONTACT_TITLE, EMAIL_DOMAIN, EMAIL_SUBJECT, EMAIL_USER, OFF_THE_CLOCK, PLACE, RESUME, SOCIALS,
+} from '../data/contact';
 import AppLink from './AppLink';
-
-const ICONS = { LinkedIn: FaLinkedinIn, GitHub: FaGithub, X: FaXTwitter, Instagram: FaInstagram };
-const SOCIALS = LINKS.map((link) => ({ ...link, Icon: ICONS[link.label] }));
 
 const delhiTime = () => new Intl.DateTimeFormat('en-IN', {
   hour: '2-digit',
@@ -37,86 +35,72 @@ function useDelhiTime() {
   return time;
 }
 
+// The address is joined only when someone asks for it (contact.js): a bot reading the page
+// finds no address, a visitor's click opens their mail app as a plain mailto link would.
+const openMail = () => {
+  const subject = encodeURIComponent(EMAIL_SUBJECT);
+  window.location.href = `mailto:${EMAIL_USER}@${EMAIL_DOMAIN}?subject=${subject}`;
+};
+
 export default function Footer() {
   const time = useDelhiTime();
-  const [copied, setCopied] = useState(false);
-  const resetTimer = useRef();
-
-  useEffect(() => () => window.clearTimeout(resetTimer.current), []);
-
-  const copyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(EMAIL);
-      setCopied(true);
-      window.clearTimeout(resetTimer.current);
-      resetTimer.current = window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      window.location.href = `mailto:${EMAIL}`;
-    }
-  };
 
   return (
     <footer className="site-footer" id="contact">
       <div className="ink foot">
         <div className="page-shell grid12">
-          <header className="sec-head foot-head">
-            <h2 className="sec-title">{CONTACT_TITLE}</h2>
-            <p className="sec-dek">{CONTACT_DEK}</p>
+          {/* Option A (the Ledger), Arihant's pick, Dec 12: the ask, one line, then the act. */}
+          <header className="foot-head">
+            <h2 className="foot-title">{CONTACT_TITLE}</h2>
+            <p className="foot-dek">{CONTACT_DEK}</p>
+            <p className="foot-acts">
+              <button type="button" className="foot-cta" onClick={openMail}>
+                Drop an email
+                <FiArrowUpRight aria-hidden="true" />
+              </button>
+              <a className="ink-link" href={RESUME} target="_blank" rel="noopener noreferrer">
+                Resume
+                <FiArrowUpRight aria-hidden="true" />
+              </a>
+            </p>
           </header>
 
-          <div className="foot-mail">
-            <a className="foot-email" href={`mailto:${EMAIL}?subject=Hello%20Arihant`}>{EMAIL}</a>
-            <div className="foot-row">
-              <button
-                type="button"
-                onClick={copyEmail}
-                className={`ctl ${copied ? 'is-copied' : ''}`}
-                aria-label={copied ? 'Email address copied' : 'Copy email address'}
-              >
-                {copied ? <FiCheck aria-hidden="true" /> : <FiCopy aria-hidden="true" />}
-                {copied ? 'Copied' : 'Copy email'}
-              </button>
-              <span className="sr-only" aria-live="polite">{copied ? 'Email address copied' : ''}</span>
+          <div className="foot-cols">
+            <nav className="foot-col foot-elsewhere" aria-labelledby="foot-elsewhere">
+              <h3 id="foot-elsewhere" className="foot-label">Elsewhere</h3>
+              <ul className="socials">
+                {SOCIALS.map(({ label, href }) => (
+                  <li key={label}>
+                    <a className={`social social--${label.toLowerCase()}`} href={href} target="_blank" rel="noopener noreferrer">
+                      {label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <div className="foot-col foot-off">
+              <h3 className="foot-label">Off the clock</h3>
+              <p>
+                {OFF_THE_CLOCK}{' '}
+                <AppLink to="/beyond-work" className="ink-link">
+                  Beyond work
+                  <FiArrowRight aria-hidden="true" />
+                </AppLink>
+              </p>
+            </div>
+          </div>
+
+          {/* The location rides with the name. On one line where it fits, after a quiet "|";
+              where it would wrap, it takes its own line under the name and the "|" goes. */}
+          <div className="foot-legal">
+            <p className="foot-sign">
+              <span>&copy; {new Date().getFullYear()} Arihant Jain</span>
+              <span className="foot-bar" aria-hidden="true">|</span>
               <span className="foot-where">
                 <IndiaFlag />
                 {PLACE} · it's {time}
               </span>
-            </div>
-          </div>
-
-          <nav className="foot-links" aria-label="Elsewhere">
-            <ul className="socials">
-              {SOCIALS.map(({ label, href, Icon }) => (
-                <li key={label}>
-                  <a
-                    className="social"
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={label}
-                    title={label}
-                  >
-                    <Icon aria-hidden="true" />
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <a className="ink-link" href={RESUME} target="_blank" rel="noopener noreferrer">
-              Resume
-              <FiArrowUpRight aria-hidden="true" />
-            </a>
-          </nav>
-
-          <p className="foot-off">
-            {OFF_THE_CLOCK}{' '}
-            <AppLink to="/beyond-work" className="ink-link">
-              Beyond work
-              <FiArrowRight aria-hidden="true" />
-            </AppLink>
-          </p>
-
-          <div className="foot-legal">
-            <p>&copy; {new Date().getFullYear()} Arihant Jain</p>
+            </p>
             <a href="#top">Back to top <FiArrowUp aria-hidden="true" /></a>
           </div>
         </div>

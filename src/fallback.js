@@ -8,7 +8,7 @@ import { workExperience, projects } from './data/experience.js';
 import { testimonials } from './data/testimonials.js';
 import { SKILL_GROUPS } from './components/skillGroups.js';
 import { byline, facts, headline, lede, status } from './data/hero.js';
-import { CONTACT_DEK, CONTACT_TITLE, EMAIL, OFF_THE_CLOCK, PLACE, RESUME, SOCIALS } from './data/contact.js';
+import { CONTACT_DEK, CONTACT_TITLE, EMAIL_DOMAIN, EMAIL_USER, OFF_THE_CLOCK, PLACE, RESUME, SOCIALS } from './data/contact.js';
 import { favorites, filmNotes, nowNotes, watchArchive } from './data/beyondWork.js';
 
 const esc = (value) => String(value)
@@ -54,9 +54,9 @@ const home = () => `
 <ul class="nojs-list">${testimonials.map((t) => `<li><blockquote><p>“${esc(t.quote)}”</p></blockquote><p class="nojs-meta">${out(t.linkedin, t.name)} · ${esc(t.relation)}</p></li>`).join('')}</ul>
 <h2 id="contact">${esc(CONTACT_TITLE)}</h2>
 <p>${esc(CONTACT_DEK)}</p>
-<p><a href="mailto:${esc(EMAIL)}">${esc(EMAIL)}</a> · ${esc(PLACE)}</p>
+<p>Email: ${esc(EMAIL_USER)} at ${esc(EMAIL_DOMAIN)} · ${esc(PLACE)}</p>
 <ul class="nojs-links">${elsewhere}</ul>
-<p>${esc(OFF_THE_CLOCK)} <a href="/beyond-work">Beyond work</a></p>
+<p>Off the clock: ${esc(OFF_THE_CLOCK)} <a href="/beyond-work">Beyond work</a></p>
 </main>`;
 
 const beyondWork = () => `

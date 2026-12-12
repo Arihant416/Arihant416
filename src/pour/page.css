@@ -1362,44 +1362,273 @@
   padding-block: var(--section-space) 1.25rem;
 }
 
-.foot-email {
-  display: inline-flex;
-  min-height: 44px;
-  max-width: 100%;
-  align-items: center;
-  color: var(--text);
-  font-family: var(--font-serif);
-  font-size: clamp(1.375rem, 1.1rem + 1.1vw, 1.875rem);
-  font-weight: 450;
-  font-optical-sizing: auto;
-  letter-spacing: -0.01em;
-  line-height: 1.25;
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 7px;
-  overflow-wrap: anywhere;
+/* Option A, the Ledger (Arihant's pick, Dec 12): left-aligned, the ask across the full width
+   so its line stays on one line where there is room, then the act (an email button, the
+   résumé), then two quiet columns and the signature row. */
+.foot-head {
+  display: grid;
+  justify-items: start;
+  gap: 0.875rem;
+  border-top: 1px solid var(--line);
+  padding-top: clamp(1.25rem, 2.5vw, 1.75rem);
 }
 
-.foot-row {
+.foot-title {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.75rem); /* 28 px on a phone, 44 px from ~1130 px */
+  font-weight: 450;
+  font-optical-sizing: auto;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.foot-dek {
+  margin: 0;
+  color: var(--dim);
+  font-size: clamp(1rem, 0.9rem + 0.35vw, 1.1875rem); /* 16 px to 19 px */
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.foot-acts {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem 1rem;
-  margin-top: 0.75rem;
+  gap: 0.75rem 1.5rem;
+  margin: 0.5rem 0 0;
 }
 
-.foot .ctl.is-copied {
-  border-color: currentColor;
+.foot-acts .ink-link { font-size: var(--t-body); }
+
+/* The one solid thing in the card: the text colour as its fill and the paper as its words, so
+   it inverts with the page under the ink, as selected text does (pour.css). Never the accent:
+   the footer is printed (.ink). */
+.foot-cta {
+  display: inline-flex;
+  min-height: 52px;
+  align-items: center;
+  gap: 0.625rem;
+  border: 0;
+  border-radius: 999px;
+  padding: 0 1.5rem;
+  background: var(--text);
+  color: var(--bg);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--t-body);
+  font-weight: 600;
+  transition: transform 150ms var(--ease-out), opacity 150ms ease;
 }
+
+.foot-cta svg { flex: none; }
+.foot-cta:active { transform: scale(0.97); }
+
+@media (hover: hover) and (pointer: fine) {
+  .foot-cta:hover { opacity: 0.88; }
+}
+
+.foot-cols {
+  display: grid;
+  gap: 1.75rem;
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  border-top: 1px solid var(--line);
+  padding-top: 1.5rem;
+}
+
+.foot-col { display: grid; align-content: start; gap: 0.5rem; }
+
+.foot-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--t-label);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.foot-off p {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--dim);
+  font-size: var(--t-body);
+  line-height: 1.6;
+}
+
+.foot-off .ink-link { min-height: 0; vertical-align: baseline; }
+
+@media (min-width: 700px) {
+  .foot-cols {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+  }
+  .foot-elsewhere { grid-column: 1 / 4; }
+  .foot-off { grid-column: 4 / 9; }
+}
+
+@media (min-width: 1000px) {
+  .foot-cols { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .foot-elsewhere { grid-column: 1 / 5; }
+  .foot-off { grid-column: 5 / 13; }
+}
+
+/* Elsewhere: each network's name in its own colours (Arihant, Dec 12). The footer is printed
+   and, while the pour is live, always in the ink, so what shows is the ink's opposite: by day
+   a dark ground, by night a light one. Each set below is the brand's colours for that ground;
+   under the live blend each is encoded against the ink like the flag (day: colour + ink,
+   night: ink - colour, clamped), so the blend shows the real colour. In still mode there is
+   no blend and the ground is the paper: light by day, dark by night. A gradient name needs
+   background-clip: text; without it the name takes the solid colour. */
+.socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* On a light ground (still by day, live by night). */
+.foot {
+  --b-li: #0a66c2;
+  --b-gh: #24292f, #6e7781;
+  --b-x: #0f1419, #536471;
+  --b-ig: #fa7e1e, #d62976, #962fbf, #4f5bd5;
+  --b-gh-solid: #24292f;
+  --b-x-solid: #0f1419;
+  --b-ig-solid: #d62976;
+}
+
+/* On a dark ground (still by night, live by day). */
+[data-theme='dark'] .foot {
+  --b-li: #70b5f9;
+  --b-gh: #ffffff, #8b949e;
+  --b-x: #ffffff, #71767b;
+  --b-ig: #feda75, #fa7e1e, #d62976, #962fbf;
+  --b-gh-solid: #ffffff;
+  --b-x-solid: #ffffff;
+  --b-ig-solid: #fa7e1e;
+}
+
+[data-theme='light'] .portfolio-home[data-pour='live'] .foot {
+  --b-li: #8acfff;
+  --b-gh: #ffffff, #a5aeb9;
+  --b-x: #ffffff, #8b9096;
+  --b-ig: #fff490, #ff9839, #f04391, #b049da;
+  --b-gh-solid: #ffffff;
+  --b-x-solid: #ffffff;
+  --b-ig-solid: #ff9839;
+}
+
+[data-theme='dark'] .portfolio-home[data-pour='live'] .foot {
+  --b-li: #de8020;
+  --b-gh: #c4bdb3, #7a6f61;
+  --b-x: #d9d2c9, #958271;
+  --b-ig: #0068c4, #12bd6c, #52b723, #998b0d;
+  --b-gh-solid: #c4bdb3;
+  --b-x-solid: #d9d2c9;
+  --b-ig-solid: #12bd6c;
+}
+
+.social {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-size: var(--t-body);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.social--linkedin { color: var(--b-li); }
+.social--github { color: var(--b-gh-solid); }
+.social--x { color: var(--b-x-solid); }
+.social--instagram { color: var(--b-ig-solid); }
+
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .social--github { --grad: var(--b-gh); }
+  .social--x { --grad: var(--b-x); }
+  .social--instagram { --grad: var(--b-ig); }
+  .social:is(.social--github, .social--x, .social--instagram) {
+    background: linear-gradient(90deg, var(--grad));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+/* An underline on hover in the muted text colour (a transparent name has no colour to lend). */
+@media (hover: hover) and (pointer: fine) {
+  .social:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--muted);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 5px;
+  }
+}
+
+.foot-legal {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: clamp(2.5rem, 6vw, 4rem);
+  border-top: 1px solid var(--line);
+  padding-top: 0.75rem;
+  color: var(--muted);
+  font-size: var(--t-label);
+  line-height: 1.6;
+}
+
+/* Under 600 px the location takes its own line under the name, and the "|" goes. */
+.foot-sign {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+}
+
+.foot-bar { display: none; }
 
 .foot-where {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  color: var(--muted);
-  font-size: var(--t-small);
+  color: var(--dim);
   font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 600px) {
+  .foot-legal { align-items: center; }
+  .foot-sign {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+  }
+  .foot-bar { display: inline; color: var(--muted); opacity: 0.6; }
+}
+
+.foot-legal a {
+  display: inline-flex;
+  flex: none;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: -0.75rem; /* the 44 px target, centred on the first line */
+  color: var(--muted);
+  text-decoration: none;
+}
+
+@media (min-width: 600px) {
+  .foot-legal a { margin-top: 0; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .foot-legal a:hover {
+    color: var(--text);
+  }
 }
 
 /* India's flag in real colours. The footer is printed (.ink) and always in the ink by the end,
@@ -1435,102 +1664,6 @@
 .foot-flag .flag-g { fill: var(--flag-g); }
 .foot-flag .flag-n { fill: var(--flag-n); }
 .foot-flag .flag-c { stroke: var(--flag-n); }
-
-.foot-off {
-  max-width: 60ch;
-  margin: clamp(1.75rem, 3vw, 2.5rem) 0 0;
-  color: var(--dim);
-  font-size: var(--t-body);
-  line-height: 1.6;
-}
-
-.foot-off .ink-link { min-height: 0; vertical-align: baseline; }
-
-.foot-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1.5rem;
-  margin-top: 1.75rem;
-}
-
-.socials {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.social {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  border-radius: 10px;
-  color: var(--dim);
-  transition: color 150ms ease, background-color 150ms ease;
-}
-
-.social svg {
-  width: 1.1rem;
-  height: 1.1rem;
-}
-
-.social:is(:focus-visible, :active) {
-  color: var(--text);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .social:hover {
-    background: var(--neutral-soft);
-    color: var(--text);
-  }
-}
-
-.foot-legal {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin-top: clamp(2.5rem, 6vw, 4rem);
-  border-top: 1px solid var(--line);
-  padding-top: 0.25rem;
-  color: var(--muted);
-  font-size: var(--t-label);
-}
-
-.foot-legal p {
-  margin: 0;
-}
-
-.foot-legal a {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  gap: 0.3rem;
-  color: var(--muted);
-  text-decoration: none;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .foot-legal a:hover {
-    color: var(--text);
-  }
-}
-
-@media (min-width: 700px) {
-  .foot-mail { grid-column: 1 / 9; }
-  .foot-links { grid-column: 1 / 9; }
-}
-
-@media (min-width: 1000px) {
-  .foot-mail { grid-column: 4 / 10; }
-  .foot-off { grid-column: 4 / 13; }
-  .foot-links { grid-column: 10 / 13; margin-top: 0; align-self: center; justify-content: flex-end; }
-}
 
 /* --- Reduced motion -------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
