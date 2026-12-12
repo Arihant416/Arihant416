@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { FaGithub, FaInstagram, FaLinkedinIn, FaXTwitter } from 'react-icons/fa6';
 import { FiArrowRight, FiArrowUp, FiArrowUpRight, FiCheck, FiCopy } from 'react-icons/fi';
-import { EMAIL, OFF_THE_CLOCK, PLACE, RESUME, SOCIALS as LINKS } from '../data/contact';
+import { CONTACT_DEK, CONTACT_TITLE, EMAIL, OFF_THE_CLOCK, PLACE, RESUME, SOCIALS as LINKS } from '../data/contact';
 import AppLink from './AppLink';
 
 const ICONS = { LinkedIn: FaLinkedinIn, GitHub: FaGithub, X: FaXTwitter, Instagram: FaInstagram };
@@ -60,8 +60,8 @@ export default function Footer() {
       <div className="ink foot">
         <div className="page-shell grid12">
           <header className="sec-head foot-head">
-            <h2 className="sec-title">Say hello</h2>
-            <p className="sec-dek">I'd love to hear what you've been cooking, or an idea you want to bounce around.</p>
+            <h2 className="sec-title">{CONTACT_TITLE}</h2>
+            <p className="sec-dek">{CONTACT_DEK}</p>
           </header>
 
           <div className="foot-mail">

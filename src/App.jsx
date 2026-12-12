@@ -73,8 +73,8 @@ export default function App() {
             <Hero />
             {/* Order is the same at every width; see src/pour/page.css for the grid. */}
             <section id="platform"><Systems /></section>
-            <section id="projects"><Projects /></section>
             <section id="experience"><Experience /></section>
+            <section id="projects"><Projects /></section>
             <section id="skills"><Skills /></section>
             <section id="recommendations"><Testimonials /></section>
           </main>

@@ -11,6 +11,10 @@ export const SOCIALS = [
   { label: 'Instagram', href: 'https://instagram.com/arihantsings' },
 ];
 
+// The contact card's heading and line: the other half of the hero's hiring status.
+export const CONTACT_TITLE = "Hiring a backend engineer? Let's talk.";
+export const CONTACT_DEK = "I'm open to senior backend roles. Email is the quickest way to reach me.";
+
 export const PLACE = 'New Delhi · IST';
 
 export const OFF_THE_CLOCK = 'Off the clock: Haikyu!!, Bleach, and a lot of alt-rock (Creed, Linkin Park, Radiohead, Nirvana).';

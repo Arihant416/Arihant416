@@ -1,28 +1,20 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { FiArrowDownRight, FiArrowUpRight } from 'react-icons/fi';
-import { workExperience } from '../data/experience';
-import { byline, facts, headline, lede } from '../data/hero';
+import { byline, facts, headline, lede, status } from '../data/hero';
 import { pourStore, surfacePassesAt, usePour } from '../pour/pourStore';
 import { riseProps } from '../pour/rise';
-import EgressStory from './EgressStory';
 
-// The lead story: the built item placed in the opening (the shared egress framework).
-const lead = workExperience
-  .flatMap((employer) => employer.roles)
-  .flatMap((role) => role.built || [])
-  .find((item) => item.placement === 'hero');
-
-// Only after the Pour Drop preloader do the hero's actions, facts and egress story rise,
+// Only after the Pour Drop preloader do the hero's actions and facts rise,
 // each a moment before the draining ink clears it (the ink drains top to bottom). The claim,
 // the lede and the byline are painted from the first frame (under the preloader's paper) and
 // arrive with the paper's fade. Without the preloader (a second visit, a deep link, reduced
 // motion) everything is simply there on the first frame.
 const LEAD_MS = 180;
-const KEYS = ['ctas', 'facts', 'plate'];
+const KEYS = ['ctas', 'facts'];
 
 export default function Hero() {
   const { intro, drain, instant } = usePour();
-  const refs = { ctas: useRef(null), facts: useRef(null), plate: useRef(null) };
+  const refs = { ctas: useRef(null), facts: useRef(null) };
   const [delays, setDelays] = useState(null);
 
   // The drain started: measure where each item sits and when the surface will pass it.
@@ -50,7 +42,16 @@ export default function Hero() {
       <div className="page-shell grid12 opening">
         {/* Not blended: the live ink always rests below the hero copy (tideEngine liveY), so
             the one solid action keeps its real cobalt. */}
+        {/* One block (the tide keeps the ink below .hero-copy while it is on screen). From
+            1000px the facts stand in a ledger to the right of the claim (page.css). The egress
+            story is told once, in Selected work. */}
         <div className="hero-copy">
+          {/* The hiring signal: a quiet line that points to the contact card. */}
+          <a className="hero-status" href="#contact">
+            <span className="hero-status-dot" aria-hidden="true" />
+            {status}
+          </a>
+
           {/* No reveal on the headline: it must paint with the first frame (LCP). */}
           <h1 className="hero-title">{headline}</h1>
 
@@ -79,15 +80,6 @@ export default function Hero() {
             ))}
           </dl>
         </div>
-
-        {lead && (
-          <EgressStory
-            item={lead}
-            className={`opening-story ${r.plate.className}`}
-            style={r.plate.style}
-            ref={r.plate.ref}
-          />
-        )}
       </div>
     </section>
   );
