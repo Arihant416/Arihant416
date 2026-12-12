@@ -7,8 +7,8 @@
 import { workExperience, projects } from './data/experience.js';
 import { testimonials } from './data/testimonials.js';
 import { SKILL_GROUPS } from './components/skillGroups.js';
-import { byline, facts, headline, lede } from './data/hero.js';
-import { EMAIL, OFF_THE_CLOCK, PLACE, RESUME, SOCIALS } from './data/contact.js';
+import { byline, facts, headline, lede, status } from './data/hero.js';
+import { CONTACT_DEK, CONTACT_TITLE, EMAIL, OFF_THE_CLOCK, PLACE, RESUME, SOCIALS } from './data/contact.js';
 import { favorites, filmNotes, nowNotes, watchArchive } from './data/beyondWork.js';
 
 const esc = (value) => String(value)
@@ -22,7 +22,7 @@ const roles = workExperience.flatMap((employer) => employer.roles);
 const pieces = roles.find((role) => role.systemCards)?.built ?? [];
 const piece = (name) => pieces.find((item) => item.name === name);
 
-// Same order and names as Selected work (Systems.jsx).
+// Same order and names as Selected work (Systems.jsx: the lead plate, then the rows).
 const work = ['shared egress framework', 'session library', 'deployment pipeline', 'shared-utilities']
   .map(piece).filter(Boolean).map((item) => {
     const figure = item.figure ?? item.stat;
@@ -50,20 +50,22 @@ const home = () => `
 <p class="nojs-note">A text version of the page. Turn on JavaScript for the full one.</p>
 <header><p class="nojs-name">Arihant Jain</p><p>${esc(byline)}</p></header>
 <main>
+<p><a href="#contact">${esc(status)}</a></p>
 <h1>${esc(headline)}</h1>
 <p class="nojs-lede">${esc(lede)}</p>
 <dl class="nojs-facts">${facts.map(({ value, label }) => `<div><dt>${esc(value)}</dt><dd>${esc(label)}</dd></div>`).join('')}</dl>
 <h2>Selected work</h2>
 <ul class="nojs-list">${work}</ul>
-<h2>Projects</h2>
-<ul class="nojs-list">${projects.map((p) => `<li><h3>${out(p.url, p.name)}</h3><p>${esc(p.problem)}</p><p>${esc(p.solution)}</p>${p.tested ? `<p>${esc(p.tested)}</p>` : ''}</li>`).join('')}</ul>
 <h2>Experience</h2>
 <ol class="nojs-list">${workExperience.map((e) => `<li><h3>${esc(e.company)}</h3><p class="nojs-meta">${esc(e.date)}</p><ol class="nojs-list">${e.roles.map(role).join('')}</ol></li>`).join('')}</ol>
+<h2>Projects</h2>
+<ul class="nojs-list">${projects.map((p) => `<li><h3>${out(p.url, p.name)}</h3><p>${esc(p.problem)}</p><p>${esc(p.solution)}</p>${p.tested ? `<p>${esc(p.tested)}</p>` : ''}</li>`).join('')}</ul>
 <h2>Skills</h2>
 <dl class="nojs-skills">${SKILL_GROUPS.map((g) => `<div><dt>${esc(g.label)}</dt><dd>${g.tools.map(esc).join(', ')}</dd></div>`).join('')}</dl>
 <h2>Recommendations</h2>
 <ul class="nojs-list">${testimonials.map((t) => `<li><blockquote><p>“${esc(t.quote)}”</p></blockquote><p class="nojs-meta">${out(t.linkedin, t.name)} · ${esc(t.relation)}</p></li>`).join('')}</ul>
-<h2>Say hello</h2>
+<h2 id="contact">${esc(CONTACT_TITLE)}</h2>
+<p>${esc(CONTACT_DEK)}</p>
 <p><a href="mailto:${esc(EMAIL)}">${esc(EMAIL)}</a> · ${esc(PLACE)}</p>
 <ul class="nojs-links">${elsewhere}</ul>
 <p>${esc(OFF_THE_CLOCK)} <a href="/beyond-work">Beyond work</a></p>

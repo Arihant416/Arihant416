@@ -9,7 +9,7 @@ I build and run the infrastructure behind 200+ KYC APIs. I work at Perfios, wher
 ## What that looks like
 
 - **Cost:** cut third-party vendor spend **55%** across 12 flagship APIs by rebuilding the routing and caching layer.
-- **Reliability:** made the application layer of a platform serving **7M+ daily requests** failover-ready: CI/CD pipelines, package versions and secrets switch regions (Mumbai → Hyderabad) with one environment change. In failover tests, critical services came up in under 30 minutes (40–45 in the slowest runs).
+- **Reliability:** made the application layer of a platform serving **7M+ daily requests** failover-ready: CI/CD pipelines, package versions and secrets switch regions with one environment change.
 - **Platform:** designed and rolled out **shared-utilities** (secrets access, schema validation, request configuration) across **200+ production APIs**. A fleet-wide change now ships through one pipeline run per stage, instead of stack-by-stack redeploys that could take weeks, and its 3-tier config cache took **40%** of the load off the database.
 - **Egress:** built a shared egress framework adopted by **120+ APIs**: health-checked cooldowns replaced random route selection, raising first-attempt success from **60–70% to 90–95%**.
 - **Coordination:** built a Redis-backed session library with distributed locks for concurrent Lambda runs, cutting session failures by **35%** and recovering **15K–30K requests a day**.

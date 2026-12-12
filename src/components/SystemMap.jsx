@@ -67,11 +67,11 @@ function Node({ name, sub, note, href, up, core }) {
 export default function SystemMap() {
   return (
     <figure className="plate map" aria-labelledby="map-title">
-      <figcaption id="map-title" className="map-title">TotalKYC: Mumbai active, Hyderabad passive</figcaption>
+      <figcaption id="map-title" className="map-title">TotalKYC: primary region active, standby passive</figcaption>
 
       <div className="map-body">
         <div className="map-region map-region--active">
-          <p className="map-region-tag"><i className="dot dot--on" aria-hidden="true" />Mumbai, active</p>
+          <p className="map-region-tag"><i className="dot dot--on" aria-hidden="true" />Primary region, active</p>
           <ol className="map-flow">
             <li><Node name="Clients" /></li>
             <li><Node name="API gateway" /></li>
@@ -92,7 +92,7 @@ export default function SystemMap() {
         </div>
 
         <div className="map-region map-region--passive">
-          <p className="map-region-tag"><i className="dot dot--off" aria-hidden="true" />Hyderabad, passive</p>
+          <p className="map-region-tag"><i className="dot dot--off" aria-hidden="true" />Standby region, passive</p>
           {dr?.chip && (
             <Node
               name="Failover-ready"

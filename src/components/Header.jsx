@@ -19,8 +19,8 @@ import '../pour/nav.css';
 
 const NAV = [
   { label: 'Work', href: '#platform' },
-  { label: 'Projects', href: '#projects' },
   { label: 'Experience', href: '#experience' },
+  { label: 'Projects', href: '#projects' },
   { label: 'Beyond work', href: '/beyond-work', isRoute: true },
   { label: 'Contact', href: '#contact' },
 ];

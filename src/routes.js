@@ -12,8 +12,8 @@ export const ROUTES = [
     title: 'Arihant Jain · Senior Backend Engineer · Platform Infrastructure',
     socialTitle: 'Arihant Jain · Senior Backend Engineer',
     description: HOME_DESCRIPTION,
-    image: `${SITE}/og-image.png`,
-    imageAlt: 'Arihant Jain, Senior Backend Engineer: I build the platform behind 200+ production APIs. 99.9%+ platform availability, 7M+ daily requests, −55% vendor spend across 12 flagship APIs.',
+    image: `${SITE}/og-image.png?v=2`,
+    imageAlt: 'Arihant Jain, Senior Backend Engineer, open to senior backend roles. Building and running the infrastructure behind 200+ KYC APIs: 7M+ daily requests, 99.9%+ platform availability, 55% lower vendor spend across 12 flagship APIs.',
   },
   {
     path: '/beyond-work',

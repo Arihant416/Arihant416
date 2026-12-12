@@ -152,7 +152,7 @@ export default function EgressStory({ item, className = '', style, ref }) {
     <article ref={ref} id={pieceId(item.name)} className={`plate route ${className}`} style={style} aria-labelledby="route-title">
       {/* The story's earlier name, so old links (#health-aware-routing) still land here. */}
       <span id="health-aware-routing" className="anchor-alias" aria-hidden="true" />
-      <h2 id="route-title" className="route-title">{title}</h2>
+      <h3 id="route-title" className="route-title">{title}</h3>
       <p className="route-text">{keepRanges(item.text)}</p>
 
       {hasRange && (

@@ -99,7 +99,10 @@ const FEATHER = 90; // px: the reveal front's soft edge
 const inverseEIOs = (v) => (v < 0.5 ? Math.sqrt(v / 2) : 1 - Math.sqrt(2 * (1 - v)) / 2);
 
 const STEP = 8; // px between surface samples
-const FILL_EXP = 2.5;
+// The glass fills late: the ink stays a band at the foot of the screen while there is reading to
+// do and rises over the last stretch, into the contact card (review item 4, Dec 12). At 2.5 it
+// sat at 60–80% of the screen mid-page and flipped paragraphs between paper and ink.
+const FILL_EXP = 6;
 const FOOT = 0.94; // the live level at the top of the page: the foot of the first screen
 const LAYOUT_TAU = 220;
 const CALM_AFTER_MS = 8000;
