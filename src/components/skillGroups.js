@@ -6,8 +6,8 @@ import { pieceId, roleId } from './pieces.js';
 // Software Engineer I outcomes, the deployment pipeline row. tools/checks/content.mjs asserts
 // that every primary tool sits in exactly one group and every group's target exists.
 export const SKILL_GROUPS = [
-  { label: 'Production APIs', tools: ['Python', 'Docker'], href: `#${roleId('Software Engineer I')}`, where: 'Software Engineer I' },
-  { label: 'Session locks', tools: ['Redis', 'AWS Lambda'], href: `#${pieceId('session library')}`, where: 'Session library' },
-  { label: 'Long-running workers', tools: ['Celery', 'ECS / Fargate'], href: `#${roleId('Software Engineer I')}`, where: 'Software Engineer I' },
-  { label: 'Deployment', tools: ['GitLab CI/CD'], href: `#${pieceId('deployment pipeline')}`, where: 'Deployment pipeline' },
+  { label: 'Production APIs', tools: ['Python', 'Docker'], href: `#${roleId('Software Engineer I')}`, where: 'In the Software Engineer I role' },
+  { label: 'Session locks', tools: ['Redis', 'AWS Lambda'], href: `#${pieceId('session library')}`, where: 'In the session library' },
+  { label: 'Long-running workers', tools: ['Celery', 'ECS / Fargate'], href: `#${roleId('Software Engineer I')}`, where: 'In the Software Engineer I role' },
+  { label: 'Deployment', tools: ['GitLab CI/CD'], href: `#${pieceId('deployment pipeline')}`, where: 'In the deployment pipeline' },
 ];
