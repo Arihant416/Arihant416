@@ -1,14 +1,12 @@
 // Every number here must trace to the metric register in CLAUDE.md.
 // **text** marks a key figure; the Experience component renders it bold.
 // Shape: employer { company, date, roles[] } → role { title, date, location,
-// promotedFrom?, org?, summary, built?, outcomes?, metrics?, systemCards? }.
+// promotedFrom?, org?, summary, built?, outcomes?, metrics? }.
 // `org` overrides the timeline's "company · location" line.
 // Layout rules (Iteration 2 design): each fact appears once on the page.
-// - systemCards: this role's `built` items render as the system cards, not in the timeline.
-// - an outcome may be { placement: 'map', chip, caption }: SystemMap renders it, the timeline skips it.
-// - stat.tone 'ok' marks a healthy figure (teal, always with its text label).
-// - a built item with placement 'hero' leads the page (the opening's figure) and is not
-//   repeated in the systems ledger.
+// - a built item with a `point` is shown as one of its role's points (with an anchor id);
+//   one without is shown under "More from this role".
+// - an outcome may be { more: true, text }: shown under "More from this role".
 export const workExperience = [
   {
     company: 'Perfios (Karza Technologies)',
@@ -17,60 +15,42 @@ export const workExperience = [
       {
         title: 'Senior Software Engineer',
         date: 'Apr 2024 – Present',
-        location: 'New Delhi, IN (Remote)',
+        location: 'Remote',
         promotedFrom: 'Software Engineer I',
         summary: 'Scale and maintain the core APIs of TotalKYC, Perfios\' identity-verification platform, and build the shared infrastructure underneath them.',
-        systemCards: true,
+        // Arihant (Dec 12): no separate Selected work section; the shared pieces live here, as
+        // this role's first points (a `point` makes a built item a visible line, with its id).
         built: [
           {
-            name: 'health-aware routing',
-            verb: 'built',
-            placement: 'hero',
-            tone: 'coral',
-            text: 'Cooldowns across 120+ APIs replace random route selection.',
-            stat: { value: '90–95%', label: 'first-attempt success, up from 60–70%', tone: 'ok' },
-            // The same two ranges as numbers, for the opening's routing chart.
-            // tools/checks/content.mjs asserts they match the text above.
-            range: { before: [60, 70], after: [90, 95] },
+            // Public name per Arihant (Dec 12): "shared egress framework". The old anchor
+            // (#health-aware-routing) still lands on it (Experience renders an alias).
+            name: 'shared egress framework',
+            point: 'Built a shared egress framework for **120+ APIs**. Health checks and automatic cooldowns raised first-attempt success from 60–70% to **90–95%**.',
           },
           {
-            name: 'shared-utilities',
-            verb: 'designed and rolled out',
-            tone: 'cobalt',
-            text: 'One package for secrets access, schema validation and request config. Its 3-tier config cache took 40% of the load off the database, and it replaced 300–400 duplicated lines.',
-            stat: { value: '1 pipeline run', label: 'per stage for a fleet-wide change, down from stack-by-stack redeploys that could take weeks' },
+            // No failover timings in public copy (Arihant, Dec 12). The line is his pick.
+            name: 'deployment pipeline',
+            point: 'Built a multi-region deployment pipeline in GitLab CI/CD. Switching regions takes **a single configuration change**.',
           },
           {
             name: 'session library',
-            verb: 'built',
-            tone: 'teal',
-            text: 'Redis-backed session state with distributed locks, so concurrent Lambda runs stop racing each other.',
-            stat: { value: '−35%', label: 'session failures', sub: '15K–30K requests a day recovered', tone: 'ok' },
+            point: 'Built a Redis-backed session library that lets one worker renew a shared session at a time. Session failures fell **35%**.',
           },
           {
-            // Confirmed by Arihant 2026-11-21. No figure (no metric in the register), so
-            // the row is story-only.
-            name: 'deployment pipeline',
-            verb: 'implemented',
-            text: 'GitLab CI/CD replaced a dedicated EC2 deployment box: parallel, multi-stage pipelines that ship many functions across both regions, with SAST and vulnerability reports on every run.',
+            name: 'shared-utilities',
+            point: 'Designed shared-utilities, a config library whose 3-tier cache took **40%** of the config load off the database.',
           },
         ],
         outcomes: [
           'Cut third-party vendor spend **55%** across 12 flagship APIs by rebuilding the routing and caching layer.',
           'Brought incidents from **12–13 a week to 2–3** with trend-based monitoring.',
-          {
-            // Rendered by SystemMap (hero), not the timeline.
-            placement: 'map',
-            chip: 'critical services under 30 min in failover tests',
-            caption: 'I made the application layer failover-ready: CI/CD pipelines, package versions and secrets switch regions with one environment change. In failover tests, critical services came up in under 30 minutes; the slowest runs took 40–45.',
-          },
-          'Cut triage SLA from **3 days to 3–4 hours** by mentoring junior and support engineers on triage; reviewed 70+ pull requests.',
+          { more: true, text: 'Cut triage SLA from **3 days to 3–4 hours** by mentoring junior and support engineers on triage; reviewed 70+ pull requests.' },
         ],
       },
       {
         title: 'Software Engineer I',
         date: 'Oct 2022 – Apr 2024',
-        location: 'Mumbai, IN (Remote)',
+        location: 'Remote',
         summary: 'Built and maintained TotalKYC\'s core verification APIs, with a focus on latency, throughput and safe migrations.',
         built: [
           {
@@ -82,7 +62,7 @@ export const workExperience = [
         ],
         outcomes: [
           'Moved a Lambda-based integration to long-running Celery workers on AWS Fargate, with RabbitMQ as the broker and Redis keeping state between jobs: **3× throughput**. Retries with backoff and rate limits let us drop an external vendor.',
-          'Led the Python 3.9 → 3.12 migration across **260 APIs**: 245 containerized for cloud and on-prem, **zero production rollbacks**.',
+          'Led the Python 3.9 to 3.12 migration across **200+ APIs**, containerizing workloads for cloud and on-premises deployments with **zero production rollbacks**.',
           'Cut P99 from **8s to 3s** on legacy client-facing KYC APIs by removing redundant ingestion steps and reworking each API\'s fetch strategy.',
         ],
         metrics: [
@@ -99,9 +79,9 @@ export const workExperience = [
       {
         title: 'Software Engineer',
         date: 'Aug 2021 – Sep 2022',
-        location: 'Jaipur, IN (Onsite)',
+        location: 'Onsite',
         promotedFrom: 'Intern (Mar – Aug 2021)',
-        org: 'InTimeTec · client RedBuilt (US) · Jaipur, IN (Onsite)',
+        org: 'InTimeTec · client RedBuilt (US) · Onsite',
         summary: "Led front-end, then the whole project, taking the client's desktop-only .NET tool to the web.",
         outcomes: [
           'Rebuilt the desktop tool as a responsive Angular web app: from a handful of on-site users to **~70**, plus 6 new modules.',
@@ -138,11 +118,5 @@ export const projects = [
       { value: '0', label: 'over-served' },
       { value: '1×', label: 'charge on same-key retries' },
     ],
-  },
-  {
-    name: 'GitDev Finder',
-    url: 'https://gitdevfinder416.netlify.app/',
-    problem: 'Finding developers by language and recent activity takes repetitive manual filtering.',
-    solution: 'Built a searchable view that brings profile and repository signals into one place.',
   },
 ];

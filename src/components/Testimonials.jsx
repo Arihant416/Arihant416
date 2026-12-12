@@ -1,9 +1,17 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FiArrowLeft, FiArrowRight, FiArrowUpRight } from 'react-icons/fi';
 import { testimonials } from '../data/testimonials';
 
 const LINKEDIN_RECOMMENDATIONS = 'https://www.linkedin.com/in/arihant416/details/recommendations/';
 const N = testimonials.length;
+
+// One excerpt at a time (an exact substring of the verbatim quote, checked in content.mjs), with
+// an ellipsis wherever it was cut; the whole recommendation is one tap away on the same card.
+const cut = ({ quote, excerpt }) => {
+  if (!excerpt) return quote;
+  const at = quote.indexOf(excerpt);
+  return `${at > 0 ? '…' : ''}${excerpt}${at + excerpt.length < quote.trimEnd().length ? '…' : ''}`;
+};
 
 // Two close type steps, chosen by how much of the card a quote fills at the base size, not by
 // its character count: a quote much taller than the others (over 1.35 x the median) is set one
@@ -24,6 +32,7 @@ export default function Testimonials() {
   const [current, setCurrent] = useState(0);
   const [announce, setAnnounce] = useState('');
   const [dense, setDense] = useState(() => new Set());
+  const [full, setFull] = useState(-1); // the card whose whole recommendation is open
   const frontRef = useRef(null);
   const stageRef = useRef(null);
   const drag = useRef(null);
@@ -51,12 +60,26 @@ export default function Testimonials() {
   const go = (step) => {
     const next = (current + step + N) % N;
     setCurrent(next);
+    setFull(-1); // a new card starts as its excerpt, so the deck keeps its height
     setAnnounce(`Recommendation ${next + 1} of ${N}, ${testimonials[next].name}`);
   };
 
+  // The outgoing card turns inert, so focus inside it would fall to the page. When the arrow
+  // keys move the deck from inside the card, focus follows to the incoming card (Astra P2-05).
+  const followFocus = useRef(false);
+  useEffect(() => {
+    if (!followFocus.current) return;
+    followFocus.current = false;
+    frontRef.current?.focus({ preventScroll: true });
+  }, [current]);
+
   const onKeyDown = (event) => {
-    if (event.key === 'ArrowRight') { event.preventDefault(); go(1); }
-    if (event.key === 'ArrowLeft') { event.preventDefault(); go(-1); }
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+    // Arrow keys belong to a text field or an open summary's own use; leave those alone.
+    if (event.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+    event.preventDefault();
+    followFocus.current = Boolean(frontRef.current?.contains(document.activeElement));
+    go(event.key === 'ArrowRight' ? 1 : -1);
   };
 
   const onPointerDown = (event) => {
@@ -129,6 +152,7 @@ export default function Testimonials() {
                 <figure
                   key={item.name}
                   ref={front ? frontRef : undefined}
+                  tabIndex={front ? -1 : undefined}
                   className={`plate deck-card ${dense.has(index) ? 'is-dense' : ''}`}
                   data-pos={pos === N - 1 ? 'gone' : Math.min(pos, 3)}
                   role="group"
@@ -138,8 +162,21 @@ export default function Testimonials() {
                   inert={front ? undefined : true}
                 >
                   <blockquote cite={item.linkedin} className="deck-quote">
-                    <p>“{item.quote}”</p>
+                    <p>“{cut(item)}”</p>
                   </blockquote>
+                  {item.excerpt && (
+                    <details
+                      className="deck-full"
+                      open={full === index}
+                      onToggle={(event) => {
+                        const { open } = event.currentTarget;
+                        setFull((was) => (open ? index : was === index ? -1 : was));
+                      }}
+                    >
+                      <summary>Read all of it</summary>
+                      <p>“{item.quote}”</p>
+                    </details>
+                  )}
                   <figcaption className="deck-who">
                     <a href={item.linkedin} target="_blank" rel="noopener noreferrer" draggable="false">
                       {item.name}

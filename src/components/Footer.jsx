@@ -1,21 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { FaGithub, FaInstagram, FaLinkedinIn, FaXTwitter } from 'react-icons/fa6';
-import { FiArrowUp, FiArrowUpRight, FiCheck, FiCopy } from 'react-icons/fi';
-
-const EMAIL = 'arihantjain416@gmail.com';
-
-const RESUME = 'https://arihant416.github.io/resume/index.pdf';
-
-const SOCIALS = [
-  { label: 'LinkedIn', href: 'https://linkedin.com/in/arihant416', Icon: FaLinkedinIn },
-  { label: 'GitHub', href: 'https://github.com/Arihant416', Icon: FaGithub },
-  { label: 'X', href: 'https://x.com/Arihant2302', Icon: FaXTwitter },
-  {
-    label: 'Instagram',
-    href: 'https://instagram.com/arihantsings',
-    Icon: FaInstagram,
-  },
-];
+import { FiArrowRight, FiArrowUp, FiArrowUpRight, FiMail } from 'react-icons/fi';
+import {
+  CONTACT_DEK, CONTACT_TITLE, EMAIL_DOMAIN, EMAIL_SUBJECT, EMAIL_USER, OFF_THE_CLOCK, PLACE, RESUME, SOCIALS,
+} from '../data/contact';
+import AppLink from './AppLink';
 
 const delhiTime = () => new Intl.DateTimeFormat('en-IN', {
   hour: '2-digit',
@@ -23,6 +11,20 @@ const delhiTime = () => new Intl.DateTimeFormat('en-IN', {
   hour12: false,
   timeZone: 'Asia/Kolkata',
 }).format(new Date());
+
+// India's flag, drawn (a flag emoji shows as the letters "IN" on Windows). Decorative: the
+// words beside it say where. Its colours come from page.css, encoded for the ink like text.
+function IndiaFlag() {
+  return (
+    <svg className="foot-flag" viewBox="0 0 30 20" width="21" height="14" aria-hidden="true" focusable="false">
+      <rect className="flag-w" width="30" height="20" />
+      <rect className="flag-s" width="30" height="6.667" />
+      <rect className="flag-g" y="13.333" width="30" height="6.667" />
+      <circle className="flag-c" cx="15" cy="10" r="2.8" fill="none" strokeWidth="0.6" />
+      <circle className="flag-n" cx="15" cy="10" r="0.6" />
+    </svg>
+  );
+}
 
 function useDelhiTime() {
   const [time, setTime] = useState(delhiTime);
@@ -33,75 +35,104 @@ function useDelhiTime() {
   return time;
 }
 
+// The address is joined only when someone asks for it (contact.js): a bot reading the page
+// finds no address. The click opens the visitor's mail app as a plain mailto link would, and
+// also copies the address, for anyone whose machine has no mail app set up. A failed copy
+// stays silent: the mail app still opens.
+const mailAddress = () => `${EMAIL_USER}@${EMAIL_DOMAIN}`;
+
+const COPIED_MS = 2000;
+
+function useMailAction() {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef(0);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; clearTimeout(timer.current); };
+  }, []);
+  const openMail = () => {
+    const address = mailAddress();
+    const done = () => {
+      if (!mounted.current) return; // the copy can settle after the footer has gone
+      setCopied(true);
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setCopied(false), COPIED_MS);
+    };
+    // Copying is a courtesy; mailto must fire even where the Clipboard API throws (Astra P2-03).
+    try { navigator.clipboard?.writeText?.(address)?.then(done).catch(() => {}); } catch { /* Clipboard support is optional. */ }
+    window.location.href = `mailto:${address}?subject=${encodeURIComponent(EMAIL_SUBJECT)}`;
+  };
+  return { copied, openMail };
+}
+
 export default function Footer() {
   const time = useDelhiTime();
-  const [copied, setCopied] = useState(false);
-  const resetTimer = useRef();
-
-  useEffect(() => () => window.clearTimeout(resetTimer.current), []);
-
-  const copyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(EMAIL);
-      setCopied(true);
-      window.clearTimeout(resetTimer.current);
-      resetTimer.current = window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      window.location.href = `mailto:${EMAIL}`;
-    }
-  };
+  const { copied, openMail } = useMailAction();
 
   return (
     <footer className="site-footer" id="contact">
       <div className="ink foot">
         <div className="page-shell grid12">
-          <header className="sec-head foot-head">
-            <h2 className="sec-title">Say hello</h2>
-            <p className="sec-dek">I'd love to hear what you've been cooking, or an idea you want to bounce around.</p>
+          {/* Option A (the Ledger), Arihant's pick, Dec 12: the ask, one line, then the act. */}
+          <header className="foot-head">
+            <h2 className="foot-title">{CONTACT_TITLE}</h2>
+            <p className="foot-dek">{CONTACT_DEK}</p>
+            <p className="foot-acts">
+              <button type="button" className="foot-cta" onClick={openMail}>
+                <FiMail aria-hidden="true" />
+                Drop an email
+              </button>
+              <a className="ink-link" href={RESUME} target="_blank" rel="noopener noreferrer">
+                Resume
+                <FiArrowUpRight aria-hidden="true" />
+              </a>
+              {/* Always in the page, so screen readers hear the note when its text appears. */}
+              {/* The note's words are always laid out (only their opacity changes), so showing
+                  it never moves the card; screen readers hear it from the status line inside. */}
+              <span className="foot-copied" data-on={copied || undefined}>
+                <span aria-hidden="true">Address copied</span>
+                <span className="sr-only" role="status" aria-live="polite">{copied ? 'Address copied' : ''}</span>
+              </span>
+            </p>
           </header>
 
-          <div className="foot-mail">
-            <a className="foot-email" href={`mailto:${EMAIL}?subject=Hello%20Arihant`}>{EMAIL}</a>
-            <div className="foot-row">
-              <button
-                type="button"
-                onClick={copyEmail}
-                className={`ctl ${copied ? 'is-copied' : ''}`}
-                aria-label={copied ? 'Email address copied' : 'Copy email address'}
-              >
-                {copied ? <FiCheck aria-hidden="true" /> : <FiCopy aria-hidden="true" />}
-                {copied ? 'Copied' : 'Copy email'}
-              </button>
-              <span className="sr-only" aria-live="polite">{copied ? 'Email address copied' : ''}</span>
-              <span className="foot-where">It's {time} in New Delhi</span>
+          <div className="foot-cols">
+            <nav className="foot-col foot-elsewhere" aria-labelledby="foot-elsewhere">
+              <h3 id="foot-elsewhere" className="foot-label">Elsewhere</h3>
+              <ul className="socials">
+                {SOCIALS.map(({ label, href }) => (
+                  <li key={label}>
+                    <a className={`social social--${label.toLowerCase()}`} href={href} target="_blank" rel="noopener noreferrer">
+                      {label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <div className="foot-col foot-off">
+              <h3 className="foot-label">Off the clock</h3>
+              <p>
+                {OFF_THE_CLOCK}{' '}
+                <AppLink to="/beyond-work" className="ink-link">
+                  Beyond work
+                  <FiArrowRight aria-hidden="true" />
+                </AppLink>
+              </p>
             </div>
           </div>
 
-          <nav className="foot-links" aria-label="Elsewhere">
-            <ul className="socials">
-              {SOCIALS.map(({ label, href, Icon }) => (
-                <li key={label}>
-                  <a
-                    className="social"
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={label}
-                    title={label}
-                  >
-                    <Icon aria-hidden="true" />
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <a className="ink-link" href={RESUME} target="_blank" rel="noopener noreferrer">
-              Resume
-              <FiArrowUpRight aria-hidden="true" />
-            </a>
-          </nav>
-
+          {/* The location rides with the name. On one line where it fits, after a quiet "|";
+              where it would wrap, it takes its own line under the name and the "|" goes. */}
           <div className="foot-legal">
-            <p>&copy; {new Date().getFullYear()} Arihant Jain</p>
+            <p className="foot-sign">
+              <span>&copy; {new Date().getFullYear()} Arihant Jain</span>
+              <span className="foot-bar" aria-hidden="true">|</span>
+              <span className="foot-where">
+                <IndiaFlag />
+                {PLACE} · it's {time}
+              </span>
+            </p>
             <a href="#top">Back to top <FiArrowUp aria-hidden="true" /></a>
           </div>
         </div>

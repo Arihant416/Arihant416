@@ -8,8 +8,12 @@ const BOT = /bot|crawl|spider|slurp|lighthouse|headless|prerender|preview|facebo
 
 const media = (query) => typeof window !== 'undefined' && window.matchMedia?.(query).matches;
 
+// deviceMemory is a real signal (Chromium only). Safari coarsens hardwareConcurrency to stop
+// fingerprinting (older releases report 2 cores on any iPhone or small Mac), so a low core count
+// alone no longer turns the tide off: only a single core does. A device that truly can't keep
+// up is caught by the frame budget in tideEngine.js instead.
 export const limitedDevice = () =>
-  navigator.deviceMemory <= 3 || (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 2);
+  navigator.deviceMemory <= 3 || navigator.hardwareConcurrency === 1;
 
 // The live tide needs motion allowed, a real canvas and a device that isn't struggling.
 export function tideAllowed() {

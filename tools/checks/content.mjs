@@ -11,21 +11,30 @@ import { pieceId, roleId } from '../../src/components/pieces.js';
 const roles = workExperience.flatMap((employer) => employer.roles);
 const built = roles.flatMap((role) => role.built ?? []);
 
-// The routing ranges the opening's chart draws from match the copy beside them.
-const routing = built.find((item) => item.name === 'health-aware routing');
-assert.ok(routing, 'the health-aware routing item exists');
-const pct = ([low, high]) => `${low}–${high}%`;
-assert.equal(routing.stat.value, pct(routing.range.after), 'stat.value matches range.after');
-assert.ok(routing.stat.label.includes(pct(routing.range.before)), 'stat.label mentions range.before');
+// Experience: the shared pieces at Perfios lead its role, one tight line each, with the figure
+// each moved in bold.
+const dataText = JSON.stringify(workExperience);
+const pieces = built.filter((item) => item.point);
+assert.equal(pieces.length, 4, 'four shared pieces lead the Perfios role');
+for (const item of pieces) {
+  assert.ok(item.point.length <= 150, `${item.name}: one tight line (${item.point.length} chars)`);
+  assert.ok(/\*\*.+?\*\*/.test(item.point), `${item.name}: its figure is marked bold`);
+}
 
-// Skills: every production tool sits in exactly one group, every group's tools exist, and each
-// group links to an id the page renders (a platform piece or a role).
-const primary = tools.filter((tool) => tool.primary).map((tool) => tool.name);
+// Skills: four rows; every tool (all 23) sits in exactly one row, so no skill is lost, and each
+// row links to an id the page renders (a shared piece's line or a role).
+assert.equal(SKILL_GROUPS.length, 4, 'four skill rows');
 const grouped = SKILL_GROUPS.flatMap((group) => group.tools);
-assert.deepEqual([...grouped].sort(), [...primary].sort(), 'skill groups hold exactly the primary tools, once each');
+assert.deepEqual([...grouped].sort(), tools.map((tool) => tool.name).sort(), 'skill rows hold every tool, once each');
+for (const group of SKILL_GROUPS) {
+  for (const n of group.where.match(/\d[\d,.]*/g) ?? []) {
+    assert.ok(dataText.includes(n), `skill row "${group.label}": link number ${n} is in the data`);
+  }
+}
 const ids = new Set([
-  ...built.map((item) => pieceId(item.name)),
+  ...pieces.map((item) => pieceId(item.name)),
   ...roles.map((role) => roleId(role.title)),
+  'health-aware-routing',
 ]);
 for (const group of SKILL_GROUPS) {
   assert.ok(ids.has(group.href.slice(1)), `skill group "${group.label}" links to a rendered id (${group.href})`);
@@ -41,7 +50,10 @@ for (const item of testimonials) {
 const BANNED = [
   /\b21%/, /12[-–]20 manual/i, /\bdrills?\b/i, /own(ed|s)? DR\b/, /P99 40s/i, /40s\s*(→|->)\s*6s/,
   /1M\+ daily/i, /\bKafka\b/, /PostgreSQL/i, /Kubernetes/i, /\bEKS\b/, /\b10K\b/, /10,000/, /scrap(ing|er)/i,
-  /\bcrawl(er|ing)\b/i, /\bWAF\b/, /anti-bot/i, /\$\d+K/,
+  /\bcrawl(er|ing)\b/i, /\bWAF\b/, /anti-bot/i, /\$\d+K/, /\bprox(y|ies)\b/i,
+  // The fleet is "200+" everywhere (Arihant, Dec 12; Astra P1-02); employers' cities stay off
+  // the page (New Delhi as where he is now, in the footer and byline, stays).
+  /\b(?:260|245)\s*(?:\*\*)?\s*(?:APIs|containerized)/i, /\b(?:Mumbai|Jaipur)\b/,
 ];
 const files = [];
 const walk = (dir) => readdirSync(dir).forEach((name) => {
@@ -50,7 +62,7 @@ const walk = (dir) => readdirSync(dir).forEach((name) => {
   else if (/\.(jsx?|css|html|md)$/.test(name)) files.push(path);
 });
 walk('src');
-files.push('index.html', 'README.md');
+files.push('index.html', 'README.md', 'tools/og/index.html');
 for (const file of files) {
   const text = readFileSync(file, 'utf8');
   for (const pattern of BANNED) assert.ok(!pattern.test(text), `${file} contains a never-publish term (${pattern})`);

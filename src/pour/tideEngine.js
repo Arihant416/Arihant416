@@ -99,7 +99,10 @@ const FEATHER = 90; // px: the reveal front's soft edge
 const inverseEIOs = (v) => (v < 0.5 ? Math.sqrt(v / 2) : 1 - Math.sqrt(2 * (1 - v)) / 2);
 
 const STEP = 8; // px between surface samples
-const FILL_EXP = 2.5;
+// The glass fills late: the ink stays a band at the foot of the screen while there is reading to
+// do and rises over the last stretch, into the contact card (review item 4, Dec 12). At 2.5 it
+// sat at 60–80% of the screen mid-page and flipped paragraphs between paper and ink.
+const FILL_EXP = 6;
 const FOOT = 0.94; // the live level at the top of the page: the foot of the first screen
 const LAYOUT_TAU = 220;
 const CALM_AFTER_MS = 8000;
@@ -279,10 +282,12 @@ export default class Tide {
 
   budget(elapsed) {
     // On touch screens, 14 slow frames out of 20 means this device can't afford the layer,
-    // and the page falls back to the still version.
+    // and the page falls back to the still version. Slow means under 25 fps: an iPhone in Low
+    // Power Mode holds Safari at a steady 30 fps (33 ms frames), which draws the tide smoothly
+    // and must not count against it.
     if (!this.touch || document.hidden || elapsed <= 0 || elapsed >= 90 || this.mode !== 'live') return false;
     this.samples += 1;
-    if (elapsed > 24) this.slow += 1;
+    if (elapsed > 40) this.slow += 1;
     if (this.samples === 20) {
       if (this.slow >= 14) { this.onOverBudget?.(); return true; }
       this.samples = 0; this.slow = 0;

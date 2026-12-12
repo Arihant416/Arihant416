@@ -5,7 +5,7 @@ import QuotaDemo from './QuotaDemo';
 // The quota-meter: the repo in the margin, the story in the field, the live console
 // mounted beside it as a plate (it keeps its real colours while the ink passes behind).
 // Each figure lives in the sentence it proves, so there is no strip of numbers.
-const retryLine = 'Same-key retries consume quota once.';
+const retryLine = 'Retry with the same key. The decision stays the same, and no extra quota is consumed.';
 
 export default function Projects() {
   const flagship = projects.find((project) => project.flagship);
@@ -17,7 +17,7 @@ export default function Projects() {
       <div className="page-shell grid12 lab">
         <header className="ink sec-head">
           <h2 className="sec-title">Projects</h2>
-          <p className="sec-dek">Side projects, built in the open.</p>
+          <p className="sec-dek">A side project, built in the open.</p>
         </header>
 
         <div className="ink lab-meta">

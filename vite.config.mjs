@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { ROUTES, headFor } from './src/routes.js';
+import { FALLBACK_STYLE, fallbackBody, withFallback } from './src/fallback.js';
 
 const escapeAttr = (value) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 
@@ -24,8 +25,33 @@ const withHead = (html, route) => {
   return out.replace(canonical, `$1${escapeAttr(head.canonical)}$2`);
 };
 
+// Unknown paths: Vercel serves dist/404.html with a 404 status. The site's stylesheet and
+// fonts, no app script (so no intro and no home page at a wrong address), noindex.
+const notFoundPage = (base) => {
+  const css = base.match(/<link rel="stylesheet"[^>]*>/g) ?? [];
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<meta name="color-scheme" content="dark light" />
+<link rel="icon" href="/favicon.ico" />
+<title>Page not found · Arihant Jain</title>
+${css.join('\n')}
+${FALLBACK_STYLE}
+</head>
+<body>
+${fallbackBody('/404')}
+</body>
+</html>
+`;
+};
+
 // index.html takes the home route's head (dev and build); every other route gets its own copy
 // of the built index.html, so a direct visit or a link preview has the right tags without JS.
+// Each route's HTML also carries its text page in <noscript> (src/fallback.js), and 404.html
+// (served by Vercel for unknown paths) is a small static page with no script.
 function staticRoutes() {
   let outDir;
   let build = false;
@@ -37,7 +63,7 @@ function staticRoutes() {
       build = config.command === 'build';
     },
     transformIndexHtml(html) {
-      return withHead(html, home);
+      return withFallback(withHead(html, home), home.path);
     },
     async closeBundle() {
       if (!build) return;
@@ -45,8 +71,9 @@ function staticRoutes() {
       await Promise.all(others.map(async (route) => {
         const dir = resolve(outDir, route.path.slice(1));
         await mkdir(dir, { recursive: true });
-        await writeFile(resolve(dir, 'index.html'), withHead(base, route));
+        await writeFile(resolve(dir, 'index.html'), withFallback(withHead(base, route), route.path));
       }));
+      await writeFile(resolve(outDir, '404.html'), notFoundPage(base));
     },
   };
 }
