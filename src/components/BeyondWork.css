@@ -512,6 +512,25 @@
   }
 }
 
+/* Right now, 641-949 px: one row per note, laid out like the film rows above it. */
+@media (min-width: 40.0625rem) and (max-width: 59.3125rem) {
+  .bw-now-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bw-now article {
+    display: grid;
+    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(1.25rem, 4vw, 4rem);
+  }
+
+  .bw-now article > p:last-child {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bw-spotlight-stage img {
     transition: none;
