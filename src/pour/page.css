@@ -965,6 +965,8 @@
   margin-bottom: 0.5rem;
 }
 
+.role-detail { margin-top: 0.35rem; }
+
 @media (min-width: 700px) {
   .role {
     grid-template-columns: repeat(8, minmax(0, 1fr));

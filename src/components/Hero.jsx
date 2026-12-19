@@ -1,20 +1,20 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { FiArrowDownRight, FiArrowUpRight } from 'react-icons/fi';
-import { byline, facts, headline, lede, status } from '../data/hero';
+import { byline, headline, lede, status } from '../data/hero';
 import { pourStore, surfacePassesAt, usePour } from '../pour/pourStore';
 import { riseProps } from '../pour/rise';
 
-// Only after the Pour Drop preloader do the hero's actions and facts rise,
-// each a moment before the draining ink clears it (the ink drains top to bottom). The claim,
+// Only after the Pour Drop preloader do the hero's actions rise,
+// a moment before the draining ink clears it (the ink drains top to bottom). The claim,
 // the lede and the byline are painted from the first frame (under the preloader's paper) and
 // arrive with the paper's fade. Without the preloader (a second visit, a deep link, reduced
 // motion) everything is simply there on the first frame.
 const LEAD_MS = 180;
-const KEYS = ['ctas', 'facts'];
+const KEYS = ['ctas'];
 
 export default function Hero() {
   const { intro, drain, instant } = usePour();
-  const refs = { ctas: useRef(null), facts: useRef(null) };
+  const refs = { ctas: useRef(null) };
   const [delays, setDelays] = useState(null);
 
   // The drain started: measure where each item sits and when the surface will pass it.
@@ -42,9 +42,10 @@ export default function Hero() {
       <div className="page-shell grid12 opening">
         {/* Not blended: the live ink always rests below the hero copy (tideEngine liveY), so
             the one solid action keeps its real cobalt. */}
-        {/* One block (the tide keeps the ink below .hero-copy while it is on screen). From
-            1000px the facts stand in a ledger to the right of the claim (page.css). The egress
-            framework is told once, in Experience. */}
+        {/* One block (the tide keeps the ink below .hero-copy while it is on screen). The
+            opening shows no figures (brief v3, Dec 19); on desktop the claim keeps its two-thirds
+            column and the right third stays empty. The egress framework is told once, in
+            Experience. */}
         <div className="hero-copy">
           {/* The hiring signal: a quiet line that points to the contact card. */}
           <a className="hero-status" href="#contact">
@@ -70,15 +71,6 @@ export default function Hero() {
               <FiArrowUpRight aria-hidden="true" />
             </a>
           </p>
-
-          <dl ref={r.facts.ref} className={`hero-facts ${r.facts.className}`} style={r.facts.style}>
-            {facts.map(({ value, label }) => (
-              <div key={label}>
-                <dt>{value}</dt>
-                <dd>{label}</dd>
-              </div>
-            ))}
-          </dl>
         </div>
       </div>
     </section>

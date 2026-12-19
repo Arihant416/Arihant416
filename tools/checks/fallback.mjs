@@ -7,14 +7,15 @@ import { FALLBACK_STYLE, fallbackBody, withFallback } from '../../src/fallback.j
 import { workExperience, projects } from '../../src/data/experience.js';
 import { testimonials } from '../../src/data/testimonials.js';
 import { tools } from '../../src/data/skills.js';
-import { headline, facts } from '../../src/data/hero.js';
+import { headline } from '../../src/data/hero.js';
 import { EMAIL_DOMAIN, EMAIL_USER } from '../../src/data/contact.js';
 import { favorites } from '../../src/data/beyondWork.js';
 import { pieceId, roleId } from '../../src/components/pieces.js';
 
 const index = readFileSync('index.html', 'utf8');
 const unescape = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-const text = (html) => unescape(html.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+// Inline tags go without a space (so "<strong>1.45s</strong>." stays "1.45s."); others become one.
+const text = (html) => unescape(html.replace(/<\/?(?:strong|b|em|code)\b[^>]*>/g, '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
 
 // Built the way vite.config.mjs does it: home into index.html, then a second route from that.
 const homeHtml = withFallback(index, '/');
@@ -25,13 +26,17 @@ for (const [path, html] of [['/', homeHtml], ['/beyond-work', beyondHtml]]) {
   assert.equal((html.match(/<noscript id="nojs">/g) ?? []).length, 1, `${path}: one text page`);
   assert.ok(!/You need to enable JavaScript/.test(html), `${path}: the placeholder is replaced`);
 }
-assert.ok(!beyondHtml.includes(headline), 'beyond-work does not carry the home text page');
+// Only the text page is compared: this copy of the HTML keeps the home <head>, whose image alt
+// now quotes the headline (the build gives /beyond-work its own head, vite.config.mjs).
+const nojsOf = (html) => html.match(/<noscript id="nojs">[\s\S]*?<\/noscript>/)[0];
+assert.ok(!nojsOf(beyondHtml).includes(headline), 'beyond-work does not carry the home text page');
 
 const home = fallbackBody('/');
 const homeText = text(home);
 const must = [
-  headline, ...facts.map((f) => f.value),
-  'shared egress framework', 'session library', 'multi-region', 'shared-utilities',
+  headline,
+  ...workExperience.flatMap((e) => e.roles.flatMap((r) => (r.built ?? []).filter((b) => b.point)
+    .flatMap((b) => [b.point.replace(/\*\*/g, ''), b.detail]))),
   ...projects.map((p) => p.name),
   ...workExperience.flatMap((e) => [e.company, ...e.roles.map((r) => r.title)]),
   ...tools.map((t) => t.name),
@@ -73,6 +78,12 @@ for (const id of ['experience', 'projects', 'skills', 'recommendations', 'contac
   ...workExperience.flatMap((e) => e.roles.map((r) => roleId(r.title))),
   ...workExperience.flatMap((e) => e.roles.flatMap((r) => (r.built ?? []).filter((b) => b.point).map((b) => pieceId(b.name))))]) {
   assert.ok(homeIds.has(id), `home text page has #${id}`);
+}
+// Old anchors (role.aliases) land without JavaScript too, #platform and #health-aware-routing
+// among them (Arihant, Dec 19).
+for (const id of ['platform', 'health-aware-routing']) assert.ok(homeIds.has(id), `home text page has #${id}`);
+for (const id of workExperience.flatMap((e) => e.roles.flatMap((r) => r.aliases ?? []))) {
+  assert.ok(homeIds.has(id), `home text page has the old anchor #${id}`);
 }
 for (const id of ['watchlist', 'off-screen']) assert.ok(ids(fallbackBody('/beyond-work')).has(id), `beyond-work text page has #${id}`);
 for (const path of ['/', '/beyond-work']) {

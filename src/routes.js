@@ -4,7 +4,7 @@
 
 export const SITE = 'https://arihant416.vercel.app';
 
-const HOME_DESCRIPTION = 'Senior Backend Engineer building the infrastructure behind 200+ KYC APIs: a shared egress framework adopted by 120+ APIs, distributed sessions and multi-region deployments, serving 7M+ daily requests.';
+const HOME_DESCRIPTION = 'Senior Backend Engineer at Perfios: I own 40+ identity and utility APIs and help build shared Python libraries used across 200+. See the work and the tests behind Quota Meter.';
 
 export const ROUTES = [
   {
@@ -12,8 +12,8 @@ export const ROUTES = [
     title: 'Arihant Jain · Senior Backend Engineer · Platform Infrastructure',
     socialTitle: 'Arihant Jain · Senior Backend Engineer',
     description: HOME_DESCRIPTION,
-    image: `${SITE}/og-image.png?v=2`,
-    imageAlt: 'Arihant Jain, Senior Backend Engineer, open to backend and platform roles. Building and running the infrastructure behind 200+ KYC APIs: 7M+ daily requests, 99.9%+ platform availability, 55% lower vendor spend across 12 flagship APIs.',
+    image: `${SITE}/og-image.png?v=3`,
+    imageAlt: 'Arihant Jain, Senior Backend Engineer. I make unreliable systems reliable. At Perfios, I own 40+ identity and utility APIs and help build shared Python libraries used across 200+ APIs.',
   },
   {
     path: '/beyond-work',

@@ -30,7 +30,12 @@ function Role({ role, company }) {
     <li id={roleId(role.title)} className="role">
       <p className="role-when">{keepRanges(role.date)}</p>
       <div className="role-what">
-        <h4 className="role-title">{role.title}</h4>
+        <h4 className="role-title">
+          {/* Old anchors (removed items and roles) land on this title. Inside the heading, not
+              in .role: that is a grid, where each span would add a row and its gap. */}
+          {role.aliases?.map((alias) => <span key={alias} id={alias} aria-hidden="true" />)}
+          {role.title}
+        </h4>
         {/* The employer is named once above; an `org` line keeps only what it adds (the client). */}
         <p className="role-org">{role.org ? role.org.replace(`${company} · `, '') : role.location}</p>
         {role.promotedFrom && <p className="role-promo"><span aria-hidden="true">↑</span> Promoted from {role.promotedFrom}</p>}
@@ -41,9 +46,10 @@ function Role({ role, company }) {
           <ul className="role-points" aria-label={`Outcomes as ${role.title}`}>
             {pieces.map((item) => (
               <li key={item.name} id={pieceId(item.name)}>
-                {/* Older links to the egress story (#health-aware-routing) land here. */}
-                {item.name === 'shared egress framework' && <span id="health-aware-routing" aria-hidden="true" />}
                 {rich(item.point)}
+                {item.detail && (
+                  <details className="role-more role-detail"><summary>How<span className="sr-only"> for {item.name}</span></summary><p>{rich(item.detail)}</p></details>
+                )}
               </li>
             ))}
             {outcomes.map((text) => <li key={text}>{rich(text)}</li>)}
@@ -74,8 +80,6 @@ function Role({ role, company }) {
 export default function Experience() {
   return (
     <div className="ink section">
-      {/* Older links to the retired Selected work section (#platform) land on Experience. */}
-      <span id="platform" aria-hidden="true" />
       <div className="page-shell grid12">
         <header className="sec-head">
           <h2 className="sec-title">Experience</h2>
