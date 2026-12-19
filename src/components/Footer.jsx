@@ -114,7 +114,7 @@ export default function Footer() {
               <h3 className="foot-label">Off the clock</h3>
               <p>
                 {OFF_THE_CLOCK}{' '}
-                <AppLink to="/beyond-work" className="ink-link">
+                <AppLink id="footer-beyond-work" to="/beyond-work" className="ink-link">
                   Beyond work
                   <FiArrowRight aria-hidden="true" />
                 </AppLink>

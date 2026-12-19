@@ -13,6 +13,7 @@ import FocusRing from './pour/FocusRing';
 import { hashTarget } from './lib/hashTarget';
 import { installReveal, reveal } from './lib/reveal';
 import { applyHead, routeFor } from './routes';
+import { consumeRouteFocus, requestRouteFocusFor } from './routeFocus';
 import './pour/page.css';
 
 const BeyondWork = lazy(() => import('./components/BeyondWork'));
@@ -21,6 +22,7 @@ const getPathname = () => window.location.pathname.replace(/\/(index\.html)?$/, 
 
 export default function App() {
   const [pathname, setPathname] = useState(getPathname);
+  const currentPath = useRef(pathname);
 
   // A deep link (/#projects) is resolved after the page has rendered: the browser's own
   // fragment scroll runs before React has put the target in the document. hashTarget treats a
@@ -47,28 +49,24 @@ export default function App() {
     applyHead(document, routeFor(pathname));
   }, [pathname]);
 
-  // After an in-app route change, focus the new page's heading so keyboard and screen reader
-  // users start at the top of what changed (Astra P3-04). Not on the first load, and not when
-  // a link already moved focus to a heading (the header's menu does). The Beyond work page
-  // loads lazily, so look for its heading for a few frames.
-  const firstRoute = useRef(true);
+  // After an in-app route change, focus the link that started it (Back / Forward) or the new
+  // page's heading (src/routeFocus.js). This covers a page already mounted in this commit:
+  // home, or a cached Beyond work chunk. The first lazy load of Beyond work consumes the
+  // request from its own mount effect instead.
   useEffect(() => {
-    if (firstRoute.current) { firstRoute.current = false; return undefined; }
-    let frame = 0;
-    let left = 120;
-    const focus = () => {
-      const heading = document.querySelector('#main h1, .bw-page h1');
-      if (!heading) { if (left-- > 0) frame = window.requestAnimationFrame(focus); return; }
-      if (document.activeElement?.matches?.('h1, h2')) return;
-      if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
-      heading.focus({ preventScroll: true });
-    };
-    frame = window.requestAnimationFrame(focus);
-    return () => window.cancelAnimationFrame(frame);
+    consumeRouteFocus(document.querySelector('#main h1, .bw-page h1'));
   }, [pathname]);
 
   useEffect(() => {
-    const updatePathname = () => setPathname(getPathname());
+    // Ask for focus before the route state changes: a child's effects run before App's. Only
+    // a real route change asks; a popstate that moves within the page (a fragment) doesn't.
+    // Back and Forward carry the entry's saved origin link (src/routeFocus.js).
+    const updatePathname = (event) => {
+      const next = getPathname();
+      requestRouteFocusFor(currentPath.current, next, event?.state);
+      currentPath.current = next;
+      setPathname(next);
+    };
     window.addEventListener('popstate', updatePathname);
     window.addEventListener('app:navigate', updatePathname);
     return () => {
