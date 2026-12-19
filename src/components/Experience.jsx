@@ -46,11 +46,9 @@ function Role({ role, company }) {
           <ul className="role-points" aria-label={`Outcomes as ${role.title}`}>
             {pieces.map((item) => (
               <li key={item.name} id={pieceId(item.name)}>
-                {/* Older links to the egress story (#health-aware-routing) land here. */}
-                {item.name === 'shared egress framework' && <span id="health-aware-routing" aria-hidden="true" />}
                 {rich(item.point)}
                 {item.detail && (
-                  <details className="role-more role-detail"><summary>How</summary><p>{rich(item.detail)}</p></details>
+                  <details className="role-more role-detail"><summary>How<span className="sr-only"> for {item.name}</span></summary><p>{rich(item.detail)}</p></details>
                 )}
               </li>
             ))}
@@ -82,8 +80,6 @@ function Role({ role, company }) {
 export default function Experience() {
   return (
     <div className="ink section">
-      {/* Older links to the retired Selected work section (#platform) land on Experience. */}
-      <span id="platform" aria-hidden="true" />
       <div className="page-shell grid12">
         <header className="sec-head">
           <h2 className="sec-title">Experience</h2>

@@ -79,7 +79,9 @@ for (const id of ['experience', 'projects', 'skills', 'recommendations', 'contac
   ...workExperience.flatMap((e) => e.roles.flatMap((r) => (r.built ?? []).filter((b) => b.point).map((b) => pieceId(b.name))))]) {
   assert.ok(homeIds.has(id), `home text page has #${id}`);
 }
-// Old anchors (role.aliases) land without JavaScript too.
+// Old anchors (role.aliases) land without JavaScript too, #platform and #health-aware-routing
+// among them (Arihant, Dec 19).
+for (const id of ['platform', 'health-aware-routing']) assert.ok(homeIds.has(id), `home text page has #${id}`);
 for (const id of workExperience.flatMap((e) => e.roles.flatMap((r) => r.aliases ?? []))) {
   assert.ok(homeIds.has(id), `home text page has the old anchor #${id}`);
 }
