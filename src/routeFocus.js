@@ -58,6 +58,28 @@ export function requestRouteFocusFor(fromPath, toPath, state) {
   return true;
 }
 
+// An origin can still exist and be unusable: the closed mobile menu's links are inert, and the
+// desktop bar's links are hidden at phone widths (a page left on desktop, then resized).
+const usable = (el) => Boolean(el)
+  && el.isConnected !== false
+  && !el.closest?.('[inert], [hidden], [aria-hidden="true"]')
+  && (el.checkVisibility
+    ? el.checkVisibility({ visibilityProperty: true })
+    : (el.getClientRects?.().length ?? 1) > 0);
+
+// For an unusable origin, the visible control that opens what hides it: the toggle whose
+// aria-controls names a container of the origin (the mobile menu), or else the menu toggle in
+// the origin's own header (a desktop bar link hidden at phone widths).
+function toggleFor(el, doc = document) {
+  for (let n = el.parentElement; n; n = n.parentElement) {
+    if (!n.id) continue;
+    const toggle = doc.querySelector(`[aria-controls="${n.id}"]`);
+    if (usable(toggle)) return toggle;
+  }
+  const toggle = el.closest?.('header')?.querySelector('[aria-controls][aria-expanded]');
+  return usable(toggle) ? toggle : null;
+}
+
 const inView = (el) => {
   const rect = el.getBoundingClientRect?.();
   if (!rect) return true;
@@ -67,13 +89,16 @@ const inView = (el) => {
 
 // `heading` is the destination page's heading, or null while that page hasn't mounted (the
 // lazy case): the request then waits for the later caller. Only the first call with a heading
-// acts. The page's scroll is left alone unless the focused element would be off screen (the
+// acts. An origin that is hidden or inert gives way to the visible toggle that reveals it, and
+// then to the heading, so focus never lands on BODY. The page's scroll is left alone unless the focused element would be off screen (the
 // browser restores Back and Forward scroll positions before React renders the page).
 export function consumeRouteFocus(heading) {
   if (!requested || !heading) return;
   requested = false;
-  const from = findOrigin(origin);
+  const found = findOrigin(origin);
   origin = null;
+  // A usable origin, else the toggle that reveals it, else (below) the heading.
+  const from = found && (usable(found) ? found : toggleFor(found));
   if (!from && document.activeElement?.matches?.('h1, h2')) return; // a link already moved focus to a heading
   const target = from ?? heading;
   if (target === heading && !heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');

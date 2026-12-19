@@ -33,8 +33,9 @@ const FLOAT_AT = 24; // px of scroll before the bar gathers into the pill
 // reading area, which starts under the floating pill (8 px gap + 52 px bar).
 const SPY_LINE = 8 + 52 + 40;
 
-// Moves focus to a destination heading once it exists (a lazy route may render a few
-// frames later). preventScroll keeps the anchor's smooth scroll undisturbed.
+// Moves focus to an in-page section's heading from the mobile menu, once it exists.
+// preventScroll keeps the anchor's smooth scroll undisturbed. Route links don't use it: the
+// route change focuses the new page (src/routeFocus.js).
 function focusHeading(findHeading, framesLeft = 120) {
   const heading = findHeading();
   if (heading) {
@@ -197,7 +198,7 @@ export default function Header() {
           />
           {NAV.map(({ label, href, isRoute }) => (
             isRoute ? (
-              <AppLink key={href} to={href} className="pd-link pd-link--route">
+              <AppLink key={href} id={`nav-${href.slice(1)}`} to={href} className="pd-link pd-link--route">
                 {label}
               </AppLink>
             ) : (
@@ -240,9 +241,10 @@ export default function Header() {
           isRoute ? (
             <AppLink
               key={href}
+              id={`nav-sheet-${href.slice(1)}`}
               to={href}
               className="pd-sheet-link pd-sheet-link--route"
-              onClick={closeAnd(() => focusHeading(() => document.querySelector('.bw-page h1')))}
+              onClick={() => setMenuOpen(false)} // the route change focuses the page (src/routeFocus.js)
             >
               {label}
             </AppLink>
