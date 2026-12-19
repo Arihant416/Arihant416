@@ -31,7 +31,7 @@ export const workExperience = [
           {
             name: 'shared egress framework',
             point: 'Co-designed an egress framework adopted by **120+ APIs**. Over a month, first-attempt success on 30+ measured APIs rose from 60–70% to **90–95%**.',
-            detail: 'When a route kept failing, we took it out of rotation and sent limited checks to bring it back once it recovered. I owned the source manager, which tracks success, latency and timeouts per source. On PAN Profile, I moved 60% of traffic in-house for six months, then switched to a cost-based order when source economics changed.',
+            detail: 'When a route kept failing, we took it out of rotation and sent limited checks to bring it back once it recovered. I owned the source manager, which tracks success, latency and timeouts per source. On a high-revenue identity API, I moved 60% of traffic in-house for six months, then switched to a cost-based order when source economics changed.',
           },
           {
             name: 'migration in stages',

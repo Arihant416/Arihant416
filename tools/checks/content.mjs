@@ -45,7 +45,7 @@ const BANNED = [
   /took \*\*40%/, /RabbitMQ/, /Node\.js/, /MySQL/, /Prometheus/, /Grafana/, /vendor-biller/,
   /pull requests/i, /200\+ APIs migrated/,
   // No verification source named in public copy (Arihant, Dec 19).
-  /PAN verification source/i,
+  /PAN verification source/i, /PAN Profile/i,
 ];
 const files = [];
 const walk = (dir) => readdirSync(dir).forEach((name) => {
