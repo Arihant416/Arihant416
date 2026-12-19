@@ -210,7 +210,7 @@
 .bw-spotlight-note {
   max-width: 34rem;
   min-height: 9.25rem;
-  margin-inline: auto;
+  margin-block: 1.1rem 0.35rem;
   padding-inline-start: 1.05rem;
   border-inline-start: 2px solid color-mix(in srgb, var(--bw-mark) 45%, transparent);
 }
@@ -265,23 +265,26 @@
   text-wrap: balance;
 }
 
-.bw-favourites-grid,
-.bw-life-grid {
+/* Still in rotation: poster on top, larger than the shelf's posters, so favourites keep their rank. */
+.bw-favourites-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(1.75rem, 4vw, 3.25rem) clamp(1.25rem, 4.5vw, 4rem);
+  gap: clamp(1.75rem, 4vw, 3.25rem) clamp(1.25rem, 2vw, 2rem);
 }
 
 .bw-favourite {
   display: grid;
-  grid-template-columns: clamp(4.5rem, 8.6vw, 6.75rem) minmax(0, 1fr);
-  align-items: start;
-  gap: clamp(0.8rem, 2vw, 1.4rem);
+  align-content: start;
+  gap: 1rem;
 }
 
-.bw-favourite h3,
-.bw-life-note h3 {
-  font-size: clamp(1.4rem, 2.5vw, 2.15rem);
+.bw-favourite img {
+  max-width: 11rem;
+}
+
+.bw-favourite h3 {
+  font-size: clamp(1.4rem, 2.2vw, 1.9rem);
+  text-wrap: balance;
 }
 
 .bw-favourite img,
@@ -345,6 +348,8 @@
 
 .bw-archive-item span {
   display: block;
+  /* Two lines reserved, so every row of posters lines up. */
+  min-height: 2.6em;
   margin-block-start: 0.55rem;
   color: var(--dim);
   font-size: 0.88rem;
@@ -391,15 +396,38 @@
 
 .bw-film-row h3 {
   font-size: clamp(1.1rem, 2vw, 1.5rem);
+  text-wrap: balance;
 }
 
+/* A film's name never breaks, so lines end at the dots (no "Spider-" / "Man"). */
+.bw-film-name {
+  white-space: nowrap;
+}
+
+.bw-film-row > p,
+.bw-life-note > div > p {
+  max-width: 54ch;
+}
+
+/* Away from the screen: the same row as Films, label and title left, words right. */
 .bw-life-note {
-  border-inline-start: 2px solid color-mix(in srgb, var(--bw-mark) 35%, transparent);
-  padding-inline-start: clamp(0.95rem, 2.25vw, 1.6rem);
+  display: grid;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  gap: 0.5rem clamp(1.25rem, 4vw, 4rem);
+  border-block-start: 1px solid var(--bw-rule);
+  padding-block: 1rem;
 }
 
-.bw-life-note > p:last-of-type {
-  max-width: 48ch;
+.bw-life-note h3 {
+  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+  text-wrap: balance;
+}
+
+.bw-life-note > div > p:not(.bw-kicker) {
+  margin: 0;
+  color: var(--dim);
+  font-size: 0.95rem;
+  line-height: 1.62;
 }
 
 .bw-life-note a {
@@ -407,28 +435,54 @@
   color: var(--bw-highlight);
 }
 
+/* Right now closes the page: a full-width rule and a heading at section size. */
 .bw-now {
-  margin-block-start: clamp(2rem, 5vw, 4.5rem);
+  margin-block-start: clamp(2.5rem, 6vw, 5rem);
+  border-block-start: 1px solid var(--bw-rule);
+  padding-block-start: clamp(1.5rem, 4vw, 3rem);
 }
 
 .bw-now h3 {
-  margin-block-end: 0.9rem;
-  font-size: clamp(1.4rem, 2.4vw, 2rem);
+  margin-block: 0 clamp(1.25rem, 3.2vw, 2.25rem);
+  font-size: clamp(2rem, 4vw, 3.65rem);
+  font-weight: 450;
+  letter-spacing: -0.015em;
+  line-height: 1.02;
 }
 
 .bw-now-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.25rem clamp(1rem, 3vw, 2.5rem);
+  grid-template-columns: minmax(0, 1fr);
 }
 
+/* Below 1100 px the three notes are rows like Films, so no column gets too narrow to read. */
 .bw-now article {
+  display: grid;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  gap: 0.5rem clamp(1.25rem, 4vw, 4rem);
   border-block-start: 1px solid var(--bw-rule);
-  padding-block-start: 0.85rem;
+  padding-block: 1rem;
+}
+
+.bw-now article > p {
+  max-width: 54ch;
+}
+
+@media (min-width: 68.75rem) {
+  .bw-now-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem clamp(1rem, 3vw, 2.5rem);
+  }
+
+  .bw-now article {
+    display: block;
+    padding-block: 0.85rem 0;
+  }
 }
 
 .bw-now h4 {
   font-size: 1.15rem;
+  text-wrap: balance;
 }
 
 .bw-footer {
@@ -442,12 +496,34 @@
   font-size: 0.85rem;
 }
 
+@media (min-width: 80rem) {
+  .bw-favourites-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .bw-favourite img {
+    max-width: none;
+  }
+}
+
 @media (max-width: 52rem) {
+  /* One column: heading, intro, posters, then the chips right above the note they change. */
   .bw-hero {
     grid-template-columns: minmax(0, 1fr);
-    gap: 0.7rem;
+    gap: 0;
     padding-block-start: clamp(1.75rem, 6vw, 3rem);
   }
+
+  .bw-hero-copy {
+    display: contents;
+  }
+
+  .bw-hero h1 { order: 1; }
+  .bw-intro { order: 2; }
+  .bw-spotlight { order: 3; margin-block-start: 1.25rem; }
+  .bw-rewatch-picker { order: 4; }
+  .bw-spotlight-note { order: 5; }
+  .bw-jump { order: 6; }
 
   .bw-spotlight-stage {
     --bw-poster-width: clamp(9.25rem, 39vw, 13.6rem);
@@ -474,11 +550,17 @@
   }
 
   .bw-spotlight-note {
-    min-height: 10rem;
+    /* Fits the longest note, so switching chips doesn't move the page. */
+    min-height: 11.25rem;
   }
 
   .bw-rewatch-picker {
-    margin-block-start: 1rem;
+    margin-block-start: 0.75rem;
+  }
+
+  /* Three chips on one row at 390 px. */
+  .bw-rewatch-picker button {
+    padding-inline: 0.7rem;
   }
 
   .bw-section {
@@ -487,9 +569,15 @@
 
   .bw-favourites-grid,
   .bw-film-row,
-  .bw-life-grid,
-  .bw-now-grid {
+  .bw-life-note,
+  .bw-now article {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Phones keep the poster-beside-text rows. */
+  .bw-favourite {
+    grid-template-columns: clamp(4.5rem, 8.6vw, 6.75rem) minmax(0, 1fr);
+    gap: 0.8rem;
   }
 
   .bw-archive {
