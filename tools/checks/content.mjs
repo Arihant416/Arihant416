@@ -14,6 +14,8 @@ const built = roles.flatMap((role) => role.built ?? []);
 const dataText = JSON.stringify(workExperience);
 const pieces = built.filter((item) => item.point);
 assert.equal(pieces.length, 4, 'four shared pieces lead the Perfios role');
+// Each piece's name gives its "How" disclosure a distinct accessible name (Arihant, Dec 19).
+assert.equal(new Set(pieces.map((item) => item.name)).size, pieces.length, 'piece names are distinct');
 for (const item of pieces) {
   assert.ok(item.point.length <= 150, `${item.name}: one tight line (${item.point.length} chars)`);
   assert.ok(/\*\*.+?\*\*/.test(item.point), `${item.name}: its figure is marked bold`);
@@ -42,6 +44,8 @@ const BANNED = [
   /7M\+/, /5M\+/, /99\.9/, /vendor spend/i, /full lifecycle/i, /3× throughput/, /12[-–]13 a week/,
   /took \*\*40%/, /RabbitMQ/, /Node\.js/, /MySQL/, /Prometheus/, /Grafana/, /vendor-biller/,
   /pull requests/i, /200\+ APIs migrated/,
+  // No verification source named in public copy (Arihant, Dec 19).
+  /PAN verification source/i,
 ];
 const files = [];
 const walk = (dir) => readdirSync(dir).forEach((name) => {
