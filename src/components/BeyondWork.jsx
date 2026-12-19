@@ -1,8 +1,9 @@
-import { useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FiArrowDown, FiArrowLeft, FiArrowUpRight, FiMoon, FiSearch, FiSun } from 'react-icons/fi';
 import { useTheme } from '../context/ThemeContext';
 import { favorites, filmNotes, nowNotes, watchArchive } from '../data/beyondWork';
 import AppLink from './AppLink';
+import { consumeRouteFocus } from '../routeFocus';
 import './BeyondWork.css';
 
 const rewatchTints = ['#ad754f', '#986344', '#b96b46'];
@@ -34,7 +35,7 @@ function BeyondHeader() {
   );
 }
 
-function RewatchSpotlight() {
+function RewatchSpotlight({ headingRef }) {
   const [selected, setSelected] = useState(0);
   const feature = featuredRewatches[selected];
 
@@ -42,7 +43,7 @@ function RewatchSpotlight() {
     <section className="bw-hero bw-width" id="top" aria-labelledby="beyond-title">
       <div className="bw-hero-copy">
         <p className="bw-kicker">Beyond Work</p>
-        <h1 id="beyond-title">Stories I keep <em>coming back&nbsp;to.</em></h1>
+        <h1 id="beyond-title" ref={headingRef}>Stories I keep <em>coming back&nbsp;to.</em></h1>
         <p className="bw-intro">
           Give me a slow-burn mystery, a good sports anime, or an action K-drama.
           I’m usually halfway through a rewatch before I pick something new.
@@ -146,16 +147,23 @@ function Watchlist() {
 }
 
 export default function BeyondWork() {
+  const headingRef = useRef(null);
+
   useLayoutEffect(() => {
     const target = document.getElementById(window.location.hash.slice(1));
     target?.scrollIntoView({ behavior: 'instant' });
+  }, []);
+
+  // The first lazy load: the heading mounts after Suspense resolves, so App's effect missed it.
+  useEffect(() => {
+    consumeRouteFocus(headingRef.current);
   }, []);
 
   return (
     <div className="bw-page">
       <BeyondHeader />
       <main>
-        <RewatchSpotlight />
+        <RewatchSpotlight headingRef={headingRef} />
 
         <section className="bw-section bw-width" aria-labelledby="more-rewatches-title">
           <header className="bw-section-heading">
