@@ -5,9 +5,10 @@ import { join } from 'node:path';
 import { workExperience } from '../../src/data/experience.js';
 import { tools } from '../../src/data/skills.js';
 import { testimonials } from '../../src/data/testimonials.js';
-import { RESUME } from "../../src/data/contact.js";
+import { RESUME } from '../../src/data/contact.js';
 
-assert.equal(readFileSync(join("public", RESUME)).subarray(0, 5).toString(), "%PDF-", "local résumé is a PDF");
+assert.equal(RESUME, 'https://arihant416.github.io/resume/index.pdf');
+assert.equal(testimonials[0].name, 'Shantanu Sharma', 'Shantanu leads the recommendations');
 
 const roles = workExperience.flatMap((employer) => employer.roles);
 const built = roles.flatMap((role) => role.built ?? []);

@@ -68,7 +68,6 @@ function useMailAction() {
 
 export default function Footer() {
   const time = useDelhiTime();
-  const [showAddress, setShowAddress] = useState(false);
   const { copied, openMail } = useMailAction();
 
   return (
@@ -89,10 +88,6 @@ export default function Footer() {
                 <FiArrowUpRight aria-hidden="true" />
               </a>
               {/* Always in the page, so screen readers hear the note when its text appears. */}
-              <button type="button" className="ink-link foot-reveal" aria-expanded={showAddress}
-                aria-controls="contact-address" onClick={() => setShowAddress((shown) => !shown)}>
-                {showAddress ? 'Hide address' : 'Show address'}
-              </button>
               {/* The note's words are always laid out (only their opacity changes), so showing
                   it never moves the card; screen readers hear it from the status line inside. */}
               <span className="foot-copied" data-on={copied || undefined}>
@@ -100,7 +95,6 @@ export default function Footer() {
                 <span className="sr-only" role="status" aria-live="polite">{copied ? 'Address copied' : ''}</span>
               </span>
             </p>
-            <p id="contact-address" hidden={!showAddress}>{showAddress && mailAddress()}</p>
           </div>
 
           <div className="foot-cols">
