@@ -170,4 +170,30 @@ function dismiss(when) {
 dismiss('early');
 dismiss('mid-flight');
 
-console.log(`tide frame checks: ok (max pending ${worst}, modes ${[...modes].join(' -> ')}, handoff at ${Math.round(drainAt - t0)} ms, capped handoff at ${Math.round(slowDrain - s0)} ms, Escape early and mid-flight)`);
+// 5. Where the live ink ends (brief v3, PR 3). By day (--pour-end: rim) it fills to just under
+// the header; by night (--pour-end: foot) it stops at the footer's top as it sits at the bottom
+// of the page, never above the rim. The footer is measured in measure(), not in the frame.
+function endLevel(end, footerY) {
+  pending.clear();
+  let asked = 0;
+  const t = new Tide(canvas, { header: { offsetHeight: 68 }, touch: false, endAt: () => { asked += 1; return footerY; } });
+  t.setColors({ paper: '#131416', ink: '#e8e6e2', meniscus: '#000000', end });
+  t.measure();
+  const measured = asked;
+  window.scrollY = 6000 - 900; // the bottom of the page
+  t.onScroll();
+  run(t, 60);
+  assert.equal(asked, measured, `${end}: the footer is not measured on frames`);
+  const y = t.liveY();
+  const top = t.p === 1 ? y : NaN;
+  t.destroy();
+  window.scrollY = 0;
+  return top;
+}
+assert.equal(endLevel('rim', 5600), 68 + 10, 'day: the ink fills to just under the header');
+assert.equal(endLevel('foot', 5600), 5600 - (6000 - 900), 'night: the ink stops at the footer top');
+assert.equal(endLevel('foot', 5100), 68 + 10, 'night: never above the rim');
+assert.equal(endLevel('foot', 0), 68 + 10, 'night with no footer: the rim');
+assert.equal(pending.size, 0, 'nothing pending after the end-level runs');
+
+console.log(`tide frame checks: ok (max pending ${worst}, modes ${[...modes].join(' -> ')}, handoff at ${Math.round(drainAt - t0)} ms, capped handoff at ${Math.round(slowDrain - s0)} ms, Escape early and mid-flight, night ends at the footer)`);

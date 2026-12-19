@@ -100,8 +100,10 @@ const inverseEIOs = (v) => (v < 0.5 ? Math.sqrt(v / 2) : 1 - Math.sqrt(2 * (1 - 
 
 const STEP = 8; // px between surface samples
 // The glass fills late: the ink stays a band at the foot of the screen while there is reading to
-// do and rises over the last stretch, into the contact card (review item 4, Dec 12). At 2.5 it
-// sat at 60–80% of the screen mid-page and flipped paragraphs between paper and ink.
+// do and rises over the last stretch (review item 4, Dec 12). At 2.5 it sat at 60–80% of the
+// screen mid-page and flipped paragraphs between paper and ink. By day it fills to the glass's
+// rim. By night (the ink is light) it stops at the footer's top, so the page ends on dark paper
+// (brief v3, PR 3): see liveY().
 const FILL_EXP = 6;
 const FOOT = 0.94; // the live level at the top of the page: the foot of the first screen
 const LAYOUT_TAU = 220;
@@ -110,12 +112,13 @@ const IDLE_SLEEP_MS = 12000;
 const AMBIENT_AFTER_MS = 2000;
 
 export default class Tide {
-  constructor(canvas, { header, keepClear, onIntroDone, onDrainStart, onLanded, onOverBudget, touch }) {
+  constructor(canvas, { header, keepClear, endAt, onIntroDone, onDrainStart, onLanded, onOverBudget, touch }) {
     this.cv = canvas;
     this.ctx = canvas.getContext('2d');
     if (!this.ctx) throw new Error('2d context unavailable');
     this.header = header;
     this.keepClear = keepClear;
+    this.endAt = endAt;
     this.onIntroDone = onIntroDone;
     this.onDrainStart = onDrainStart;
     this.onLanded = onLanded;
@@ -127,6 +130,7 @@ export default class Tide {
     this.vh = window.innerHeight; this.vhTarget = this.vh;
     this.headerH = 64;
     this.clearY = 0;
+    this.endY = 0;
     this.scrollMax = 1;
     this.p = 0; this.pTarget = 0;
     this.waveT = 0; this.calm = 1;
@@ -154,6 +158,7 @@ export default class Tide {
     this.scrollMax = Math.max(1, document.documentElement.scrollHeight - this.vhTarget);
     this.pTarget = clamp01(window.scrollY / this.scrollMax);
     this.clearY = this.keepClear?.() || 0; // page y the ink must stay under at the top of the page
+    this.endY = this.endAt?.() || 0; // page y of the footer's top: where the night ink stops
     this.drawNow();
   }
 
@@ -382,12 +387,16 @@ export default class Tide {
   }
 
   // The level (px from the top of the viewport): the foot of the first screen at the top of
-  // the page (but never across the hero copy: below it while it is on screen), the glass's rim
-  // (just under the header) at the end, on the eased curve.
+  // the page (but never across the hero copy: below it while it is on screen), and at the end,
+  // on the eased curve, the glass's rim (just under the header). At night (--pour-end: foot)
+  // the end is the footer's top instead, where it sits at the bottom of the page (page y minus
+  // the furthest scroll), never above the rim. Both come from measure(), never from the frame.
   liveY() {
     const clear = this.clearY ? this.clearY - window.scrollY + 16 : 0;
     const foot = Math.min(this.vh + 40, Math.max(this.vh * FOOT, clear));
-    return lerp(foot, this.headerH + 10, Math.pow(this.p, FILL_EXP));
+    const rim = this.headerH + 10;
+    const end = this.c?.end === 'foot' && this.endY ? Math.max(rim, this.endY - this.scrollMax) : rim;
+    return lerp(foot, end, Math.pow(this.p, FILL_EXP));
   }
 
   amp() { return this.calm; }

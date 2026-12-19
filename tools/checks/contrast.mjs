@@ -4,11 +4,15 @@
 // fill, the muted line and each stop of each network's name, must be 4.5:1 or better against
 // that ground. Under the live blend what shows is |ink - colour| per channel, so live colours
 // are checked as they display, and must show the same colour as still mode.
+// At night the live ink stops at the footer's top (brief v3, PR 3), so the contact card rests
+// on the dark paper: its words and its two actions are also checked against that paper, and
+// the button must show the hero's action colours there.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const page = readFileSync('src/pour/page.css', 'utf8');
 const pour = readFileSync('src/pour/pour.css', 'utf8');
+const base = readFileSync('src/index.css', 'utf8');
 
 const block = (css, selector) => {
   const at = css.indexOf(`${selector} {`);
@@ -40,6 +44,9 @@ const BRAND = {
   'light live': block(page, "[data-theme='light'] .portfolio-home[data-pour='live'] .foot"),
   'dark live': block(page, "[data-theme='dark'] .portfolio-home[data-pour='live'] .foot"),
 };
+// The night card's button while the pour is live (encoded against the paper).
+const NIGHT_CTA = block(page, "[data-theme='dark'] .portfolio-home[data-pour='live'] .foot-cta");
+assert.match(pour, /--pour-end: foot;/, 'the night ink stops at the footer');
 // In still mode there is no blend and the page's paper (--bg) is not the ground, so the
 // button's words take the ink's colour.
 assert.match(page, /\.portfolio-home\[data-pour='still'\] \.foot-cta \{ color: var\(--pour-ink\); \}/, 'still button words use the ink');
@@ -54,7 +61,12 @@ for (const theme of ['light', 'dark']) {
     const shown = (c) => (live ? c.map((v, i) => Math.abs(ground[i] - v)) : c);
     const words = live ? LIVE_TEXT[theme] : STILL_TEXT[theme];
     const key = `${theme} ${mode}`;
-    const button = { fill: shown(hex(words['--text'])), words: live ? shown([0, 0, 0]) : ground };
+    // At night the live button is drawn in the hero's colours for the paper; on the ink (while
+    // the ink crosses the card in the last stretch) it shows their negative.
+    const nightLive = live && theme === 'dark';
+    const button = nightLive
+      ? { fill: shown(hex(NIGHT_CTA['--cta-fill'])), words: shown(hex(NIGHT_CTA['--cta-words'])) }
+      : { fill: shown(hex(words['--text'])), words: live ? shown([0, 0, 0]) : ground };
     const pair = (label, fg, bg) => { const r = ratio(fg, bg); rows.push([key, label, r]); assert.ok(r >= MIN, `${key}: ${label} ${show(fg)} on ${show(bg)} is ${r.toFixed(2)}:1, under ${MIN}`); return r; };
     pair('button fill on the ground', button.fill, ground);
     pair('button words on its fill', button.words, button.fill);
@@ -78,6 +90,29 @@ for (const theme of ['light', 'dark']) {
       }));
     }
   }
+}
+
+// Night, live, at rest: the contact card on the dark paper. What shows is |paper - colour|.
+{
+  const night = block(base, ":root,\n[data-theme='dark']");
+  const paper = hex(night['--bg']);
+  const words = LIVE_TEXT.dark;
+  const shown = (c) => c.map((v, i) => Math.abs(paper[i] - v));
+  const key = 'dark paper';
+  const pair = (label, fg, bg) => { const r = ratio(fg, bg); rows.push([key, label, r]); assert.ok(r >= MIN, `${key}: ${label} ${show(fg)} on ${show(bg)} is ${r.toFixed(2)}:1, under ${MIN}`); };
+  const fill = shown(hex(NIGHT_CTA['--cta-fill']));
+  const label = shown(hex(NIGHT_CTA['--cta-words']));
+  pair('title and Resume link', shown(hex(words['--text'])), paper);
+  pair('dek', shown(hex(words['--dim'])), paper);
+  pair('copy note', shown(hex(words['--muted'])), paper);
+  pair('button fill on the paper', fill, paper);
+  pair('button words on its fill', label, fill);
+  // The hero's actions on the same paper: the cobalt button and its words, the text-coloured
+  // link. Shown to within a step (the fill's blue clamps at 255).
+  const same = (got, want, what) => got.forEach((v, i) => assert.ok(Math.abs(v - want[i]) <= 1, `night card: ${what} shows ${show(got)}, the hero's is ${show(want)}`));
+  same(fill, hex(night['--accent']), 'button fill');
+  same(label, hex(night['--on-accent']), 'button words');
+  same(shown(hex(words['--text'])), hex(night['--text']), 'Resume link');
 }
 
 if (process.argv.includes('--table')) for (const [k, l, r] of rows) console.log(`${k.padEnd(12)} ${l.padEnd(26)} ${r.toFixed(2)}:1`);
