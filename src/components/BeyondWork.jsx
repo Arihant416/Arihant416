@@ -61,10 +61,16 @@ function RewatchSpotlight({ headingRef }) {
             </button>
           ))}
         </div>
+        {/* The note sits right under the chips that change it, at every width. */}
+        <div id="rewatch-note" className="bw-spotlight-note" aria-live="polite" aria-atomic="true">
+          <p className="bw-kicker">{feature.signal}</p>
+          <h2>{feature.title}</h2>
+          <p>{feature.note}</p>
+        </div>
         <a className="bw-jump" href="#watchlist">Browse my watchlist <FiArrowDown aria-hidden="true" /></a>
       </div>
 
-      <figure className="bw-spotlight" style={{ '--bw-poster-tint': rewatchTints[selected] }}>
+      <div className="bw-spotlight" style={{ '--bw-poster-tint': rewatchTints[selected] }}>
         <div className="bw-spotlight-stage" aria-hidden="true">
           {featuredRewatches.map(({ title, image }, index) => (
             <img
@@ -79,12 +85,7 @@ function RewatchSpotlight({ headingRef }) {
             />
           ))}
         </div>
-        <figcaption id="rewatch-note" className="bw-spotlight-note" aria-live="polite" aria-atomic="true">
-          <p className="bw-kicker">{feature.signal}</p>
-          <h2>{feature.title}</h2>
-          <p>{feature.note}</p>
-        </figcaption>
-      </figure>
+      </div>
     </section>
   );
 }
@@ -194,7 +195,14 @@ export default function BeyondWork() {
               <article className="bw-film-row" key={title}>
                 <div>
                   <p className="bw-kicker">{title}</p>
-                  <h3>{films}</h3>
+                  <h3>
+                    {films.split(' · ').map((name, index) => (
+                      <span key={name}>
+                        {index > 0 && ' · '}
+                        <span className="bw-film-name">{name}</span>
+                      </span>
+                    ))}
+                  </h3>
                 </div>
                 <p>{note}</p>
               </article>
@@ -208,17 +216,25 @@ export default function BeyondWork() {
           </header>
           <div className="bw-life-grid">
             <article className="bw-life-note">
-              <p className="bw-kicker">Fatherhood</p>
-              <h3>Most of life outside work is being a dad.</h3>
-              <p>Working remotely lets me stay close to the everyday moments. I value that more than any hobby.</p>
+              <div>
+                <p className="bw-kicker">Fatherhood</p>
+                <h3>Most of life outside work is being a dad.</h3>
+              </div>
+              <div>
+                <p>Working remotely lets me stay close to the everyday moments. I value that more than any hobby.</p>
+              </div>
             </article>
             <article className="bw-life-note">
-              <p className="bw-kicker">Music</p>
-              <h3>I used to front a college band.</h3>
-              <p>Rock still feels like home: Radiohead, Creed, Green Day, Linkin Park, and The Beatles. Indian indie is just as personal, especially Mohan Kannan’s voice, Agnee, and Euphoria. Maaeri and Mehfuz are permanent favourites.</p>
-              <a href="https://instagram.com/arihantsings" target="_blank" rel="noopener noreferrer">
-                @arihantsings <FiArrowUpRight aria-hidden="true" />
-              </a>
+              <div>
+                <p className="bw-kicker">Music</p>
+                <h3>I used to front a college band.</h3>
+              </div>
+              <div>
+                <p>Rock still feels like home: Radiohead, Creed, Green Day, Linkin Park, and The Beatles. Indian indie is just as personal, especially Mohan Kannan’s voice, Agnee, and Euphoria. Maaeri and Mehfuz are permanent favourites.</p>
+                <a href="https://instagram.com/arihantsings" target="_blank" rel="noopener noreferrer">
+                  @arihantsings <FiArrowUpRight aria-hidden="true" />
+                </a>
+              </div>
             </article>
           </div>
           <section className="bw-now" aria-labelledby="now-title">
@@ -226,8 +242,10 @@ export default function BeyondWork() {
             <div className="bw-now-grid">
               {nowNotes.map(({ label, title, note }) => (
                 <article key={label}>
-                  <p className="bw-kicker">{label}</p>
-                  <h4>{title}</h4>
+                  <div>
+                    <p className="bw-kicker">{label}</p>
+                    <h4>{title}</h4>
+                  </div>
                   <p>{note}</p>
                 </article>
               ))}
