@@ -1,24 +1,82 @@
-// Route focus hand-off (Astra P2-01). After an in-app route change, the new page's heading
-// takes focus so keyboard and screen reader users start at the top of what changed.
+// Route focus hand-off (Astra P2-01). After an in-app route change, focus moves to where a
+// keyboard or screen reader user should continue: the link that started the navigation when
+// Back or Forward returns to its page, otherwise the new page's heading.
 //
 // React runs a child's effects before its parent's, so a heading that mounts in the same commit
 // as the route change would check before App could ask. The request is therefore made before
 // the route state changes (App's popstate / app:navigate handler), and consumed from two places:
-// App's [pathname] effect (a heading already mounted in that commit: home, or a cached Beyond
+// App's [pathname] effect (a page already mounted in that commit: home, or a cached Beyond
 // work chunk) and Beyond work's mount effect (the first lazy load, after Suspense resolves).
 // The first page load never requests, so it never moves focus.
 
 let requested = false;
+let origin = null;
 
-export function requestRouteFocus() {
-  requested = true;
+// An in-app link describes itself on the history entry it leaves, so Back or Forward to that
+// entry can find the same link again after its page remounts (the old node is gone by then).
+// A link is found by its href and its position among links with that href (the header and
+// footer both link to /beyond-work), or by its id.
+const sameHref = (doc, href) => Array.from(doc.querySelectorAll('a[href]'))
+  .filter((a) => a.getAttribute('href') === href);
+
+export function describeOrigin(el, doc = document) {
+  if (!el) return null;
+  if (el.id) return { id: el.id };
+  const href = el.getAttribute?.('href');
+  if (!href) return null;
+  const index = sameHref(doc, href).indexOf(el);
+  return index < 0 ? null : { href, index };
 }
 
-// Only the first call with a heading acts; a call with null keeps the request for a later caller.
-export function consumeRouteFocus(el) {
-  if (!requested || !el) return;
+export function findOrigin(desc, doc = document) {
+  if (!desc) return null;
+  if (desc.id) return doc.getElementById(desc.id);
+  if (typeof desc.href !== 'string' || !Number.isInteger(desc.index)) return null;
+  return sameHref(doc, desc.href)[desc.index] ?? null;
+}
+
+// Called by an in-app link just before it pushes the next entry. replaceState keeps the URL
+// and scroll position of the entry being left; only its state gains the description.
+export function rememberRouteOrigin(el, win = window) {
+  const desc = describeOrigin(el, win.document);
+  if (!desc) return;
+  win.history.replaceState({ ...(win.history.state ?? {}), routeFocusOrigin: desc }, '');
+}
+
+// `from` is the destination entry's saved origin, if Back or Forward lands on one.
+export function requestRouteFocus(from = null) {
+  requested = true;
+  origin = from;
+}
+
+// App's popstate / app:navigate handler: only a real route change asks for focus. A popstate
+// that only moves the fragment (Back after an in-page anchor) keeps the same path and asks
+// nothing. `state` is the destination history entry's state, carrying its saved origin.
+export function requestRouteFocusFor(fromPath, toPath, state) {
+  if (fromPath === toPath) return false;
+  requestRouteFocus(state?.routeFocusOrigin ?? null);
+  return true;
+}
+
+const inView = (el) => {
+  const rect = el.getBoundingClientRect?.();
+  if (!rect) return true;
+  const height = window.innerHeight || document.documentElement?.clientHeight || 0;
+  return rect.bottom > 0 && rect.top < height;
+};
+
+// `heading` is the destination page's heading, or null while that page hasn't mounted (the
+// lazy case): the request then waits for the later caller. Only the first call with a heading
+// acts. The page's scroll is left alone unless the focused element would be off screen (the
+// browser restores Back and Forward scroll positions before React renders the page).
+export function consumeRouteFocus(heading) {
+  if (!requested || !heading) return;
   requested = false;
-  if (document.activeElement?.matches?.('h1, h2')) return; // a link already moved focus to a heading
-  if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
-  el.focus({ preventScroll: true });
+  const from = findOrigin(origin);
+  origin = null;
+  if (!from && document.activeElement?.matches?.('h1, h2')) return; // a link already moved focus to a heading
+  const target = from ?? heading;
+  if (target === heading && !heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
+  target.focus({ preventScroll: true });
+  if (!inView(target)) target.scrollIntoView({ block: 'center' });
 }

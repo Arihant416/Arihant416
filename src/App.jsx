@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ThemeProvider } from './context/ThemeContext';
 
 import Header from './components/Header';
@@ -13,7 +13,7 @@ import FocusRing from './pour/FocusRing';
 import { hashTarget } from './lib/hashTarget';
 import { installReveal, reveal } from './lib/reveal';
 import { applyHead, routeFor } from './routes';
-import { consumeRouteFocus, requestRouteFocus } from './routeFocus';
+import { consumeRouteFocus, requestRouteFocusFor } from './routeFocus';
 import './pour/page.css';
 
 const BeyondWork = lazy(() => import('./components/BeyondWork'));
@@ -22,6 +22,7 @@ const getPathname = () => window.location.pathname.replace(/\/(index\.html)?$/, 
 
 export default function App() {
   const [pathname, setPathname] = useState(getPathname);
+  const currentPath = useRef(pathname);
 
   // A deep link (/#projects) is resolved after the page has rendered: the browser's own
   // fragment scroll runs before React has put the target in the document. hashTarget treats a
@@ -48,18 +49,23 @@ export default function App() {
     applyHead(document, routeFor(pathname));
   }, [pathname]);
 
-  // After an in-app route change, focus the new page's heading (src/routeFocus.js). This
-  // covers a heading already mounted in this commit: home, or a cached Beyond work chunk. The
-  // first lazy load of Beyond work consumes the request from its own mount effect instead.
+  // After an in-app route change, focus the link that started it (Back / Forward) or the new
+  // page's heading (src/routeFocus.js). This covers a page already mounted in this commit:
+  // home, or a cached Beyond work chunk. The first lazy load of Beyond work consumes the
+  // request from its own mount effect instead.
   useEffect(() => {
     consumeRouteFocus(document.querySelector('#main h1, .bw-page h1'));
   }, [pathname]);
 
   useEffect(() => {
-    // Ask for focus before the route state changes: a child's effects run before App's.
-    const updatePathname = () => {
-      requestRouteFocus();
-      setPathname(getPathname());
+    // Ask for focus before the route state changes: a child's effects run before App's. Only
+    // a real route change asks; a popstate that moves within the page (a fragment) doesn't.
+    // Back and Forward carry the entry's saved origin link (src/routeFocus.js).
+    const updatePathname = (event) => {
+      const next = getPathname();
+      requestRouteFocusFor(currentPath.current, next, event?.state);
+      currentPath.current = next;
+      setPathname(next);
     };
     window.addEventListener('popstate', updatePathname);
     window.addEventListener('app:navigate', updatePathname);

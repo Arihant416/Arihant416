@@ -1,3 +1,5 @@
+import { rememberRouteOrigin } from '../routeFocus';
+
 export default function AppLink({ to, onClick, ...props }) {
   const handleClick = (event) => {
     // Modifier or non-primary clicks open a new tab/window: let the browser handle
@@ -16,6 +18,7 @@ export default function AppLink({ to, onClick, ...props }) {
     if (event.defaultPrevented) return;
 
     event.preventDefault();
+    rememberRouteOrigin(event.currentTarget); // Back to this page focuses this link again
     window.history.pushState({}, '', to);
     window.dispatchEvent(new Event('app:navigate'));
     window.scrollTo({ top: 0, behavior: 'auto' });
