@@ -41,12 +41,16 @@
   --pour-ink: #e8e6e2;
   --pour-cover: #2d2f33;
   --pour-meniscus: rgba(19, 20, 22, 0.22);
+  /* Where the live ink stops at the end of the page: at night the footer's top, so the light
+     ink never fills the screen and the contact card ends on dark paper (brief v3, PR 3). */
+  --pour-end: foot;
 }
 
 [data-theme='light'] {
   --pour-ink: #1a1a1b;
   --pour-cover: #1a1a1b;
   --pour-meniscus: rgba(248, 247, 244, 0.24);
+  --pour-end: rim; /* by day the ink still fills to just under the header */
 }
 
 /* --- Layering ------------------------------------------------------------------------ */

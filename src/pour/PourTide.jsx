@@ -23,6 +23,10 @@ const FONT_GATE_MS = 250; // the letters wait this long at most for the preloade
 const LATE_MOUNT_MS = 3000; // the visitor already waited on a blank page: don't add a preloader
 const NAME = 'Arihant';
 const NOTE = 'Backend and Platform Engineer';
+// Where the night ink stops: the top of the footer's columns (Elsewhere, Off the clock), under
+// the contact card (the ask and its two actions). The whole .site-footer would put the card in
+// the ink too; .foot-legal alone would leave the networks' names, encoded for the ink, on paper.
+const FOOTER_TOP = '.site-footer .foot-cols';
 
 function readColors(el) {
   const s = getComputedStyle(el);
@@ -31,6 +35,7 @@ function readColors(el) {
     paper: v('--bg'),
     ink: v('--pour-ink'),
     meniscus: v('--pour-meniscus'),
+    end: v('--pour-end'), // 'rim' (day) or 'foot' (night): where the live ink stops
   };
 }
 
@@ -174,11 +179,18 @@ export default function PourTide() {
       const copy = document.querySelector('.hero-copy');
       return copy ? copy.getBoundingClientRect().bottom + window.scrollY : 0;
     };
+    // At night the ink stops at the footer's top (brief v3, PR 3): the contact card above it
+    // ends on dark paper. Measured with the rest of the layout (measure()), never per frame.
+    const endAt = () => {
+      const footer = document.querySelector(FOOTER_TOP);
+      return footer ? footer.getBoundingClientRect().top + window.scrollY : 0;
+    };
 
     try {
       tide = new Tide(canvas, {
         header: document.querySelector('.pd-nav'),
         keepClear,
+        endAt,
         touch,
         onOverBudget: goStill,
         onDrainStart: ({ ms, fromY, toY, passAt }) => {
