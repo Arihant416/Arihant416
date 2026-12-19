@@ -4,7 +4,7 @@
 
 export const SITE = 'https://arihant416.vercel.app';
 
-const HOME_DESCRIPTION = 'Senior Backend Engineer at Perfios: I own 40+ identity verification APIs and help build shared Python libraries used across 200+. See the work and the tests behind Quota Meter.';
+const HOME_DESCRIPTION = 'Senior Backend Engineer at Perfios: I own 40+ identity and utility APIs and help build shared Python libraries used across 200+. See the work and the tests behind Quota Meter.';
 
 export const ROUTES = [
   {

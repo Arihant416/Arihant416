@@ -25,7 +25,7 @@ export const workExperience = [
         built: [
           {
             name: 'faster identity checks',
-            point: "Gave a flagship API's verification source a dedicated worker and limited queue growth during slowdowns. Average latency fell from **2.2s to 1.45s**.",
+            point: 'Introduced a dedicated worker and queue limits for a flagship API, reducing average latency from **2.2s to 1.45s**.',
             detail: "A rate limit wasn't enough. When a login stalled, the worker still looked healthy while its queue kept growing. I started checking queue depth before sending work, rejected stale tasks, and checked when the worker last finished a request before restarting it.",
           },
           {
