@@ -1,7 +1,8 @@
-// Every number here must trace to the metric register in CLAUDE.md.
+// Every number here must trace to the facts register (Portfolio and résumé rework plan, 19 Dec 2026).
 // **text** marks a key figure; the Experience component renders it bold.
 // Shape: employer { company, date, roles[] } → role { title, date, location,
-// promotedFrom?, org?, summary, built?, outcomes?, metrics? }.
+// promotedFrom?, aliases?, org?, summary, built?, outcomes?, metrics? }; a built item with a
+// `point` also carries a `detail` (shown under its "How" disclosure).
 // `org` overrides the timeline's "company · location" line.
 // Layout rules (Iteration 2 design): each fact appears once on the page.
 // - a built item with a `point` is shown as one of its role's points (with an anchor id);
@@ -16,58 +17,31 @@ export const workExperience = [
         title: 'Senior Software Engineer',
         date: 'Apr 2024 – Present',
         location: 'Remote',
-        promotedFrom: 'Software Engineer I',
-        summary: 'Scale and maintain the core APIs of TotalKYC, Perfios\' identity-verification platform, and build the shared infrastructure underneath them.',
-        // Arihant (Dec 12): no separate Selected work section; the shared pieces live here, as
-        // this role's first points (a `point` makes a built item a visible line, with its id).
+        promotedFrom: 'Software Engineer I (Oct 2022 – Apr 2024)',
+        // Old anchors from removed items still land on this role.
+        aliases: ['deployment-pipeline', 'session-library', 'role-software-engineer-i'],
+        summary: 'Identity verification APIs for financial institutions on TotalKYC. I own them from design and rollout through production support and tuning.',
         built: [
           {
-            // Public name per Arihant (Dec 12): "shared egress framework". The old anchor
-            // (#health-aware-routing) still lands on it (Experience renders an alias).
+            name: 'faster identity checks',
+            point: 'Moved one PAN verification source into a dedicated worker and limited queue growth during slowdowns. Average API latency fell from **2.2s to 1.45s**.',
+            detail: "A rate limit wasn't enough. When a login stalled, the worker still looked healthy while its queue kept growing. I started checking queue depth before sending work, rejected stale tasks, and checked when the worker last finished a request before restarting it.",
+          },
+          {
             name: 'shared egress framework',
-            point: 'Built a shared egress framework for **120+ APIs**. Health checks and automatic cooldowns raised first-attempt success from 60–70% to **90–95%**.',
+            point: 'Co-designed an egress framework adopted by **120+ APIs**. Over a month, first-attempt success on 30+ measured APIs rose from 60–70% to **90–95%**.',
+            detail: 'When a route kept failing, we took it out of rotation and sent limited checks to bring it back once it recovered. I owned the source manager, which tracks success, latency and timeouts per source. On PAN Profile, I moved 60% of traffic in-house for six months, then switched to a cost-based order when source economics changed.',
           },
           {
-            // No failover timings in public copy (Arihant, Dec 12). The line is his pick.
-            name: 'deployment pipeline',
-            point: 'Built a multi-region deployment pipeline in GitLab CI/CD. Switching regions takes **a single configuration change**.',
-          },
-          {
-            name: 'session library',
-            point: 'Built a Redis-backed session library that lets one worker renew a shared session at a time. Session failures fell **35%**.',
+            name: 'migration in stages',
+            point: 'Led the migration of **240+ APIs** to Python 3.12 container images in one quarter, stack by stack, with no production rollback.',
+            detail: 'We tested each stack in development, beta and UAT, compared responses, and released during announced windows. I owned delivery and coordinated with Platform and DevOps. We accepted slower builds and some longer cold starts in exchange for consistent packaging.',
           },
           {
             name: 'shared-utilities',
-            point: 'Designed shared-utilities, a config library whose 3-tier cache took **40%** of the config load off the database.',
+            point: 'Helped build shared Python libraries used across **200+ APIs**, bringing configuration, request handling and alerts into one place.',
+            detail: 'We moved routing configuration into the database so changes could go live without redeploying each API. After a long database outage, I added a three-tier cache in front of it: a local copy in each function, a timestamped Redis entry, then the database.',
           },
-        ],
-        outcomes: [
-          'Cut third-party vendor spend **55%** across 12 flagship APIs by rebuilding the routing and caching layer.',
-          'Brought incidents from **12–13 a week to 2–3** with trend-based monitoring.',
-          { more: true, text: 'Cut triage SLA from **3 days to 3–4 hours** by mentoring junior and support engineers on triage; reviewed 70+ pull requests.' },
-        ],
-      },
-      {
-        title: 'Software Engineer I',
-        date: 'Oct 2022 – Apr 2024',
-        location: 'Remote',
-        summary: 'Built and maintained TotalKYC\'s core verification APIs, with a focus on latency, throughput and safe migrations.',
-        built: [
-          {
-            name: 'vendor-biller',
-            tone: 'cobalt',
-            text: 'A usage-tracking library that automated vendor billing, adopted by multiple products.',
-            stat: { value: '+25%', label: 'billing accuracy' },
-          },
-        ],
-        outcomes: [
-          'Moved a Lambda-based integration to long-running Celery workers on AWS Fargate, with RabbitMQ as the broker and Redis keeping state between jobs: **3× throughput**. Retries with backoff and rate limits let us drop an external vendor.',
-          'Led the Python 3.9 to 3.12 migration across **200+ APIs**, containerizing workloads for cloud and on-premises deployments with **zero production rollbacks**.',
-          'Cut P99 from **8s to 3s** on legacy client-facing KYC APIs by removing redundant ingestion steps and reworking each API\'s fetch strategy.',
-        ],
-        metrics: [
-          { value: '30+', label: 'APIs shipped in six months' },
-          { value: '100+', label: 'APIs maintained across 300+ data integrations' },
         ],
       },
     ],
@@ -83,14 +57,7 @@ export const workExperience = [
         promotedFrom: 'Intern (Mar – Aug 2021)',
         org: 'InTimeTec · client RedBuilt (US) · Onsite',
         summary: "Led front-end, then the whole project, taking the client's desktop-only .NET tool to the web.",
-        outcomes: [
-          'Rebuilt the desktop tool as a responsive Angular web app: from a handful of on-site users to **~70**, plus 6 new modules.',
-          'Led the project as the team grew from one engineer to four. Cut deployment cycles **44%** with CI/CD and raised test coverage **54%** with Karma/Jasmine.',
-        ],
-        metrics: [
-          { value: '~70', label: 'users, up from a handful' },
-          { value: '−44%', label: 'deployment cycle time' },
-        ],
+        outcomes: ['Started with a prototype, then led front-end delivery of nine Angular modules as the team grew to four; users grew from a handful on-site to **~70**.'],
       },
     ],
   },
@@ -101,9 +68,9 @@ export const projects = [
     name: 'Distributed Quota-Metering Engine',
     url: 'https://github.com/Arihant416/quota-meter',
     flagship: true,
-    problem: 'Usage limits drift when concurrent requests retry, batch, or fail midway.',
+    problem: "What happens when two servers try to spend the last unit of a customer's quota?",
     solution: 'A per-organization, per-feature quota service where one Redis Lua script validates, deduplicates, deducts, and records denials atomically, with all-or-nothing batches, idempotent refunds, and cron-free monthly resets.',
-    tested: 'Load-tested 1,000 requests across 50 concurrent workers and 3 service instances with zero over-serving.',
+    tested: 'In a recorded test across 3 instances, 50 workers sent 1,000 one-unit requests against a 500-unit limit: exactly 500 granted and 500 denied.',
     // The decision path one Redis Lua script runs atomically. Wording decided by Arihant (2026-11-20).
     flow: {
       title: 'One atomic Redis Lua script',
@@ -112,11 +79,6 @@ export const projects = [
       branches: ['Allow: deduct', 'Deny: usage unchanged'],
       save: 'Save the decision',
     },
-    metrics: [
-      { value: '1,000', label: 'requests' },
-      { value: '50', label: 'concurrent workers' },
-      { value: '0', label: 'over-served' },
-      { value: '1×', label: 'charge on same-key retries' },
-    ],
+    metrics: [{ value: '1,000', label: 'requests' }, { value: '500 / 500', label: 'granted / denied' }, { value: '0', label: 'over-served' }, { value: '1×', label: 'charge on same-key retries' }],
   },
 ];
