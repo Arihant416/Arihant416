@@ -5,6 +5,10 @@ import { join } from 'node:path';
 import { workExperience } from '../../src/data/experience.js';
 import { tools } from '../../src/data/skills.js';
 import { testimonials } from '../../src/data/testimonials.js';
+import { RESUME } from '../../src/data/contact.js';
+
+assert.equal(RESUME, 'https://arihant416.github.io/resume/index.pdf');
+assert.equal(testimonials[0].name, 'Shantanu Sharma', 'Shantanu leads the recommendations');
 
 const roles = workExperience.flatMap((employer) => employer.roles);
 const built = roles.flatMap((role) => role.built ?? []);
@@ -14,7 +18,8 @@ const built = roles.flatMap((role) => role.built ?? []);
 const dataText = JSON.stringify(workExperience);
 const pieces = built.filter((item) => item.point);
 assert.equal(pieces.length, 4, 'four shared pieces lead the Perfios role');
-// Each piece's name gives its "How" disclosure a distinct accessible name (Arihant, Dec 19).
+assert.ok(pieces.every((item) => item.how?.trim()), 'every story has a disclosure label');
+assert.equal(new Set(pieces.map((item) => item.how)).size, pieces.length, 'distinct disclosure labels');
 assert.equal(new Set(pieces.map((item) => item.name)).size, pieces.length, 'piece names are distinct');
 for (const item of pieces) {
   assert.ok(item.point.length <= 150, `${item.name}: one tight line (${item.point.length} chars)`);

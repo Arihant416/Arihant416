@@ -75,7 +75,7 @@ export default function Footer() {
       <div className="ink foot">
         <div className="page-shell grid12">
           {/* Option A (the Ledger), Arihant's pick, Dec 12: the ask, one line, then the act. */}
-          <header className="foot-head">
+          <div className="foot-head">
             <h2 className="foot-title">{CONTACT_TITLE}</h2>
             <p className="foot-dek">{CONTACT_DEK}</p>
             <p className="foot-acts">
@@ -95,7 +95,7 @@ export default function Footer() {
                 <span className="sr-only" role="status" aria-live="polite">{copied ? 'Address copied' : ''}</span>
               </span>
             </p>
-          </header>
+          </div>
 
           <div className="foot-cols">
             <nav className="foot-col foot-elsewhere" aria-labelledby="foot-elsewhere">

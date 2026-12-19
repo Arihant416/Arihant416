@@ -6,7 +6,7 @@ export const testimonials = [
     current: 'SSE @ Securly (ex-JPMorgan)',
     relation: 'Former senior at Perfios',
     quote: "Arihant is a hard-working individual, always keen to take on challenges and never shies away from experimental learning. His energy reflects on the team, and he literally lives up to the phrase 'Work hard, Play hard!'. It has always been great working with him, and I am sure he is going to be an asset to whichever team he joins.",
-    excerpt: 'I am sure he is going to be an asset to whichever team he joins', // his strongest line leads (Dec 12)
+    excerpt: 'always keen to take on challenges and never shies away from experimental learning',
     linkedin: 'https://www.linkedin.com/in/shantanusharma95',
   },
   {

@@ -21,25 +21,29 @@ export const workExperience = [
         // Old anchors from removed items still land on this role (#platform was the retired
         // Selected work section, #health-aware-routing the old egress story).
         aliases: ['deployment-pipeline', 'session-library', 'role-software-engineer-i', 'platform', 'health-aware-routing'],
-        summary: 'Identity verification APIs for financial institutions on TotalKYC. I own them from design and rollout through production support, and tune them for reliability, latency and verification cost.',
+        summary: 'I build and operate identity and utility APIs for financial institutions, balancing reliability, latency and the cost of each verification.',
         built: [
           {
             name: 'faster identity checks',
+            how: 'How I reduced latency',
             point: 'Introduced a dedicated worker and queue limits for a flagship API, reducing average latency from **2.2s to 1.45s**.',
             detail: "A rate limit wasn't enough. When a login stalled, the worker still looked healthy while its queue kept growing. I started checking queue depth before sending work, rejected stale tasks, and checked when the worker last finished a request before restarting it.",
           },
           {
             name: 'shared egress framework',
+            how: 'How we handled failing routes',
             point: 'Co-designed an egress framework adopted by **120+ APIs**. Over a month, first-attempt success on 30+ measured APIs rose from 60–70% to **90–95%**.',
             detail: 'When a route kept failing, we took it out of rotation and sent limited checks to bring it back once it recovered. I owned the source manager, which tracks success, latency and timeouts per source. On a high-revenue identity API, I moved 60% of traffic in-house for six months, then switched to a cost-based order when source economics changed.',
           },
           {
             name: 'migration in stages',
+            how: 'How we rolled out the migration',
             point: 'Led the migration of **240+ APIs** to Python 3.12 container images in one quarter, stack by stack, with no production rollback.',
             detail: 'We tested each stack in development, beta and UAT, compared responses, and released during announced windows. I owned delivery and coordinated with Platform and DevOps. We accepted slower builds and some longer cold starts in exchange for consistent packaging.',
           },
           {
             name: 'shared-utilities',
+            how: 'How I cached configuration',
             point: 'Helped build shared Python libraries used across **200+ APIs**, bringing configuration, request handling and alerts into one place.',
             detail: 'We moved routing configuration into the database so changes could go live without redeploying each API. After a long database outage, I added a three-tier cache in front of it: a local copy in each function, a timestamped Redis entry, then the database.',
           },
@@ -57,8 +61,8 @@ export const workExperience = [
         location: 'Onsite',
         promotedFrom: 'Intern (Mar – Aug 2021)',
         org: 'InTimeTec · client RedBuilt (US) · Onsite',
-        summary: "Led front-end, then the whole project, taking the client's desktop-only .NET tool to the web.",
-        outcomes: ['Started with a prototype, then led front-end delivery of nine Angular modules as the team grew to four; users grew from a handful on-site to **~70**.'],
+        summary: "Led frontend delivery for a manufacturing application, coordinating API contracts with the .NET team and demonstrating releases to the client.",
+        outcomes: ['Delivered three Angular modules in under two months, then led six more as the team grew to four.', 'Adoption expanded from a handful of on-site users to **about 70 users**.'],
       },
     ],
   },

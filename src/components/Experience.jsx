@@ -48,7 +48,10 @@ function Role({ role, company }) {
               <li key={item.name} id={pieceId(item.name)}>
                 {rich(item.point)}
                 {item.detail && (
-                  <details className="role-more role-detail"><summary>How<span className="sr-only"> for {item.name}</span></summary><p>{rich(item.detail)}</p></details>
+                  <details className="role-more role-detail">
+                    <summary>{item.how}</summary>
+                    <p>{rich(item.detail)}</p>
+                  </details>
                 )}
               </li>
             ))}

@@ -1,4 +1,4 @@
-// The Projects console (src/components/quotaSim.js): seven press sequences, each with the
+// The Projects console (src/components/quotaSim.js): press sequences, each with the
 // decisions, usage and history it must end on. Plain Node, no dependencies.
 import assert from 'node:assert/strict';
 import { BATCH, HISTORY, LIMIT, decide, describe, initial, retry } from '../../src/components/quotaSim.js';
@@ -8,7 +8,7 @@ const run = (keys) => keys.reduce((s, k) => press[k](s), initial);
 const results = (s) => s.log.map((e) => e.result).reverse();
 
 assert.equal(LIMIT, 3);
-assert.ok(BATCH > LIMIT, 'a batch is bigger than the limit, so it shows all-or-nothing');
+assert.equal(BATCH, 2);
 
 const sequences = [
   ['three sends fill the limit', ['send', 'send', 'send'],
@@ -21,8 +21,14 @@ const sequences = [
     { usage: 1, results: ['ALLOW', 'REPLAY ALLOW', 'REPLAY ALLOW'], tone: 'neutral' }],
   ['a retry after a deny replays the DENY', ['send', 'send', 'send', 'send', 'retry'],
     { usage: 3, results: ['ALLOW', 'ALLOW', 'DENY', 'REPLAY DENY'], tone: 'neutral' }],
-  ['a batch bigger than what is left is denied whole', ['send', 'batch'],
-    { usage: 1, results: ['ALLOW', 'DENY'], tone: 'bad', text: /all-or-nothing/ }],
+  ['batch fits exactly', ['send', 'batch'],
+    { usage: 3, results: ['ALLOW', 'ALLOW'], tone: 'ok' }],
+  ['batch rejected whole with one unit left', ['batch', 'batch'],
+    { usage: 2, results: ['ALLOW', 'DENY'], tone: 'bad', text: /all-or-nothing/ }],
+  ['retrying either batch costs nothing', ['batch', 'retry', 'batch', 'retry'],
+    { usage: 2, results: ['ALLOW', 'REPLAY ALLOW', 'DENY', 'REPLAY DENY'], tone: 'neutral' }],
+  ['a rejected batch leaves room for a single', ['batch', 'batch', 'send'],
+    { usage: 3, results: ['ALLOW', 'DENY', 'ALLOW'], tone: 'ok' }],
   ['reset clears usage and history', ['send', 'batch', 'retry', 'reset'],
     { usage: 0, results: [], tone: 'idle', text: /^Ready/ }],
 ];
