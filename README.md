@@ -2,33 +2,22 @@
 
 **Senior Backend Engineer · Distributed Systems & Platform Infrastructure · Python · AWS**
 
-I build and run the infrastructure behind 200+ KYC APIs. I work at Perfios, where I scale and maintain the core APIs of TotalKYC, an identity-verification platform.
+I make unreliable systems reliable. At Perfios, I own 40+ identity and utility APIs and help build shared Python libraries used across 200+ APIs.
 
 ---
 
 ## What that looks like
 
-- **Cost:** cut third-party vendor spend **55%** across 12 flagship APIs by rebuilding the routing and caching layer.
-- **Reliability:** built a multi-region deployment pipeline in GitLab CI/CD for a platform serving **7M+ daily requests**. Switching regions takes a single configuration change.
-- **Platform:** designed and rolled out **shared-utilities** (secrets access, schema validation, request configuration) across **200+ production APIs**. A fleet-wide change now ships through one pipeline run per stage, instead of stack-by-stack redeploys that could take weeks, and its 3-tier config cache took **40%** of the load off the database.
-- **Egress:** built a shared egress framework for **120+ APIs**. Health checks and automatic cooldowns raised first-attempt success from **60–70% to 90–95%**.
-- **Coordination:** built a Redis-backed session library that lets one worker renew a shared session at a time. Session failures fell **35%**.
-- **Operations:** brought incidents from **12–13 a week to 2–3** with trend-based monitoring.
+- Moved one PAN verification source into a dedicated worker and limited queue growth during slowdowns. Average API latency fell from **2.2s to 1.45s**.
+- Co-designed an egress framework adopted by **120+ APIs**. Over a month, first-attempt success on 30+ measured APIs rose from 60–70% to **90–95%**.
+- Led the migration of **240+ APIs** to Python 3.12 container images in one quarter, stack by stack, with no production rollback.
+- Helped build shared Python libraries used across **200+ APIs**, bringing configuration, request handling and alerts into one place.
 
 ---
 
 ## Tech
 
-Where they show up:
-
-- **Python:** 200+ APIs migrated from 3.9 to 3.12, zero production rollbacks
-- **Redis:** the session-renewal lock; the quota-meter Lua script
-- **Celery + ECS / Fargate:** long-running workers, 3× throughput
-- **AWS Lambda:** concurrent runs that share one session, renewed by one worker at a time
-- **Docker:** workloads containerized for cloud and on-premises
-- **GitLab CI/CD:** the DR switchover pipeline
-
-Also in the toolbox: FastAPI, Node.js, JavaScript, MongoDB, MySQL, RabbitMQ, Amazon SQS, S3, CloudFormation, AWS CloudWatch, Prometheus, Grafana, REST APIs, Microservices, Event-driven architecture, Pytest
+Python · AWS Lambda · Redis · MongoDB · Docker · Celery · FastAPI · GitLab CI/CD
 
 ---
 
@@ -42,4 +31,4 @@ A per-organization, per-feature quota service. A single Redis Lua script validat
 
 ## Elsewhere
 
-[Portfolio](https://arihant416.vercel.app) · [LinkedIn](https://linkedin.com/in/arihant416) · [arihantjain416@gmail.com](mailto:arihantjain416@gmail.com)
+[Portfolio](https://arihant416.vercel.app) · [LinkedIn](https://linkedin.com/in/arihant416)
