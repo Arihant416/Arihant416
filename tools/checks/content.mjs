@@ -5,8 +5,6 @@ import { join } from 'node:path';
 import { workExperience } from '../../src/data/experience.js';
 import { tools } from '../../src/data/skills.js';
 import { testimonials } from '../../src/data/testimonials.js';
-import { SKILL_GROUPS } from '../../src/components/skillGroups.js';
-import { pieceId, roleId } from '../../src/components/pieces.js';
 
 const roles = workExperience.flatMap((employer) => employer.roles);
 const built = roles.flatMap((role) => role.built ?? []);
@@ -19,26 +17,12 @@ assert.equal(pieces.length, 4, 'four shared pieces lead the Perfios role');
 for (const item of pieces) {
   assert.ok(item.point.length <= 150, `${item.name}: one tight line (${item.point.length} chars)`);
   assert.ok(/\*\*.+?\*\*/.test(item.point), `${item.name}: its figure is marked bold`);
+  const words = (item.detail ?? '').split(/\s+/).filter(Boolean).length;
+  assert.ok(words >= 30 && words <= 70, `${item.name}: a detail of 30–70 words (${words})`);
 }
 
-// Skills: four rows; every tool (all 23) sits in exactly one row, so no skill is lost, and each
-// row links to an id the page renders (a shared piece's line or a role).
-assert.equal(SKILL_GROUPS.length, 4, 'four skill rows');
-const grouped = SKILL_GROUPS.flatMap((group) => group.tools);
-assert.deepEqual([...grouped].sort(), tools.map((tool) => tool.name).sort(), 'skill rows hold every tool, once each');
-for (const group of SKILL_GROUPS) {
-  for (const n of group.where.match(/\d[\d,.]*/g) ?? []) {
-    assert.ok(dataText.includes(n), `skill row "${group.label}": link number ${n} is in the data`);
-  }
-}
-const ids = new Set([
-  ...pieces.map((item) => pieceId(item.name)),
-  ...roles.map((role) => roleId(role.title)),
-  'health-aware-routing',
-]);
-for (const group of SKILL_GROUPS) {
-  assert.ok(ids.has(group.href.slice(1)), `skill group "${group.label}" links to a rendered id (${group.href})`);
-}
+// Skills: one line of eight tools (brief v3, Dec 19).
+assert.equal(tools.length, 8, 'eight tools in one line');
 
 // Recommendations: an excerpt, where present, is an exact substring of its verbatim quote.
 for (const item of testimonials) {
@@ -54,6 +38,10 @@ const BANNED = [
   // The fleet is "200+" everywhere (Arihant, Dec 12; Astra P1-02); employers' cities stay off
   // the page (New Delhi as where he is now, in the footer and byline, stays).
   /\b(?:260|245)\s*(?:\*\*)?\s*(?:APIs|containerized)/i, /\b(?:Mumbai|Jaipur)\b/,
+  // Retired by brief v3 (Dec 19).
+  /7M\+/, /5M\+/, /99\.9/, /vendor spend/i, /full lifecycle/i, /3× throughput/, /12[-–]13 a week/,
+  /took \*\*40%/, /RabbitMQ/, /Node\.js/, /MySQL/, /Prometheus/, /Grafana/, /vendor-biller/,
+  /pull requests/i, /200\+ APIs migrated/,
 ];
 const files = [];
 const walk = (dir) => readdirSync(dir).forEach((name) => {
@@ -68,4 +56,4 @@ for (const file of files) {
   for (const pattern of BANNED) assert.ok(!pattern.test(text), `${file} contains a never-publish term (${pattern})`);
 }
 
-console.log(`content checks: ok (${SKILL_GROUPS.length} skill groups, ${testimonials.length} quotes, ${files.length} files scanned)`);
+console.log(`content checks: ok (${tools.length} tools, ${pieces.length} pieces, ${testimonials.length} quotes, ${files.length} files scanned)`);
