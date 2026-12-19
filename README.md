@@ -8,7 +8,7 @@ I make unreliable systems reliable. At Perfios, I own 40+ identity and utility A
 
 ## What that looks like
 
-- Moved one PAN verification source into a dedicated worker and limited queue growth during slowdowns. Average API latency fell from **2.2s to 1.45s**.
+- Gave a flagship API's verification source a dedicated worker and limited queue growth during slowdowns. Average latency fell from **2.2s to 1.45s**.
 - Co-designed an egress framework adopted by **120+ APIs**. Over a month, first-attempt success on 30+ measured APIs rose from 60–70% to **90–95%**.
 - Led the migration of **240+ APIs** to Python 3.12 container images in one quarter, stack by stack, with no production rollback.
 - Helped build shared Python libraries used across **200+ APIs**, bringing configuration, request handling and alerts into one place.

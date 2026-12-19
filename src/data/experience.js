@@ -18,13 +18,14 @@ export const workExperience = [
         date: 'Apr 2024 – Present',
         location: 'Remote',
         promotedFrom: 'Software Engineer I (Oct 2022 – Apr 2024)',
-        // Old anchors from removed items still land on this role.
-        aliases: ['deployment-pipeline', 'session-library', 'role-software-engineer-i'],
-        summary: 'Identity verification APIs for financial institutions on TotalKYC. I own them from design and rollout through production support and tuning.',
+        // Old anchors from removed items still land on this role (#platform was the retired
+        // Selected work section, #health-aware-routing the old egress story).
+        aliases: ['deployment-pipeline', 'session-library', 'role-software-engineer-i', 'platform', 'health-aware-routing'],
+        summary: 'Identity verification APIs for financial institutions on TotalKYC. I own them from design and rollout through production support, and tune them for reliability, latency and verification cost.',
         built: [
           {
             name: 'faster identity checks',
-            point: 'Moved one PAN verification source into a dedicated worker and limited queue growth during slowdowns. Average API latency fell from **2.2s to 1.45s**.',
+            point: "Gave a flagship API's verification source a dedicated worker and limited queue growth during slowdowns. Average latency fell from **2.2s to 1.45s**.",
             detail: "A rate limit wasn't enough. When a login stalled, the worker still looked healthy while its queue kept growing. I started checking queue depth before sending work, rejected stale tasks, and checked when the worker last finished a request before restarting it.",
           },
           {
