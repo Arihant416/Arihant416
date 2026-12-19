@@ -497,6 +497,21 @@
   }
 }
 
+/* Responsive pass (PR 4): tablet portrait, measured 19 Dec 2026. Between the one-column
+   phone layout (40rem and under) and these widths, the cards' text columns ran to about
+   30 characters a line. Each query covers only the measured failing range. */
+
+/* Favourites, 641-823 px: the poster sits above the text instead of beside it. */
+@media (min-width: 40.0625rem) and (max-width: 51.4375rem) {
+  .bw-favourite {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bw-favourite img {
+    width: clamp(4.5rem, 8.6vw, 6.75rem);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bw-spotlight-stage img {
     transition: none;
