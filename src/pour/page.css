@@ -1350,8 +1350,6 @@
 }
 
 .foot-acts .ink-link { font-size: var(--t-body); }
-.foot-reveal { background: none; border: 0; padding: 0; cursor: pointer; }
-#contact-address { overflow-wrap: anywhere; user-select: all; }
 
 /* The one solid thing in the card: the text colour as its fill and the paper as its words, so
    it inverts with the page under the ink, as selected text does (pour.css). Never the accent:

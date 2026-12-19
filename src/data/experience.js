@@ -62,7 +62,7 @@ export const workExperience = [
         promotedFrom: 'Intern (Mar – Aug 2021)',
         org: 'InTimeTec · client RedBuilt (US) · Onsite',
         summary: "Led frontend delivery for a manufacturing application, coordinating API contracts with the .NET team and demonstrating releases to the client.",
-        outcomes: ['Delivered three Angular modules in under two months, then led six more as the team grew to four.'],
+        outcomes: ['Delivered three Angular modules in under two months, then led six more as the team grew to four.', 'Adoption expanded from a handful of on-site users to **about 70 users**.'],
       },
     ],
   },
