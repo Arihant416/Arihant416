@@ -1428,6 +1428,18 @@
 .foot-cta svg { flex: none; }
 /* Still: no blend, so the words take the ground's colour, not the page's paper. */
 .portfolio-home[data-pour='still'] .foot-cta { color: var(--pour-ink); }
+/* Night, live: the ink stops at the footer's top, so the card rests on the dark paper (brief
+   v3, PR 3) and its solid action takes the hero's action colours there: cobalt #8ea4ea with
+   #131416 words. Encoded against the paper like text (shown = |paper - encoded|): #8ea4ea +
+   #131416 = #a1b8ff (blue clamps at 255, so it shows #8ea4e9), and #000 shows the paper.
+   In the last stretch, while the ink crosses the card, it reads #472e1d with light words
+   (tools/checks/contrast.mjs). */
+[data-theme='dark'] .portfolio-home[data-pour='live'] .foot-cta {
+  --cta-fill: #a1b8ff;
+  --cta-words: #000000;
+  background: var(--cta-fill);
+  color: var(--cta-words);
+}
 .foot-cta:active { transform: scale(0.97); }
 
 @media (hover: hover) and (pointer: fine) {
