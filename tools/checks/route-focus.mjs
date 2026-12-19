@@ -161,4 +161,138 @@ const toHeading = heading();
 consumeRouteFocus(toHeading);
 assert.equal(toHeading.focused, 1);
 
+// Unusable origins (Arihant's review of #88). A tiny DOM tree: the header holds the desktop bar
+// link, the menu toggle and the mobile sheet; the footer holds its own link.
+const tree = (tagName, attrs = {}, children = []) => {
+  const el = heading(tagName, attrs);
+  el.id = attrs.id ?? '';
+  el.children = children;
+  el.parentElement = null;
+  el.isConnected = true;
+  el.visible = true;
+  for (const child of children) child.parentElement = el;
+  const matches = (n, sel) => {
+    if (sel === 'header') return n.tagName === 'HEADER';
+    if (sel === '[inert], [hidden], [aria-hidden="true"]') {
+      return 'inert' in n.attrs || 'hidden' in n.attrs || n.attrs['aria-hidden'] === 'true';
+    }
+    if (sel === '[aria-controls][aria-expanded]') return 'aria-controls' in n.attrs && 'aria-expanded' in n.attrs;
+    const m = /^\[aria-controls="(.+)"\]$/.exec(sel);
+    return Boolean(m) && n.attrs['aria-controls'] === m[1];
+  };
+  el.closest = (sel) => {
+    for (let n = el; n; n = n.parentElement) if (matches(n, sel)) return n;
+    return null;
+  };
+  el.querySelector = (sel) => {
+    const walk = (n) => {
+      for (const c of n.children ?? []) {
+        if (matches(c, sel)) return c;
+        const hit = walk(c);
+        if (hit) return hit;
+      }
+      return null;
+    };
+    return walk(el);
+  };
+  el.checkVisibility = () => el.visible;
+  return el;
+};
+
+const build = () => {
+  const barLink = tree('A', { href: '/beyond-work', id: 'nav-beyond-work' });
+  const toggle = tree('BUTTON', { 'aria-controls': 'pd-sheet', 'aria-expanded': 'false' });
+  const sheetLink = tree('A', { href: '/beyond-work', id: 'nav-sheet-beyond-work' });
+  const sheet = tree('DIV', { id: 'pd-sheet', inert: '' }, [sheetLink]);
+  const bar = tree('DIV', {}, [barLink, toggle]);
+  const header = tree('HEADER', {}, [bar, sheet]);
+  const footerLink = tree('A', { href: '/beyond-work', id: 'footer-beyond-work' });
+  const root = tree('DIV', {}, [header, tree('FOOTER', {}, [footerLink])]);
+  const all = [];
+  const collect = (n) => { all.push(n); (n.children ?? []).forEach(collect); };
+  collect(root);
+  globalThis.document = {
+    activeElement: body,
+    querySelector: (sel) => root.querySelector(sel),
+    querySelectorAll: (sel) => (sel === 'a[href]' ? all.filter((n) => 'href' in n.attrs) : []),
+    getElementById: (id) => all.find((n) => n.id === id) ?? null,
+  };
+  return { barLink, toggle, sheetLink, sheet, header, footerLink };
+};
+
+// Mobile: Beyond work opened from the menu, then Back. The page remounts with the menu closed,
+// so the saved sheet link is inert: focus goes to the visible menu toggle, never to BODY.
+{
+  const { sheetLink, toggle } = build();
+  const desc = describeOrigin(sheetLink);
+  assert.deepEqual(desc, { id: 'nav-sheet-beyond-work' }, 'stable ids describe the menu link');
+  const h = heading();
+  requestRouteFocus(desc);
+  consumeRouteFocus(h);
+  assert.equal(sheetLink.focused, 0, 'an inert origin is not focused');
+  assert.equal(toggle.focused, 1, 'a closed mobile menu gives focus to its toggle');
+  assert.equal(h.focused, 0);
+}
+
+// Desktop bar link, then resized to a phone before Back: the bar link is hidden, so focus goes
+// to the menu toggle in the same header.
+{
+  const { barLink, toggle } = build();
+  barLink.visible = false;
+  const h = heading();
+  requestRouteFocus({ id: 'nav-beyond-work' });
+  consumeRouteFocus(h);
+  assert.equal(barLink.focused, 0, 'a hidden origin is not focused');
+  assert.equal(toggle.focused, 1, 'the visible menu toggle takes focus');
+}
+
+// Same cases with no visible toggle (desktop width, or a page without one): the heading.
+{
+  const { sheetLink, toggle } = build();
+  toggle.visible = false;
+  const h = heading();
+  requestRouteFocus(describeOrigin(sheetLink));
+  consumeRouteFocus(h);
+  assert.equal(toggle.focused, 0);
+  assert.equal(h.focused, 1, 'no usable toggle: the heading');
+}
+{
+  const { barLink, toggle } = build();
+  barLink.visible = false;
+  toggle.attrs.hidden = '';
+  const h = heading();
+  requestRouteFocus({ id: 'nav-beyond-work' });
+  consumeRouteFocus(h);
+  assert.equal(h.focused, 1, 'a hidden toggle is skipped too');
+}
+
+// Disconnected or aria-hidden origins also fall back; a usable origin still wins.
+{
+  const { footerLink } = build();
+  footerLink.isConnected = false;
+  const h = heading();
+  requestRouteFocus({ id: 'footer-beyond-work' });
+  consumeRouteFocus(h);
+  assert.equal(footerLink.focused, 0, 'a disconnected origin is not focused');
+  assert.equal(h.focused, 1);
+}
+{
+  const { footerLink } = build();
+  footerLink.parentElement.attrs['aria-hidden'] = 'true';
+  const h = heading();
+  requestRouteFocus({ id: 'footer-beyond-work' });
+  consumeRouteFocus(h);
+  assert.equal(footerLink.focused, 0, 'an aria-hidden origin is not focused');
+  assert.equal(h.focused, 1);
+}
+{
+  const { footerLink, toggle } = build();
+  const h = heading();
+  requestRouteFocus({ id: 'footer-beyond-work' });
+  consumeRouteFocus(h);
+  assert.equal(footerLink.focused, 1, 'a usable origin is focused');
+  assert.equal(toggle.focused, 0);
+  assert.equal(h.focused, 0);
+}
+
 console.log('route focus checks: ok');
