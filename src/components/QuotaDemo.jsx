@@ -24,7 +24,7 @@ export default function QuotaDemo({ flow }) {
       <div className="demo-top">
         <p className="demo-ask">
           Can you charge the same request twice?
-          <span>Send one, then retry the same key.</span>
+          <span>Retry a request, or send two batches to see the limit.</span>
         </p>
         <p className="meter">
           <span className="meter-label">Limit {LIMIT}</span>

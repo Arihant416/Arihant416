@@ -21,8 +21,8 @@
 // level while the ink rises from below the screen to meet it, so the ink is only ever a band
 // at the foot of the screen (at night, where the live ink is light, that matters: no flash).
 //
-// Pace: the drop plays at 1.15x and the handoff at 1.3x (DROP_PACE, HANDOFF_PACE), about
-// 2.0 s in all. Any key, click, wheel or touch still hurries it into the handoff, and
+// Pace: the drop plays at 1.6x and the handoff at 1.65x (DROP_PACE, HANDOFF_PACE), about
+// 1.5 s in all. Any key, click, wheel or touch still hurries it into the handoff, and
 // Escape finishes it at once (hurry(true)).
 //
 // The name flies in Space Grotesk and lands on the header's wordmark, set in the same face: it stays opaque for
@@ -57,10 +57,10 @@ const WAVE_K = 0.7;
 const front = (x, a) => WAVE_K * (9 * Math.sin((TAU * x) / 300 - a) + 3.5 * Math.sin((TAU * x) / 110 + 2 * a + 0.5));
 
 // --- Pace ------------------------------------------------------------------------------
-// Every duration below is written at full speed and scaled here: the drop at 1.15x, the
-// handoff at 1.3x (about 2.0 s end to end). Change these two numbers to retime the whole preloader.
-export const DROP_PACE = 1.15;
-export const HANDOFF_PACE = 1.3;
+// Every duration below is written at full speed and scaled here: the drop at 1.6x, the
+// handoff at 1.65x (about 1.5 s end to end). Change these two numbers to retime the whole preloader.
+export const DROP_PACE = 1.6;
+export const HANDOFF_PACE = 1.65;
 const slow = (ms, pace) => Math.round(ms / pace);
 
 // --- The drop (all times in ms from the moment the letters start) -----------------------

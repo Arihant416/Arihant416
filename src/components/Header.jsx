@@ -13,6 +13,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FiFileText, FiMenu, FiMoon, FiSun, FiX } from 'react-icons/fi';
 import { useTheme } from '../context/ThemeContext';
+import { RESUME } from '../data/contact';
 import AppLink from './AppLink';
 import { usePour } from '../pour/pourStore';
 import '../pour/nav.css';
@@ -214,7 +215,7 @@ export default function Header() {
             {isDark ? <FiSun aria-hidden="true" /> : <FiMoon aria-hidden="true" />}
           </button>
           <a
-            href="https://arihant416.github.io/resume/index.pdf"
+            href={RESUME}
             target="_blank"
             rel="noopener noreferrer"
             className="pd-bead pd-resume"

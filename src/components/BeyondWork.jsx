@@ -37,7 +37,6 @@ function BeyondHeader() {
 
 function RewatchSpotlight({ headingRef }) {
   const [selected, setSelected] = useState(0);
-  const feature = featuredRewatches[selected];
 
   return (
     <section className="bw-hero bw-width" id="top" aria-labelledby="beyond-title">
@@ -63,9 +62,13 @@ function RewatchSpotlight({ headingRef }) {
         </div>
         {/* The note sits right under the chips that change it, at every width. */}
         <div id="rewatch-note" className="bw-spotlight-note" aria-live="polite" aria-atomic="true">
-          <p className="bw-kicker">{feature.signal}</p>
-          <h2>{feature.title}</h2>
-          <p>{feature.note}</p>
+          {featuredRewatches.map((feature, index) => (
+            <div key={feature.title} aria-hidden={index !== selected}>
+              <p className="bw-kicker">{feature.signal}</p>
+              <h2>{feature.title}</h2>
+              <p>{feature.note}</p>
+            </div>
+          ))}
         </div>
         <a className="bw-jump" href="#watchlist">Browse my watchlist <FiArrowDown aria-hidden="true" /></a>
       </div>

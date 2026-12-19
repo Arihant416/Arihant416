@@ -207,7 +207,12 @@
   transform: translate(-50%, -50%) translateX(calc(-1 * var(--bw-poster-fan))) rotate(-10deg) scale(0.81);
 }
 
+/* Share a grid cell so the longest note sets the height at any text size. */
+.bw-spotlight-note > div { grid-area: 1 / 1; }
+.bw-spotlight-note > [aria-hidden="true"] { visibility: hidden; }
 .bw-spotlight-note {
+  display: grid;
+  align-items: start;
   max-width: 34rem;
   min-height: 9.25rem;
   margin-block: 1.1rem 0.35rem;
@@ -307,6 +312,7 @@
 }
 
 .bw-search {
+  cursor: text;
   display: flex;
   width: min(100%, 19rem);
   min-height: 44px;
@@ -325,6 +331,7 @@
 }
 
 .bw-search input {
+  min-height: 44px;
   min-width: 0;
   flex: 1;
   background: transparent;

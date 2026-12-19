@@ -149,7 +149,7 @@ export default function Testimonials() {
               const pos = (index - current + N) % N;
               const front = pos === 0;
               return (
-                <figure
+                <div
                   key={item.name}
                   ref={front ? frontRef : undefined}
                   tabIndex={front ? -1 : undefined}
@@ -177,15 +177,15 @@ export default function Testimonials() {
                       <p>“{item.quote}”</p>
                     </details>
                   )}
-                  <figcaption className="deck-who">
+                  <div className="deck-who">
                     <a href={item.linkedin} target="_blank" rel="noopener noreferrer" draggable="false">
                       {item.name}
                       <FiArrowUpRight aria-hidden="true" />
                     </a>
                     <span>{item.relation}</span>
                     {item.current && <span>{item.current}</span>}
-                  </figcaption>
-                </figure>
+                  </div>
+                </div>
               );
             })}
           </div>

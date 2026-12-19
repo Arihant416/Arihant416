@@ -8,7 +8,7 @@ export const EMAIL_USER = 'arihantjain416';
 export const EMAIL_DOMAIN = 'gmail.com';
 export const EMAIL_SUBJECT = 'Hello Arihant';
 
-export const RESUME = 'https://arihant416.github.io/resume/index.pdf';
+export const RESUME = '/Arihant-Jain-Resume.pdf';
 
 export const SOCIALS = [
   { label: 'LinkedIn', href: 'https://linkedin.com/in/arihant416' },

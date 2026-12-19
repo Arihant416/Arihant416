@@ -1,7 +1,7 @@
 // The quota-meter decision path, as plain state (no React), so tools/checks/quota.mjs can run
 // the same code the console runs. The real engine does this inside one atomic Redis Lua script.
 export const LIMIT = 3;
-export const BATCH = 4;
+export const BATCH = 2;
 export const HISTORY = 4;
 
 // State keeps only the last key, its decision and its cost (requests it asked for).
