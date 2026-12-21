@@ -1,22 +1,12 @@
-// Pour Drop's navigation: Sunset's floating pill (after Liquid Glass #40/#47), in paper.
-// Motion Prompt #245 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#245
-// Motion Prompt #150 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#150
-//
-// - #245 Shrinking header, adapted: one pill as wide as the content, the same in both states, so no
-//   layout property ever animates. At the top of the page it has no plate; past 24 px of scroll
-//   a paper plate settles in under it (opacity and a 0.96 -> 1 scale, 220 ms).
-// - #150 Scrollspy: a cobalt marker under the section you are reading slides there (250 ms),
-//   moved by transform, never by width or left.
-// - The wordmark is the preloader's landing place: during the intro its first word is held
-//   hidden, and the flying name takes its place on the same pixels (src/pour/PourTide.jsx).
-// No refraction, no droplet: the ink is the page's one bold element.
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { FiFileText, FiMenu, FiMoon, FiSun, FiX } from 'react-icons/fi';
+// The header: a thin bar with the name in mono, the sections and the actions. Transparent at
+// the top of the page; past 24 px of scroll it takes the page's ground and a hairline, and an
+// accent line under it shows how far down the page you are. The section you are reading is
+// marked in the accent (aria-current="location").
+import { useEffect, useRef, useState } from 'react';
+import { FiArrowUpRight, FiMenu, FiMoon, FiSun, FiX } from 'react-icons/fi';
 import { useTheme } from '../context/ThemeContext';
 import { RESUME } from '../data/contact';
 import AppLink from './AppLink';
-import { usePour } from '../pour/pourStore';
-import '../pour/nav.css';
 
 const NAV = [
   { label: 'Experience', href: '#experience' },
@@ -25,14 +15,12 @@ const NAV = [
   { label: 'Contact', href: '#contact' },
 ];
 
-// The spy tracks every section, in page order, so the marker never stays on Experience while
-// Skills or Recommendations is on screen; those have no nav entry, so the marker hides there.
+// The spy tracks every section in page order, so the mark never stays on Experience while
+// Stack or Recommendations is on screen; those have no nav entry, so nothing is marked there.
 const SECTIONS = ['experience', 'projects', 'skills', 'recommendations', 'contact'];
 const NAV_HREFS = new Set(NAV.filter(({ isRoute }) => !isRoute).map(({ href }) => href));
-const FLOAT_AT = 24; // px of scroll before the bar gathers into the pill
-// #150: the current item is the last section whose top has passed a line 40 px below the
-// reading area, which starts under the floating pill (8 px gap + 52 px bar).
-const SPY_LINE = 8 + 52 + 40;
+const FLOAT_AT = 24;
+const SPY_LINE = 64 + 40; // 40 px under the bar
 
 // Moves focus to an in-page section's heading from the mobile menu, once it exists.
 // preventScroll keeps the anchor's smooth scroll undisturbed. Route links don't use it: the
@@ -53,8 +41,9 @@ const headingIn = (href) => () => {
   return target.matches('h1, h2') ? target : target.querySelector('h1, h2');
 };
 
-// Section tops are measured when layout changes, never inside the scroll handler.
-function useScrollState() {
+// Section tops are measured when layout changes, never inside the scroll handler. The
+// progress line is written straight to the DOM, so scrolling never re-renders the header.
+function useScrollState(progressRef) {
   const [state, setState] = useState({ floating: false, active: null });
 
   useEffect(() => {
@@ -69,8 +58,10 @@ function useScrollState() {
       tops.forEach((top, index) => {
         if (top <= y + SPY_LINE) active = index;
       });
-      // Short last sections never reach the line: the bottom of the page counts as "there".
-      if (y + window.innerHeight >= docHeight - 2 && tops.length) active = tops.length - 1;
+      const bottom = y + window.innerHeight >= docHeight - 2;
+      if (bottom && tops.length) active = tops.length - 1;
+      const range = Math.max(1, docHeight - window.innerHeight);
+      progressRef.current?.style.setProperty('--p', Math.min(1, y / range).toFixed(4));
       const href = active === null ? null : `#${SECTIONS[active]}`;
       const next = { floating: y > FLOAT_AT, active: NAV_HREFS.has(href) ? href : null };
       setState((previous) => (
@@ -103,45 +94,31 @@ function useScrollState() {
       window.removeEventListener('resize', measure);
       window.cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [progressRef]);
 
   return state;
 }
 
-// #150: the marker sits under the active link. Measured from the links themselves (so it
-// follows font loading) and moved by transform: translateX to the link, scaleX to its width.
-function useMarker(trackRef, activeHref) {
-  const [marker, setMarker] = useState({ x: 0, w: 0, on: false, jump: true });
-
-  useLayoutEffect(() => {
-    const track = trackRef.current;
-    if (!track) return undefined;
-    const place = (jump) => {
-      const link = activeHref ? track.querySelector(`a[href="${activeHref}"]`) : null;
-      setMarker((previous) => {
-        if (!link || !link.offsetWidth) return { ...previous, on: false };
-        const inset = 12; // the marker spans the label, not the link's padding
-        return { x: link.offsetLeft + inset, w: Math.max(8, link.offsetWidth - inset * 2), on: true, jump: jump || !previous.on };
-      });
-    };
-    place(false);
-    const observer = window.ResizeObserver ? new ResizeObserver(() => place(true)) : null;
-    observer?.observe(track);
-    return () => observer?.disconnect();
-  }, [trackRef, activeHref]);
-
-  return marker;
+// Normal or 3D (src/site/view.js): two pressed-state buttons, shown only where 3D is offered.
+function ViewSwitch({ view, onView }) {
+  return (
+    <div className="view-switch" role="group" aria-label="View">
+      {[['normal', 'Normal'], ['3d', '3D']].map(([value, label]) => (
+        <button key={value} type="button" aria-pressed={view === value} onClick={() => onView(value)}>
+          {label}
+        </button>
+      ))}
+    </div>
+  );
 }
 
-export default function Header() {
-  const { floating, active } = useScrollState();
+export default function Header({ view, onView }) {
+  const progressRef = useRef(null);
+  const { floating, active } = useScrollState(progressRef);
   const [menuOpen, setMenuOpen] = useState(false);
   const { isDark, toggleTheme } = useTheme();
-  const { intro, landed } = usePour();
   const headerRef = useRef(null);
-  const trackRef = useRef(null);
   const menuButtonRef = useRef(null);
-  const marker = useMarker(trackRef, active);
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -154,7 +131,7 @@ export default function Header() {
       if (!headerRef.current?.contains(event.target)) setMenuOpen(false);
     };
     // Tabbing (or any focus move) out of the header closes the sheet, so it never covers the
-    // control that now has focus (Astra P2-02).
+    // control that now has focus.
     window.addEventListener('keydown', closeOnEscape);
     document.addEventListener('pointerdown', closeOutside);
     document.addEventListener('focusin', closeOutside);
@@ -170,81 +147,56 @@ export default function Header() {
     window.requestAnimationFrame(focus);
   };
 
-  // While the preloader's name is still on its way here, the wordmark waits: its first word
-  // is the name's landing place, and "Jain" joins it once it has landed.
-  const awaiting = intro !== 'done' && !landed;
-
   return (
-    <header
-      ref={headerRef}
-      className="pd-nav"
-      data-floating={floating || menuOpen ? '' : undefined}
-    >
-      <nav className="pd-bar" aria-label="Primary navigation">
-        <span className="pd-plate" aria-hidden="true" />
+    <header ref={headerRef} className="top-bar" data-floating={floating || menuOpen ? '' : undefined}>
+      <nav className="shell top-nav" aria-label="Primary navigation">
+        <a href="#top" className="brand" aria-label="Arihant Jain, back to top">Arihant Jain</a>
 
-        <a href="#top" className="pd-brand" aria-label="Arihant Jain, back to top" data-awaiting={awaiting ? '' : undefined}>
-          <span className="pd-brand-first">Arihant</span>
-          {' '}
-          <span className="pd-brand-rest">Jain</span>
-        </a>
-
-        <div ref={trackRef} className="pd-links">
-          <span
-            className="pd-marker"
-            aria-hidden="true"
-            data-on={marker.on ? '' : undefined}
-            data-jump={marker.jump ? '' : undefined}
-            style={{ transform: `translateX(${marker.x}px) scaleX(${marker.w / 100})` }}
-          />
+        <div className="top-links">
           {NAV.map(({ label, href, isRoute }) => (
             isRoute ? (
-              <AppLink key={href} id={`nav-${href.slice(1)}`} to={href} className="pd-link pd-link--route">
+              <AppLink key={href} id={`nav-${href.slice(1)}`} to={href} className="top-link">
                 {label}
               </AppLink>
             ) : (
-              <a key={href} href={href} className="pd-link" aria-current={active === href ? 'location' : undefined}>
+              <a key={href} href={href} className="top-link" aria-current={active === href ? 'location' : undefined}>
                 {label}
               </a>
             )
           ))}
         </div>
 
-        <div className="pd-actions">
-          <button type="button" className="pd-bead" onClick={toggleTheme} aria-label="Toggle theme">
+        <div className="top-actions">
+          {onView && <ViewSwitch view={view} onView={onView} />}
+          <a href={RESUME} target="_blank" rel="noopener noreferrer" className="act top-resume">
+            Resume
+            <FiArrowUpRight aria-hidden="true" />
+          </a>
+          <button type="button" className="box-button" onClick={toggleTheme} aria-label="Toggle theme">
             {isDark ? <FiSun aria-hidden="true" /> : <FiMoon aria-hidden="true" />}
           </button>
-          <a
-            href={RESUME}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="pd-bead pd-resume"
-          >
-            <FiFileText aria-hidden="true" />
-            <span>Resume</span>
-          </a>
           <button
             ref={menuButtonRef}
             type="button"
-            className="pd-bead pd-menu-button"
+            className="box-button menu-button"
             onClick={() => setMenuOpen((open) => !open)}
             aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
             aria-expanded={menuOpen}
-            aria-controls="pd-sheet"
+            aria-controls="top-sheet"
           >
             {menuOpen ? <FiX aria-hidden="true" /> : <FiMenu aria-hidden="true" />}
           </button>
         </div>
       </nav>
 
-      <div id="pd-sheet" className="pd-sheet" data-open={menuOpen ? '' : undefined} inert={menuOpen ? undefined : true}>
+      <div id="top-sheet" className="top-sheet" data-open={menuOpen ? '' : undefined} inert={menuOpen ? undefined : true}>
         {NAV.map(({ label, href, isRoute }) => (
           isRoute ? (
             <AppLink
               key={href}
               id={`nav-sheet-${href.slice(1)}`}
               to={href}
-              className="pd-sheet-link pd-sheet-link--route"
+              className="sheet-link"
               onClick={() => setMenuOpen(false)} // the route change focuses the page (src/routeFocus.js)
             >
               {label}
@@ -253,7 +205,7 @@ export default function Header() {
             <a
               key={href}
               href={href}
-              className="pd-sheet-link"
+              className="sheet-link"
               aria-current={active === href ? 'location' : undefined}
               onClick={closeAnd(() => focusHeading(headingIn(href)))}
             >
@@ -261,7 +213,13 @@ export default function Header() {
             </a>
           )
         ))}
+        <a href={RESUME} target="_blank" rel="noopener noreferrer" className="sheet-link">
+          Resume
+          <FiArrowUpRight aria-hidden="true" style={{ marginLeft: '0.4em' }} />
+        </a>
       </div>
+
+      <span ref={progressRef} className="progress" aria-hidden="true" />
     </header>
   );
 }

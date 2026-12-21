@@ -1,77 +1,73 @@
-import { useLayoutEffect, useRef, useState } from 'react';
-import { FiArrowDownRight, FiArrowUpRight } from 'react-icons/fi';
+import { FiArrowDown, FiArrowUpRight } from 'react-icons/fi';
 import { byline, headline, lede, status } from '../data/hero';
-import { pourStore, surfacePassesAt, usePour } from '../pour/pourStore';
-import { riseProps } from '../pour/rise';
+import { workExperience } from '../data/experience';
+import { CONTACT_TITLE } from '../data/contact';
+import { rich } from './text';
 
-// Only after the Pour Drop preloader do the hero's actions rise,
-// a moment before the draining ink clears it (the ink drains top to bottom). The claim,
-// the lede and the byline are painted from the first frame (under the preloader's paper) and
-// arrive with the paper's fade. Without the preloader (a second visit, a deep link, reduced
-// motion) everything is simply there on the first frame.
-const LEAD_MS = 180;
-const KEYS = ['ctas'];
-
-export default function Hero() {
-  const { intro, drain, instant } = usePour();
-  const refs = { ctas: useRef(null) };
-  const [delays, setDelays] = useState(null);
-
-  // The drain started: measure where each item sits and when the surface will pass it.
-  // drain.passAt(y): when the reveal front and the draining surface have both passed y.
-  useLayoutEffect(() => {
-    if (intro !== 'draining' || !drain || delays) return;
-    const next = {};
-    for (const key of KEYS) {
-      const el = refs[key].current;
-      const r = el?.getBoundingClientRect();
-      const passed = drain.passAt && r ? drain.passAt(r.top + Math.min(r.height, 120) * 0.5) : surfacePassesAt(el, drain);
-      const at = Math.max(0, passed - LEAD_MS);
-      next[key] = Math.round(at);
-    }
-    setDelays(next);
-    // refs are stable objects; delays are measured once per drain
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [intro, drain, delays]);
-
-  const rise = (key) => ({ ref: refs[key], ...riseProps({ planned: pourStore.planned, intro, drain, delays, instant }, key) });
-  const r = Object.fromEntries(KEYS.map((key) => [key, rise(key)]));
-
+// The opening: who and what in a mono line, the claim, the lede, the hiring signal and two
+// ways in. No figures here (brief v3, Dec 19): they live with the work they prove.
+function Opening() {
   return (
-    <section id="top" className="hero">
-      <div className="page-shell grid12 opening">
-        {/* Not blended: the live ink always rests below the hero copy (tideEngine liveY), so
-            the one solid action keeps its real cobalt. */}
-        {/* One block (the tide keeps the ink below .hero-copy while it is on screen). The
-            opening shows no figures (brief v3, Dec 19); on desktop the claim keeps its two-thirds
-            column and the right third stays empty. The egress framework is told once, in
-            Experience. */}
-        <div className="hero-copy">
-          {/* The hiring signal: a quiet line that points to the contact card. */}
-          <a className="hero-status" href="#contact">
-            <span className="hero-status-dot" aria-hidden="true" />
-            {status}
-          </a>
+    <>
+      <p className="eyebrow">{`Arihant Jain · ${byline}`}</p>
 
-          {/* No reveal on the headline: it must paint with the first frame (LCP). */}
-          <h1 className="hero-title">{headline}</h1>
+      {/* Painted with the first frame (LCP): no reveal on the claim. */}
+      <h1 className="hero-title">{headline}</h1>
 
-          <p className="hero-lede">{lede}</p>
+      <p className="hero-lede">{lede}</p>
 
-          {/* The name is in the header (the wordmark), so the byline starts with the role. */}
-          <p className="hero-byline">{byline}</p>
+      {/* The hiring signal: a quiet line that points to the contact section. */}
+      <a className="hero-status" href="#contact">
+        <span className="hero-status-dot" aria-hidden="true" />
+        {status}
+      </a>
 
-          <p ref={r.ctas.ref} className={`hero-actions ${r.ctas.className}`} style={r.ctas.style}>
-            <a href="#experience" className="act act--primary">
-              See experience
-              <FiArrowDownRight aria-hidden="true" />
-            </a>
-            <a href="https://github.com/Arihant416" target="_blank" rel="noopener noreferrer" className="ink-link">
-              GitHub
-              <FiArrowUpRight aria-hidden="true" />
-            </a>
-          </p>
+      <p className="hero-actions">
+        <a href="#experience" className="act">
+          See experience
+          <FiArrowDown aria-hidden="true" />
+        </a>
+        <a href="https://github.com/Arihant416" target="_blank" rel="noopener noreferrer" className="mono-link">
+          GitHub
+          <FiArrowUpRight aria-hidden="true" />
+        </a>
+      </p>
+    </>
+  );
+}
+
+// In the 3D view the opening is the first scene of a scroll story (src/site/scene): the words
+// give way to the mesh, and three captions follow the acts. The captions repeat lines that are
+// read in full further down, so screen readers skip them.
+const perfios = workExperience[0].roles[0].built;
+const piece = (name) => perfios.find((item) => item.name === name);
+const CAPTIONS = [
+  { range: '0.15,0.4', label: piece('shared egress framework').how, text: piece('shared egress framework').point },
+  { range: '0.47,0.7', label: piece('migration in stages').how, text: piece('migration in stages').point },
+  { range: '0.8,0.985', label: status, text: CONTACT_TITLE },
+];
+
+export default function Hero({ view }) {
+  if (view !== '3d') {
+    return (
+      <section id="top" className="hero">
+        <div className="shell"><Opening /></div>
+      </section>
+    );
+  }
+  return (
+    <section id="top" className="hero hero--story">
+      <div className="story-stage">
+        <div className="shell story-opening" data-act="-1,0.1"><Opening /></div>
+        <div className="shell story-captions" aria-hidden="true">
+          {CAPTIONS.map(({ range, label, text }) => (
+            <div key={range} className="story-cap" data-act={range}>
+              <p className="eyebrow">{label}</p>
+              <p className="story-cap-text">{rich(text)}</p>
+            </div>
+          ))}
         </div>
+        <p className="scroll-hint" aria-hidden="true" data-act="-1,0.04">Scroll</p>
       </div>
     </section>
   );

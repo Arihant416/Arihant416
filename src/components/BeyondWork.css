@@ -1,9 +1,9 @@
 .bw-page {
-  /* Pour Drop's palette: warm white by day, graphite by night, cobalt only where you can act
-     (--bw-highlight), quiet labels and rules in the text tones (--bw-mark). */
-  --bw-base: #131416;
-  --bw-top: #18191c;
-  --bw-nav-bg: #131416;
+  /* The site's palette (src/index.css): plain black by night, plain white by day, the blue
+     accent only where you can act (--bw-highlight), quiet labels and rules in the text tones. */
+  --bw-base: var(--bg);
+  --bw-top: var(--bg);
+  --bw-nav-bg: var(--bg);
   --bw-highlight: var(--accent);
   --bw-mark: var(--muted);
   --bw-rule: #ffffff14;
@@ -14,10 +14,7 @@
 }
 
 [data-theme='light'] .bw-page {
-  --bw-base: #f8f7f4;
-  --bw-top: #fbfaf8;
-  --bw-nav-bg: #f8f7f4;
-  --bw-rule: #36251c24;
+  --bw-rule: #0d111724;
   --bw-panel: #ffffff5c;
 }
 

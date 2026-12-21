@@ -92,10 +92,10 @@ export const fallbackBody = (path) => `<div class="nojs">${(BODIES[path] ?? home
 // Night by default, as the app; day when the system asks for it (no script sets data-theme).
 // Selectors are .nojs-scoped so nothing here touches the app.
 export const FALLBACK_STYLE = `<style>
-@media (prefers-color-scheme: light) { html:not([data-theme]) { --bg: #f8f7f4; --text: #181819; --dim: #3b3b3c; --muted: #565657; --line: #dddcd7; --accent: #2b4cc0; } }
+@media (prefers-color-scheme: light) { html:not([data-theme]) { --bg: #ffffff; --text: #0d1117; --dim: #2f363d; --muted: #59636e; --line: #d8dee4; --accent: #0a5fcc; } }
 html:not([data-theme]) body { background: var(--bg); color: var(--text); }
 .nojs { box-sizing: border-box; width: min(100%, 76rem); margin: 0 auto; padding: clamp(1.5rem, 5vw, 4rem) clamp(1.25rem, 5vw, 3rem) 4rem; font: 1rem/1.6 var(--font-sans); color: var(--dim); }
-.nojs h1, .nojs h2, .nojs h3, .nojs h4 { font-family: var(--font-serif); color: var(--text); font-weight: 500; line-height: 1.2; margin: 2.5rem 0 .5rem; }
+.nojs h1, .nojs h2, .nojs h3, .nojs h4 { font-family: var(--font-sans); color: var(--text); font-weight: 500; line-height: 1.2; margin: 2.5rem 0 .5rem; }
 .nojs h1 { font-size: clamp(1.75rem, 1.336rem + 1.768vw, 2.75rem); max-width: 24ch; margin-top: 1rem; }
 .nojs h2 { font-size: 1.5rem; border-top: 1px solid var(--line); padding-top: 2rem; margin-top: 3.5rem; }
 .nojs h3 { font-size: 1.15rem; margin-top: 1.5rem; }
@@ -103,7 +103,7 @@ html:not([data-theme]) body { background: var(--bg); color: var(--text); }
 .nojs p, .nojs blockquote { margin: .35rem 0; max-width: 68ch; }
 .nojs a { color: var(--accent); }
 .nojs strong, .nojs dt { color: var(--text); font-weight: 600; }
-.nojs-name { font-family: 'Space Grotesk', var(--font-sans); font-weight: 500; font-size: 1.25rem; color: var(--text); margin: 0; }
+.nojs-name { font-family: var(--font-code); font-weight: 500; font-size: .875rem; letter-spacing: .16em; text-transform: uppercase; color: var(--text); margin: 0; }
 .nojs-name a { color: inherit; text-decoration: none; }
 .nojs-note, .nojs-meta { font-size: .875rem; color: var(--muted); }
 .nojs-lede { font-size: 1.125rem; }

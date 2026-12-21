@@ -8,21 +8,25 @@ import Projects from './components/Projects';
 import Skills from './components/Skills';
 import Testimonials from './components/Testimonials';
 import Footer from './components/Footer';
-import PourTide from './pour/PourTide';
-import FocusRing from './pour/FocusRing';
 import { hashTarget } from './lib/hashTarget';
 import { installReveal, reveal } from './lib/reveal';
 import { applyHead, routeFor } from './routes';
 import { consumeRouteFocus, requestRouteFocusFor } from './routeFocus';
-import './pour/page.css';
+import { useReveal } from './site/useReveal';
+import { useView } from './site/view';
+import './site/site.css';
 
 const BeyondWork = lazy(() => import('./components/BeyondWork'));
+const Scene3D = lazy(() => import('./site/scene/Scene3D'));
 
 const getPathname = () => window.location.pathname.replace(/\/(index\.html)?$/, '') || '/';
 
 export default function App() {
   const [pathname, setPathname] = useState(getPathname);
   const currentPath = useRef(pathname);
+  const homeRef = useRef(null);
+  const { view, setView, offered } = useView();
+  useReveal(homeRef, pathname);
 
   // A deep link (/#projects) is resolved after the page has rendered: the browser's own
   // fragment scroll runs before React has put the target in the document. hashTarget treats a
@@ -82,20 +86,19 @@ export default function App() {
           <BeyondWork />
         </Suspense>
       ) : (
-        <div className="portfolio-home">
-          <PourTide />
+        <div ref={homeRef} className="portfolio-home" data-view={view}>
+          {view === '3d' && <Suspense fallback={null}><Scene3D /></Suspense>}
           <a className="skip-link" href="#main">Skip to main content</a>
-          <Header />
+          <Header view={view} onView={offered ? setView : null} />
           <main id="main" tabIndex={-1}>
-            <Hero />
-            {/* Order is the same at every width; see src/pour/page.css for the grid. */}
-            <section id="experience"><Experience /></section>
-            <section id="projects"><Projects /></section>
-            <section id="skills"><Skills /></section>
-            <section id="recommendations"><Testimonials /></section>
+            <Hero view={view} />
+            {/* Numbered sections, one column (src/site/site.css). */}
+            <section id="experience" className="block"><Experience /></section>
+            <section id="projects" className="block"><Projects /></section>
+            <section id="skills" className="block"><Skills /></section>
+            <section id="recommendations" className="block"><Testimonials /></section>
           </main>
           <Footer />
-          <FocusRing />
         </div>
       )}
     </ThemeProvider>

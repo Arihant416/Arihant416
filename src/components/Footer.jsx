@@ -13,7 +13,7 @@ const delhiTime = () => new Intl.DateTimeFormat('en-IN', {
 }).format(new Date());
 
 // India's flag, drawn (a flag emoji shows as the letters "IN" on Windows). Decorative: the
-// words beside it say where. Its colours come from page.css, encoded for the ink like text.
+// words beside it say where. Its colours come from src/site/site.css.
 function IndiaFlag() {
   return (
     <svg className="foot-flag" viewBox="0 0 30 20" width="21" height="14" aria-hidden="true" focusable="false">
@@ -71,70 +71,68 @@ export default function Footer() {
   const { copied, openMail } = useMailAction();
 
   return (
-    <footer className="site-footer" id="contact">
-      <div className="ink foot">
-        <div className="page-shell grid12">
-          {/* Option A (the Ledger), Arihant's pick, Dec 12: the ask, one line, then the act. */}
-          <div className="foot-head">
-            <h2 className="foot-title">{CONTACT_TITLE}</h2>
-            <p className="foot-dek">{CONTACT_DEK}</p>
-            <p className="foot-acts">
-              <button type="button" className="foot-cta" onClick={openMail}>
-                <FiMail aria-hidden="true" />
-                Drop an email
-              </button>
-              <a className="ink-link" href={RESUME} target="_blank" rel="noopener noreferrer">
-                Resume
-                <FiArrowUpRight aria-hidden="true" />
-              </a>
-              {/* Always in the page, so screen readers hear the note when its text appears. */}
-              {/* The note's words are always laid out (only their opacity changes), so showing
-                  it never moves the card; screen readers hear it from the status line inside. */}
-              <span className="foot-copied" data-on={copied || undefined}>
-                <span aria-hidden="true">Address copied</span>
-                <span className="sr-only" role="status" aria-live="polite">{copied ? 'Address copied' : ''}</span>
-              </span>
+    <footer className="site-footer block" id="contact">
+      <div className="shell">
+        {/* Option A (the Ledger), Arihant's pick, Dec 12: the ask, one line, then the act. */}
+        <div className="foot-head reveal">
+          <p className="eyebrow">05 · Contact</p>
+          <h2 className="block-title foot-title">{CONTACT_TITLE}</h2>
+          <p className="block-dek foot-dek">{CONTACT_DEK}</p>
+          <p className="foot-acts">
+            <button type="button" className="act foot-cta" onClick={openMail}>
+              <FiMail aria-hidden="true" />
+              Drop an email
+            </button>
+            <a className="mono-link" href={RESUME} target="_blank" rel="noopener noreferrer">
+              Resume
+              <FiArrowUpRight aria-hidden="true" />
+            </a>
+            {/* Always laid out (only its opacity changes), so showing it never moves the row;
+                screen readers hear it from the status line inside. */}
+            <span className="foot-copied" data-on={copied || undefined}>
+              <span aria-hidden="true">Address copied</span>
+              <span className="sr-only" role="status" aria-live="polite">{copied ? 'Address copied' : ''}</span>
+            </span>
+          </p>
+        </div>
+
+        <div className="foot-cols">
+          <nav className="foot-col foot-elsewhere" aria-labelledby="foot-elsewhere">
+            <h3 id="foot-elsewhere" className="meta">Elsewhere</h3>
+            <ul className="socials">
+              {SOCIALS.map(({ label, href }) => (
+                <li key={label}>
+                  <a className={`social social--${label.toLowerCase()}`} href={href} target="_blank" rel="noopener noreferrer">
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className="foot-col foot-off">
+            <h3 className="meta">Off the clock</h3>
+            <p>
+              {OFF_THE_CLOCK}{' '}
+              <AppLink id="footer-beyond-work" to="/beyond-work" className="mono-link">
+                Beyond work
+                <FiArrowRight aria-hidden="true" />
+              </AppLink>
             </p>
           </div>
+        </div>
 
-          <div className="foot-cols">
-            <nav className="foot-col foot-elsewhere" aria-labelledby="foot-elsewhere">
-              <h3 id="foot-elsewhere" className="foot-label">Elsewhere</h3>
-              <ul className="socials">
-                {SOCIALS.map(({ label, href }) => (
-                  <li key={label}>
-                    <a className={`social social--${label.toLowerCase()}`} href={href} target="_blank" rel="noopener noreferrer">
-                      {label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-            <div className="foot-col foot-off">
-              <h3 className="foot-label">Off the clock</h3>
-              <p>
-                {OFF_THE_CLOCK}{' '}
-                <AppLink id="footer-beyond-work" to="/beyond-work" className="ink-link">
-                  Beyond work
-                  <FiArrowRight aria-hidden="true" />
-                </AppLink>
-              </p>
-            </div>
-          </div>
-
-          {/* The location rides with the name. On one line where it fits, after a quiet "|";
-              where it would wrap, it takes its own line under the name and the "|" goes. */}
-          <div className="foot-legal">
-            <p className="foot-sign">
-              <span>&copy; {new Date().getFullYear()} Arihant Jain</span>
-              <span className="foot-bar" aria-hidden="true">|</span>
-              <span className="foot-where">
-                <IndiaFlag />
-                {PLACE} · it's {time}
-              </span>
-            </p>
-            <a href="#top">Back to top <FiArrowUp aria-hidden="true" /></a>
-          </div>
+        {/* The location rides with the name: on one line where it fits, after a quiet "|";
+            where it would wrap, on its own line under the name. */}
+        <div className="foot-legal meta">
+          <p className="foot-sign">
+            <span>&copy; {new Date().getFullYear()} Arihant Jain</span>
+            <span className="foot-bar" aria-hidden="true">|</span>
+            <span className="foot-where">
+              <IndiaFlag />
+              {PLACE} · it's {time}
+            </span>
+          </p>
+          <a href="#top" className="mono-link">Back to top <FiArrowUp aria-hidden="true" /></a>
         </div>
       </div>
     </footer>
