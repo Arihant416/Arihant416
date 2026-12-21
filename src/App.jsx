@@ -91,7 +91,7 @@ export default function App() {
           <a className="skip-link" href="#main">Skip to main content</a>
           <Header view={view} onView={offered ? setView : null} />
           <main id="main" tabIndex={-1}>
-            <Hero view={view} />
+            <Hero />
             {/* Numbered sections, one column (src/site/site.css). */}
             <section id="experience" className="block"><Experience /></section>
             <section id="projects" className="block"><Projects /></section>

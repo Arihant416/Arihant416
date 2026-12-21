@@ -3,65 +3,56 @@
 @tailwind utilities;
 
 /* ==========================================================================
-   Type and palette (Dec 21 redesign): a plain black night and a plain white day, cool greys,
-   one blue accent for what you can act on. Geist for reading, Geist Mono for labels.
+   Type and palette (Dec 21 redesign): an operations console. Night is a warm near-black with
+   bone text; day is bone paper with ink. One phosphor-lime accent for what you can act on and
+   what is healthy; signal orange only for what fails. Bricolage Grotesque for headings,
+   Instrument Sans for reading, JetBrains Mono for labels, dates and figures.
    ========================================================================== */
 
+/* Self-hosted faces (public/fonts, OFL; FONTS.txt says where they come from). */
 @font-face {
-  font-family: 'Geist';
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 500 760;
+  font-display: swap;
+  src: url('/fonts/bricolage-grotesque-latin-wght.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Instrument Sans';
   font-style: normal;
   font-weight: 400 650;
   font-display: swap;
-  src: url('/fonts/geist-latin-wght.woff2') format('woff2');
+  src: url('/fonts/instrument-sans-latin-wght.woff2') format('woff2');
 }
 
 @font-face {
-  font-family: 'Geist Mono';
+  font-family: 'JetBrains Mono';
   font-style: normal;
-  font-weight: 400 600;
+  font-weight: 400 700;
   font-display: swap;
-  src: url('/fonts/geist-mono-latin-wght.woff2') format('woff2');
-}
-
-/* Metric-matched fallbacks: the swap to the web font moves nothing. size-adjust is the
-   ratio of the English-weighted average lowercase advance (web font / local font);
-   ascent and descent are the web font's, divided by that ratio. */
-@font-face {
-  font-family: 'Geist Fallback';
-  src: local('Arial'), local('Liberation Sans'), local('Helvetica Neue');
-  size-adjust: 105.86%;
-  ascent-override: 94.94%;
-  descent-override: 27.87%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: 'Geist Mono Fallback';
-  src: local('Courier New'), local('Liberation Mono');
-  size-adjust: 100%;
-  ascent-override: 100.5%;
-  descent-override: 29.5%;
-  line-gap-override: 0%;
+  src: url('/fonts/jetbrains-mono-latin-wght.woff2') format('woff2');
 }
 
 :root,
 [data-theme='dark'] {
-  /* Night: true black, cool greys. */
-  --bg: #000000;
-  --surface: #0a0c0f;
-  --surface2: #14171c;
-  --line: #262b33;
-  --text: #e6edf3;
-  --dim: #b8c1cc;
-  --muted: #8b949e;
-  --accent: #6cb6ff;
-  --on-accent: #000000;
-  /* Status colours: the quota console and the hiring dot. */
-  --ok: #4ac26b;
-  --bad: #ff7b72;
-  --font-sans: 'Geist', 'Geist Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-code: 'Geist Mono', 'Geist Mono Fallback', ui-monospace, 'SFMono-Regular', Menlo, monospace;
-  --font-display: var(--font-sans);
+  /* Night: warm near-black, bone text. */
+  --bg: #0b0c0a;
+  --surface: #121410;
+  --surface2: #1a1d17;
+  --line: #2b2f26;
+  --text: #eeede2;
+  --dim: #c4c3b5;
+  --muted: #919083;
+  --accent: #c8f25c;
+  --on-accent: #0b0c0a;
+  /* Status: lime is healthy (the accent), signal orange is failing. */
+  --ok: #c8f25c;
+  --bad: #ff7a45;
+  --font-sans: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-code: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --font-head: 'Bricolage Grotesque', 'Instrument Sans', system-ui, sans-serif;
+  --font-display: var(--font-head);
 
   /* Legacy names still read by Beyond Work and older rules */
   --bg-card: var(--surface);
@@ -79,18 +70,18 @@
 }
 
 [data-theme='light'] {
-  /* Day: plain white, cool greys. */
-  --bg: #ffffff;
-  --surface: #f6f8fa;
-  --surface2: #eef1f4;
-  --line: #d8dee4;
-  --text: #0d1117;
-  --dim: #2f363d;
-  --muted: #59636e;
-  --accent: #0a5fcc;
-  --on-accent: #ffffff;
-  --ok: #17702f;
-  --bad: #cf222e;
+  /* Day: bone paper, ink text. */
+  --bg: #f2f0e6;
+  --surface: #faf9f2;
+  --surface2: #e9e6d8;
+  --line: #d4d0bf;
+  --text: #15160f;
+  --dim: #34362b;
+  --muted: #5d5e51;
+  --accent: #46610a;
+  --on-accent: #f7f6ee;
+  --ok: #46610a;
+  --bad: #b43f0d;
 }
 
 /* Soft tints follow whichever palette is active. */

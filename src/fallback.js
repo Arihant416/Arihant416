@@ -92,10 +92,10 @@ export const fallbackBody = (path) => `<div class="nojs">${(BODIES[path] ?? home
 // Night by default, as the app; day when the system asks for it (no script sets data-theme).
 // Selectors are .nojs-scoped so nothing here touches the app.
 export const FALLBACK_STYLE = `<style>
-@media (prefers-color-scheme: light) { html:not([data-theme]) { --bg: #ffffff; --text: #0d1117; --dim: #2f363d; --muted: #59636e; --line: #d8dee4; --accent: #0a5fcc; } }
+@media (prefers-color-scheme: light) { html:not([data-theme]) { --bg: #f2f0e6; --text: #15160f; --dim: #34362b; --muted: #5d5e51; --line: #d4d0bf; --accent: #46610a; } }
 html:not([data-theme]) body { background: var(--bg); color: var(--text); }
 .nojs { box-sizing: border-box; width: min(100%, 76rem); margin: 0 auto; padding: clamp(1.5rem, 5vw, 4rem) clamp(1.25rem, 5vw, 3rem) 4rem; font: 1rem/1.6 var(--font-sans); color: var(--dim); }
-.nojs h1, .nojs h2, .nojs h3, .nojs h4 { font-family: var(--font-sans); color: var(--text); font-weight: 500; line-height: 1.2; margin: 2.5rem 0 .5rem; }
+.nojs h1, .nojs h2, .nojs h3, .nojs h4 { font-family: var(--font-head); color: var(--text); font-weight: 500; line-height: 1.2; margin: 2.5rem 0 .5rem; }
 .nojs h1 { font-size: clamp(1.75rem, 1.336rem + 1.768vw, 2.75rem); max-width: 24ch; margin-top: 1rem; }
 .nojs h2 { font-size: 1.5rem; border-top: 1px solid var(--line); padding-top: 2rem; margin-top: 3.5rem; }
 .nojs h3 { font-size: 1.15rem; margin-top: 1.5rem; }
@@ -115,7 +115,7 @@ html:not([data-theme]) body { background: var(--bg); color: var(--text); }
 .nojs-facts dt { font-size: 1.5rem; }
 .nojs dd { margin: 0; }
 .nojs blockquote { margin-left: 0; }
-.nojs code { font-family: 'Geist Mono', ui-monospace, monospace; font-size: .92em; }
+.nojs code { font-family: var(--font-code); font-size: .92em; }
 </style>`;
 
 // index.html's body holds <noscript id="nojs">; only that one is replaced, so writing a second

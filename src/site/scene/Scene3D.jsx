@@ -1,9 +1,13 @@
 import { useEffect, useRef } from 'react';
-import { createScene, drawFrame } from './engine';
+import { STATION_COUNT, createScene, drawFrame, guideAt } from './engine';
 
-// The 3D view's backdrop: one fixed canvas behind the page. The page's scroll position drives
-// the story (engine.js) and the opening's words and captions (Hero.jsx); the pointer leans the camera a little; time adds idle motion. It only
-// draws while the tab is visible, and re-reads the palette when the theme changes.
+// The 3D view's backdrop: one fixed canvas behind the whole page. Each section has a station
+// (engine.js); the reading line's place among the sections sets where the camera is, the guide
+// leads it there, the pointer leans it a little, and time adds idle motion. It draws only while
+// the tab is visible and re-reads the palette when the theme changes.
+const SECTIONS = ['top', 'experience', 'projects', 'skills', 'recommendations', 'contact'];
+const TRAVEL = 0.32; // the share of each section, at its end, spent moving to the next station
+
 const readColors = () => {
   const cs = getComputedStyle(document.documentElement);
   const get = (name) => cs.getPropertyValue(name).trim();
@@ -22,58 +26,59 @@ export default function Scene3D() {
     if (!ctx) return undefined;
     const scene = createScene();
     let colors = readColors();
-    let W = 0; let H = 0; let frame = 0;
+    let W = 0; let H = 0; let frame = 0; let tops = [];
     const look = [0, 0]; const aim = [0, 0];
+    const trail = [];
     const start = performance.now();
 
+    const measure = () => {
+      const y = window.scrollY;
+      tops = SECTIONS.map((id) => { const el = document.getElementById(id); return el ? el.getBoundingClientRect().top + y : Infinity; });
+      tops.push(document.documentElement.scrollHeight);
+    };
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, W < 700 ? 1.5 : 2);
       W = window.innerWidth; H = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, W < 700 ? 1.5 : 2);
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      measure();
     };
-    // The story runs while its section (#top) scrolls past; after it the stage stays, dimmed,
-    // behind the rest of the page.
-    const story = document.getElementById('top');
-    const acts = story ? [...story.querySelectorAll('[data-act]')].map((el) => ({ el, range: el.dataset.act.split(',').map(Number) })) : [];
-    let past = null;
-    const progress = () => {
-      if (!story) return 1;
-      const r = story.getBoundingClientRect();
-      const span = r.height - window.innerHeight;
-      return span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 1;
-    };
-    // Each act's words fade in and out around its range; hidden ones take no clicks or focus.
-    const showActs = (p) => {
-      for (const { el, range: [a, b] } of acts) {
-        const fade = 0.04;
-        const o = Math.min(1, Math.max(0, Math.min((p - a) / fade, (b - p) / fade)));
-        el.style.opacity = o.toFixed(3);
-        el.style.transform = `translateY(${((1 - o) * (p < a ? 16 : -16)).toFixed(1)}px)`;
-        el.style.visibility = o < 0.02 ? 'hidden' : 'visible';
+    // Where the reading line (40% down the screen) sits among the sections, in stations.
+    const stationAt = () => {
+      const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      if (atBottom) return STATION_COUNT - 1;
+      const y = window.scrollY + window.innerHeight * 0.4;
+      for (let i = 0; i < SECTIONS.length; i += 1) {
+        if (y < tops[i + 1]) {
+          const f = Math.max(0, (y - tops[i]) / Math.max(1, tops[i + 1] - tops[i]));
+          return Math.min(STATION_COUNT - 1, i + Math.max(0, (f - (1 - TRAVEL)) / TRAVEL));
+        }
       }
+      return STATION_COUNT - 1;
     };
     const tick = (now) => {
-      look[0] += (aim[0] - look[0]) * 0.06; look[1] += (aim[1] - look[1]) * 0.06;
-      const p = progress();
-      showActs(p);
-      const done = p >= 1 && story && story.getBoundingClientRect().bottom < window.innerHeight * 0.6;
-      if (done !== past) { past = done; canvas.style.opacity = done ? '0.45' : '1'; }
-      drawFrame(ctx, scene, { W, H, p, t: (now - start) / 1000, colors, look });
+      const t = (now - start) / 1000;
+      look[0] += (aim[0] - look[0]) * 0.05; look[1] += (aim[1] - look[1]) * 0.05;
+      const s = stationAt();
+      trail.unshift(guideAt(s, t, false));
+      if (trail.length > 16) trail.pop();
+      drawFrame(ctx, scene, { W, H, s, t, colors, look, trail });
       frame = requestAnimationFrame(tick);
     };
     const run = () => { cancelAnimationFrame(frame); if (!document.hidden) frame = requestAnimationFrame(tick); };
     const onPointer = (e) => { if (e.pointerType === 'mouse') { aim[0] = (e.clientX / W) * 2 - 1; aim[1] = (e.clientY / H) * 2 - 1; } };
     const themeWatch = new MutationObserver(() => { colors = readColors(); });
+    const layoutWatch = window.ResizeObserver ? new ResizeObserver(measure) : null;
 
-    resize(); showActs(progress()); run();
+    resize(); run();
+    layoutWatch?.observe(document.body);
     window.addEventListener('resize', resize);
     window.addEventListener('pointermove', onPointer, { passive: true });
     document.addEventListener('visibilitychange', run);
     themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     return () => {
       cancelAnimationFrame(frame);
-      acts.forEach(({ el }) => { el.style.opacity = ''; el.style.transform = ''; el.style.visibility = ''; });
+      layoutWatch?.disconnect();
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onPointer);
       document.removeEventListener('visibilitychange', run);
@@ -82,7 +87,7 @@ export default function Scene3D() {
   }, []);
 
   return (
-    <div className="scene" role="img" aria-label="A mesh of service nodes lights up as you scroll: a few links fail, drop out and come back while requests keep moving. The camera then flies through the mesh to a stage where a block figure of Arihant stands beside a server rack.">
+    <div className="scene" aria-hidden="true">
       <canvas ref={canvasRef} />
     </div>
   );
