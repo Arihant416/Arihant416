@@ -3,19 +3,9 @@
 @tailwind utilities;
 
 /* ==========================================================================
-   Pour Drop: type and palette (design notes: PR body, "Palette" and "Type").
-   A warm white day paper, neutral graphite everywhere else, one cobalt accent for what you can
-   act on and what changed. The ink (src/pour/pour.css) is the other theme's paper.
+   Type and palette (Dec 21 redesign): a plain black night and a plain white day, cool greys,
+   one blue accent for what you can act on. Geist for reading, Geist Mono for labels.
    ========================================================================== */
-
-/* --- Self-hosted faces (public/fonts, OFL; FONTS.txt says where they come from) ----- */
-@font-face {
-  font-family: 'Fraunces';
-  font-style: normal;
-  font-weight: 350 560;
-  font-display: swap;
-  src: url('/fonts/fraunces-latin-opsz-wght.woff2') format('woff2');
-}
 
 @font-face {
   font-family: 'Geist';
@@ -33,15 +23,6 @@
   src: url('/fonts/geist-mono-latin-wght.woff2') format('woff2');
 }
 
-/* The preloader's and the header wordmark's face: Space Grotesk, 5.8 KB, letters and space only. */
-@font-face {
-  font-family: 'Space Grotesk';
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: block; /* the letters wait for it anyway (PourTide.jsx font gate) */
-  src: url('/fonts/space-grotesk-wordmark-wght.woff2') format('woff2');
-}
-
 /* Metric-matched fallbacks: the swap to the web font moves nothing. size-adjust is the
    ratio of the English-weighted average lowercase advance (web font / local font);
    ascent and descent are the web font's, divided by that ratio. */
@@ -51,24 +32,6 @@
   size-adjust: 105.86%;
   ascent-override: 94.94%;
   descent-override: 27.87%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: 'Fraunces Fallback';
-  src: local('Georgia'), local('Gelasio');
-  size-adjust: 105.49%;
-  ascent-override: 92.71%;
-  descent-override: 24.17%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: 'Fraunces Fallback TNR';
-  src: local('Times New Roman'), local('Liberation Serif');
-  size-adjust: 116.08%;
-  ascent-override: 84.25%;
-  descent-override: 21.97%;
   line-gap-override: 0%;
 }
 
@@ -83,30 +46,22 @@
 
 :root,
 [data-theme='dark'] {
-  /* Night: graphite paper, soft off-white text. No brown in any dark value. */
-  --bg: #131416;
-  --surface: #1b1c1f;
-  --surface2: #232428;
-  --line: #303236;
-  --text: #ece9e3;
-  --dim: #cfcdc9;
-  --muted: #a3a2a0;
-  --accent: #8ea4ea;
-  --on-accent: #131416;
-  /* Status colours: the quota console only. */
-  --ok: #6fcfb8;
-  --bad: #f08f74;
-  --shadow: 0 20px 44px -28px rgba(0, 0, 0, 0.7);
-  --plate-edge: #34363b;
-
-  --font-serif: 'Fraunces', 'Fraunces Fallback', 'Fraunces Fallback TNR', Georgia, serif;
+  /* Night: true black, cool greys. */
+  --bg: #000000;
+  --surface: #0a0c0f;
+  --surface2: #14171c;
+  --line: #262b33;
+  --text: #e6edf3;
+  --dim: #b8c1cc;
+  --muted: #8b949e;
+  --accent: #6cb6ff;
+  --on-accent: #000000;
+  /* Status colours: the quota console and the hiring dot. */
+  --ok: #4ac26b;
+  --bad: #ff7b72;
   --font-sans: 'Geist', 'Geist Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-code: 'Geist Mono', 'Geist Mono Fallback', ui-monospace, 'SFMono-Regular', Menlo, monospace;
-  --font-display: var(--font-serif);
-  --font-preloader: 'Space Grotesk', 'Geist Fallback', system-ui, sans-serif;
-  /* The header wordmark's face. Swap this one line to change it (a new face also needs its
-     @font-face above and a preload in index.html). */
-  --font-wordmark: var(--font-preloader);
+  --font-display: var(--font-sans);
 
   /* Legacy names still read by Beyond Work and older rules */
   --bg-card: var(--surface);
@@ -124,20 +79,18 @@
 }
 
 [data-theme='light'] {
-  /* Day: a warm white paper (the one warm surface), neutral graphite text and greys. */
-  --bg: #f8f7f4;
-  --surface: #fdfcfa;
-  --surface2: #efeeea;
-  --line: #dddcd7;
-  --text: #181819;
-  --dim: #3b3b3c;
-  --muted: #565657;
-  --accent: #2b4cc0;
-  --on-accent: #f8f7f4;
-  --ok: #0b6656;
-  --bad: #a8402a;
-  --shadow: 0 1px 0 rgba(20, 22, 26, 0.04), 0 20px 44px -28px rgba(20, 22, 26, 0.3);
-  --plate-edge: #dddcd7;
+  /* Day: plain white, cool greys. */
+  --bg: #ffffff;
+  --surface: #f6f8fa;
+  --surface2: #eef1f4;
+  --line: #d8dee4;
+  --text: #0d1117;
+  --dim: #2f363d;
+  --muted: #59636e;
+  --accent: #0a5fcc;
+  --on-accent: #ffffff;
+  --ok: #17702f;
+  --bad: #cf222e;
 }
 
 /* Soft tints follow whichever palette is active. */
@@ -150,7 +103,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 88px;
+  scroll-padding-top: 80px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -183,7 +136,7 @@ body {
   overflow-x: clip;
 }
 
-:root.theme-crossfade :is(body, .pd-nav *) {
+:root.theme-crossfade :is(body, .top-bar *) {
   transition: none;
 }
 

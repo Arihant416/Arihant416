@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FiArrowLeft, FiArrowRight, FiArrowUpRight } from 'react-icons/fi';
 import { testimonials } from '../data/testimonials';
+import SectionHead from '../site/SectionHead';
 
 const LINKEDIN_RECOMMENDATIONS = 'https://www.linkedin.com/in/arihant416/details/recommendations/';
 const N = testimonials.length;
@@ -16,7 +17,7 @@ const cut = ({ quote, excerpt }) => {
 // Two close type steps, chosen by how much of the card a quote fills at the base size, not by
 // its character count: a quote much taller than the others (over 1.35 x the median) is set one
 // step down, so it doesn't make every card tall. The rest share the base size, and the slack
-// in a card is split above and below the quote (page.css), so no card looks half empty. Sizes
+// in a card is split above and below the quote (src/site/site.css), so no card looks half empty. Sizes
 // follow the card's width (container query units). Measured on layout and on resize only, so
 // browsing never changes the deck's height.
 const DENSE_AT = 1.35;
@@ -123,19 +124,15 @@ export default function Testimonials() {
   };
 
   return (
-    <div className="section recs">
-      <div className="page-shell grid12">
-        <header className="ink sec-head">
-          <h2 className="sec-title">Recommendations</h2>
-          <p className="sec-dek">
-            From people I've built with, in their own words.{' '}
-            <a className="ink-link sec-link" href={LINKEDIN_RECOMMENDATIONS} target="_blank" rel="noopener noreferrer">
-              All on LinkedIn
-              <FiArrowUpRight aria-hidden="true" />
-            </a>
-          </p>
-        </header>
+    <div className="shell recs">
+      <SectionHead n="04" label="Recommendations" title="From people I've built with, in their own words.">
+        <a className="mono-link" href={LINKEDIN_RECOMMENDATIONS} target="_blank" rel="noopener noreferrer">
+          All on LinkedIn
+          <FiArrowUpRight aria-hidden="true" />
+        </a>
+      </SectionHead>
 
+      <div className="recs-body reveal">
         <section className="deck" aria-roledescription="carousel" aria-label="Recommendations from colleagues" onKeyDown={onKeyDown}>
           <div
             ref={stageRef}
@@ -190,8 +187,7 @@ export default function Testimonials() {
             })}
           </div>
 
-          {/* The controls sit on a plate: nothing there blends, so they keep the real cobalt. */}
-          <div className="plate deck-controls">
+          <div className="deck-controls">
             <button type="button" className="deck-button" onClick={() => go(-1)} aria-label="Previous recommendation">
               <FiArrowLeft aria-hidden="true" />
             </button>
