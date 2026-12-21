@@ -18,6 +18,8 @@ import { useDepth } from './site/depth';
 import './site/site.css';
 
 const BeyondWork = lazy(() => import('./components/BeyondWork'));
+// 3D mode's scene loads only in 3D mode (src/site/scene).
+const Scene3D = lazy(() => import('./site/scene/Scene3D'));
 
 const getPathname = () => window.location.pathname.replace(/\/(index\.html)?$/, '') || '/';
 
@@ -88,8 +90,10 @@ export default function App() {
         </Suspense>
       ) : (
         <div ref={homeRef} className="portfolio-home" data-view={view}>
-          {/* 3D mode's background: CSS only, hidden in Normal mode (src/site/site.css). */}
-          <div className="stage" aria-hidden="true"><i className="stage-glow stage-glow--a" /><i className="stage-glow stage-glow--b" /><i className="stage-floor" /></div>
+          {/* 3D mode's background: two soft lights (CSS) and the scene, a world with one
+              station per section that scrolls with the page. Neither exists in Normal mode. */}
+          {view === '3d' && <div className="stage" aria-hidden="true"><i className="stage-glow stage-glow--a" /><i className="stage-glow stage-glow--b" /></div>}
+          {view === '3d' && <Suspense fallback={null}><Scene3D /></Suspense>}
           <a className="skip-link" href="#main">Skip to main content</a>
           <Header view={view} onView={setView} />
           <main id="main" tabIndex={-1}>

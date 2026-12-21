@@ -1508,26 +1508,12 @@
   transition: opacity 400ms ease;
 }
 
-.portfolio-home[data-view='3d'] .stage { opacity: 1; }
+.portfolio-home[data-view='3d'] .stage { opacity: 1; animation: fade-in 500ms ease both; }
+
+@keyframes fade-in { from { opacity: 0; } }
 .portfolio-home > :is(main, footer) { position: relative; z-index: 1; }
 
-/* A floor of faint lines falling away, and two soft lights that follow the pointer a little. */
-.stage-floor {
-  position: absolute;
-  bottom: -30%;
-  left: -50%;
-  width: 200%;
-  height: 90%;
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--line) 70%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--line) 70%, transparent) 1px, transparent 1px);
-  background-size: 64px 64px;
-  -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 75%);
-  mask-image: linear-gradient(to top, #000 10%, transparent 75%);
-  transform: perspective(700px) rotateX(64deg) translate3d(calc(var(--px, 0) * -24px), 0, 0);
-  transform-origin: 50% 100%;
-}
-
+/* Two soft lights that drift a little with the pointer. */
 .stage-glow {
   position: absolute;
   width: 60vmax;
@@ -1584,3 +1570,52 @@
 /* The recommendation deck keeps its own card positions; in 3D its front card is lifted. */
 .portfolio-home[data-view='3d'] .deck-card[data-pos='0'] { box-shadow: var(--shadow-2); }
 .portfolio-home[data-view='3d'] .deck-card[data-pos='1'] { box-shadow: var(--shadow-1); }
+
+/* --- 3D mode: the scene ---------------------------------------------------------------------
+   One canvas behind the page (src/site/scene). Cards turn slightly translucent so the world
+   reads behind them; the opening's frame is clear, so its mesh shows whole. */
+.scene {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  animation: fade-in 700ms ease both;
+}
+
+.scene canvas { display: block; width: 100%; height: 100%; }
+
+.portfolio-home[data-view='3d'] .card:not(.hero-frame) { background: color-mix(in srgb, var(--surface) 88%, transparent); }
+.portfolio-home[data-view='3d'] .point { background: color-mix(in srgb, var(--bg) 80%, transparent); }
+.portfolio-home[data-view='3d'] .hero-frame { background: transparent; box-shadow: none; }
+.portfolio-home[data-view='3d'] .hero-art { visibility: hidden; }
+/* On phones the words sit over the mesh: a veil keeps them crisp. */
+@media (max-width: 999px) {
+  .portfolio-home[data-view='3d'] .hero-frame { background: color-mix(in srgb, var(--bg) 55%, transparent); }
+}
+
+/* Touch screens have no pointer to tilt toward: in 3D mode the cards swing up out of depth as
+   they scroll into view instead (where the browser supports scroll-driven animation). */
+@supports (animation-timeline: view()) {
+  @media (hover: none), (pointer: coarse) {
+    .portfolio-home[data-view='3d'] .depth:not(.hero-frame) {
+      animation: swing-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 28%;
+      transform-origin: 50% 100%;
+    }
+  }
+}
+
+@keyframes swing-in {
+  from { opacity: 0.2; transform: perspective(900px) rotateX(24deg) translateY(40px) scale(0.94); }
+  to { opacity: 1; transform: perspective(900px) rotateX(0deg) translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-home[data-view='3d'] .depth { animation: none !important; }
+  .scene, .portfolio-home[data-view='3d'] .stage { animation: none; }
+}
+
+@media (forced-colors: active) {
+  .scene { display: none; }
+}
