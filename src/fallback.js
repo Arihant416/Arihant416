@@ -92,7 +92,7 @@ export const fallbackBody = (path) => `<div class="nojs">${(BODIES[path] ?? home
 // Night by default, as the app; day when the system asks for it (no script sets data-theme).
 // Selectors are .nojs-scoped so nothing here touches the app.
 export const FALLBACK_STYLE = `<style>
-@media (prefers-color-scheme: light) { html:not([data-theme]) { --bg: #f2f0e6; --text: #15160f; --dim: #34362b; --muted: #5d5e51; --line: #d4d0bf; --accent: #46610a; } }
+@media (prefers-color-scheme: light) { html:not([data-theme]) { --bg: #f6f6f4; --text: #121316; --dim: #34373d; --muted: #5b6069; --line: #e1e1dc; --accent: #2a4fd1; } }
 html:not([data-theme]) body { background: var(--bg); color: var(--text); }
 .nojs { box-sizing: border-box; width: min(100%, 76rem); margin: 0 auto; padding: clamp(1.5rem, 5vw, 4rem) clamp(1.25rem, 5vw, 3rem) 4rem; font: 1rem/1.6 var(--font-sans); color: var(--dim); }
 .nojs h1, .nojs h2, .nojs h3, .nojs h4 { font-family: var(--font-head); color: var(--text); font-weight: 500; line-height: 1.2; margin: 2.5rem 0 .5rem; }

@@ -1,18 +1,18 @@
 import { useEffect, useState } from 'react';
-import { motionOk } from './motion';
 
-// Normal or 3D. 3D is the default wherever motion is welcome; the choice is remembered. Under
-// reduced motion, forced colours, Save-Data or a low-end device the page stays normal and the
-// switch is not offered.
+// Normal or 3D, independent of the theme. The choice is remembered. Without one, 3D is the
+// default, except where the visitor asks for reduced motion (or forced colours), where it is
+// Normal. Switching changes no layout, only depth, so the page keeps its place.
 const KEY = 'view';
 
-export const can3d = () => motionOk() && typeof document !== 'undefined' && !!document.createElement('canvas').getContext;
+const prefersCalm = () => typeof window !== 'undefined' && !!window.matchMedia
+  && window.matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)').matches;
 
 const initial = () => {
-  if (!can3d()) return 'normal';
   let saved = null;
   try { saved = localStorage.getItem(KEY); } catch { /* storage blocked */ }
-  return saved === 'normal' || saved === '3d' ? saved : '3d';
+  if (saved === 'normal' || saved === '3d') return saved;
+  return prefersCalm() ? 'normal' : '3d';
 };
 
 export function useView() {
@@ -20,5 +20,5 @@ export function useView() {
   useEffect(() => {
     try { localStorage.setItem(KEY, view); } catch { /* storage blocked */ }
   }, [view]);
-  return { view, setView, offered: can3d() };
+  return { view, setView };
 }

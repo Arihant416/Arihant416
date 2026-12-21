@@ -1,5 +1,5 @@
 // Contrast (plain Node, no dependencies). Every text colour the site draws must read at 4.5:1 or
-// better on the grounds it sits on, in both themes: the page, its panels (the quota console, the
+// better on the grounds it sits on, in both themes and both modes (Normal and 3D): the page, its panels (the quota console, the
 // recommendation cards) and the accent's own fill. The palette lives in src/index.css; the
 // footer's network names (their brand colours, Arihant's decision of Dec 12) in
 // src/site/site.css, each stop checked against the page.
@@ -42,9 +42,23 @@ for (const [theme, { palette, brand }] of Object.entries(THEMES)) {
   pair('--on-accent on --accent', c('--on-accent'), c('--accent'));
   for (const [name, stops, solid] of NETS) {
     const colours = [...list(brand[stops]), ...(solid ? [hex(brand[solid])] : [])];
-    const worst = Math.min(...colours.map((col) => ratio(col, c('--bg'))));
+    // The names sit on a card (--surface) over the page (--bg); both grounds are checked.
+    const worst = Math.min(...colours.flatMap((col) => [ratio(col, c('--bg')), ratio(col, c('--surface'))]));
     rows.push([theme, name, worst]);
-    assert.ok(worst >= MIN, `${theme}: ${name}'s weakest colour is ${worst.toFixed(2)}:1 on the page, under ${MIN}`);
+    assert.ok(worst >= MIN, `${theme}: ${name}'s weakest colour is ${worst.toFixed(2)}:1 on its ground, under ${MIN}`);
+  }
+}
+
+// 3D mode lays a faint accent light (12%) behind the page's words: every text colour must still
+// pass where the light is strongest. Both modes share the palette, so this covers all four
+// theme x mode combinations.
+for (const [theme, { palette }] of Object.entries(THEMES)) {
+  const bg = hex(palette['--bg']); const accent = hex(palette['--accent']);
+  const lit = bg.map((v, i) => Math.round(v * 0.88 + accent[i] * 0.12));
+  for (const ink of ['--text', '--dim', '--muted', '--accent']) {
+    const r = ratio(hex(palette[ink]), lit);
+    rows.push([`${theme} 3D`, `${ink} on the lit page`, r]);
+    assert.ok(r >= MIN, `${theme} 3D: ${ink} on the lit page ${show(lit)} is ${r.toFixed(2)}:1, under ${MIN}`);
   }
 }
 

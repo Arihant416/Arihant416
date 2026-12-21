@@ -14,10 +14,10 @@ import { applyHead, routeFor } from './routes';
 import { consumeRouteFocus, requestRouteFocusFor } from './routeFocus';
 import { useReveal } from './site/useReveal';
 import { useView } from './site/view';
+import { useDepth } from './site/depth';
 import './site/site.css';
 
 const BeyondWork = lazy(() => import('./components/BeyondWork'));
-const Scene3D = lazy(() => import('./site/scene/Scene3D'));
 
 const getPathname = () => window.location.pathname.replace(/\/(index\.html)?$/, '') || '/';
 
@@ -25,8 +25,9 @@ export default function App() {
   const [pathname, setPathname] = useState(getPathname);
   const currentPath = useRef(pathname);
   const homeRef = useRef(null);
-  const { view, setView, offered } = useView();
+  const { view, setView } = useView();
   useReveal(homeRef, pathname);
+  useDepth(homeRef, view === '3d' && pathname !== '/beyond-work');
 
   // A deep link (/#projects) is resolved after the page has rendered: the browser's own
   // fragment scroll runs before React has put the target in the document. hashTarget treats a
@@ -87,9 +88,10 @@ export default function App() {
         </Suspense>
       ) : (
         <div ref={homeRef} className="portfolio-home" data-view={view}>
-          {view === '3d' && <Suspense fallback={null}><Scene3D /></Suspense>}
+          {/* 3D mode's background: CSS only, hidden in Normal mode (src/site/site.css). */}
+          <div className="stage" aria-hidden="true"><i className="stage-glow stage-glow--a" /><i className="stage-glow stage-glow--b" /><i className="stage-floor" /></div>
           <a className="skip-link" href="#main">Skip to main content</a>
-          <Header view={view} onView={offered ? setView : null} />
+          <Header view={view} onView={setView} />
           <main id="main" tabIndex={-1}>
             <Hero />
             {/* Numbered sections, one column (src/site/site.css). */}

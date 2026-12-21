@@ -99,10 +99,10 @@ function useScrollState(progressRef) {
   return state;
 }
 
-// Normal or 3D (src/site/view.js): two pressed-state buttons, shown only where 3D is offered.
+// Normal or 3D (src/site/view.js): two pressed-state buttons. Independent of the theme.
 function ViewSwitch({ view, onView }) {
   return (
-    <div className="view-switch" role="group" aria-label="View">
+    <div className="seg" role="group" aria-label="View">
       {[['normal', 'Normal'], ['3d', '3D']].map(([value, label]) => (
         <button key={value} type="button" aria-pressed={view === value} onClick={() => onView(value)}>
           {label}
@@ -167,13 +167,14 @@ export default function Header({ view, onView }) {
         </div>
 
         <div className="top-actions">
-          {onView && <ViewSwitch view={view} onView={onView} />}
-          <a href={RESUME} target="_blank" rel="noopener noreferrer" className="act top-resume">
+          <a href={RESUME} target="_blank" rel="noopener noreferrer" className="act act--ghost top-resume">
             Resume
             <FiArrowUpRight aria-hidden="true" />
           </a>
-          <button type="button" className="box-button" onClick={toggleTheme} aria-label="Toggle theme">
-            {isDark ? <FiSun aria-hidden="true" /> : <FiMoon aria-hidden="true" />}
+          {onView && <ViewSwitch view={view} onView={onView} />}
+          {/* Light / dark: a switch whose checked state is the dark theme. */}
+          <button type="button" role="switch" aria-checked={isDark} className="theme-switch" onClick={toggleTheme} aria-label="Toggle theme">
+            <span className="track"><span className="thumb">{isDark ? <FiMoon aria-hidden="true" /> : <FiSun aria-hidden="true" />}</span></span>
           </button>
           <button
             ref={menuButtonRef}

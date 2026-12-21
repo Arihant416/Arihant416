@@ -74,8 +74,7 @@ export default function Footer() {
     <footer className="site-footer block" id="contact">
       <div className="shell">
         {/* Option A (the Ledger), Arihant's pick, Dec 12: the ask, one line, then the act. */}
-        <div className="foot-head reveal">
-          <p className="eyebrow">05 · Contact</p>
+        <div className="card foot-head depth reveal">
           <h2 className="block-title foot-title">{CONTACT_TITLE}</h2>
           <p className="block-dek foot-dek">{CONTACT_DEK}</p>
           <p className="foot-acts">
@@ -96,8 +95,8 @@ export default function Footer() {
           </p>
         </div>
 
-        <div className="foot-cols">
-          <nav className="foot-col foot-elsewhere" aria-labelledby="foot-elsewhere">
+        <div className="foot-cols reveal">
+          <nav className="card foot-col foot-elsewhere depth" aria-labelledby="foot-elsewhere">
             <h3 id="foot-elsewhere" className="meta">Elsewhere</h3>
             <ul className="socials">
               {SOCIALS.map(({ label, href }) => (
@@ -109,7 +108,7 @@ export default function Footer() {
               ))}
             </ul>
           </nav>
-          <div className="foot-col foot-off">
+          <div className="card foot-col foot-off depth">
             <h3 className="meta">Off the clock</h3>
             <p>
               {OFF_THE_CLOCK}{' '}

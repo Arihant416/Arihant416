@@ -125,7 +125,9 @@ export default function Testimonials() {
 
   return (
     <div className="shell recs">
-      <SectionHead n="04" label="Recommendations" title="From people I've built with, in their own words.">
+      <div className="sec">
+      <SectionHead title="Recommendations">
+        From people I've built with, in their own words.{' '}
         <a className="mono-link" href={LINKEDIN_RECOMMENDATIONS} target="_blank" rel="noopener noreferrer">
           All on LinkedIn
           <FiArrowUpRight aria-hidden="true" />
@@ -150,7 +152,7 @@ export default function Testimonials() {
                   key={item.name}
                   ref={front ? frontRef : undefined}
                   tabIndex={front ? -1 : undefined}
-                  className={`plate deck-card ${dense.has(index) ? 'is-dense' : ''}`}
+                  className={`card plate deck-card ${dense.has(index) ? 'is-dense' : ''}`}
                   data-pos={pos === N - 1 ? 'gone' : Math.min(pos, 3)}
                   role="group"
                   aria-roledescription="slide"
@@ -201,6 +203,7 @@ export default function Testimonials() {
           </div>
           <p className="sr-only" aria-live="polite">{announce}</p>
         </section>
+      </div>
       </div>
     </div>
   );
