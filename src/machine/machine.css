@@ -1,0 +1,192 @@
+/* The opening, Prototype A (src/machine). The page keeps its paper and ink tokens; the opening
+   adds a sculpture behind the words, the headline faces and a whisper of film grain. */
+
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/instrument-sans-latin-wght.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/instrument-serif-latin-italic.woff2') format('woff2');
+}
+
+.mh {
+  position: relative;
+  display: flex;
+  min-height: max(100svh, 640px);
+  align-items: center;
+  padding: 6.5rem 0 4rem;
+  isolation: isolate;
+}
+
+/* The sculpture's stage: fixed behind the page while the opening is in view, faded out by the
+   time Experience's words arrive (MachineHero.jsx). */
+.mh-stage {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  animation: mh-in 700ms ease both;
+}
+
+.mh-stage canvas { display: block; }
+
+@keyframes mh-in { from { opacity: 0; } }
+
+/* Where a drag turns the sculpture: over it, never over the words. */
+.mh-grab {
+  position: absolute;
+  z-index: 1;
+  top: 12%;
+  right: 0;
+  bottom: 8%;
+  width: 46%;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.mh-grab[data-dragging] { cursor: grabbing; }
+
+.mh-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.05;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+
+[data-theme='dark'] .mh-grain { mix-blend-mode: screen; opacity: 0.04; }
+
+.mh-frame {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  pointer-events: none;
+}
+
+.mh-copy {
+  max-width: 40rem;
+  pointer-events: auto;
+}
+
+@media (min-width: 1000px) {
+  .mh-copy { width: 55%; max-width: 46rem; }
+}
+
+.mh-title {
+  margin: 0;
+  color: var(--text);
+  font-family: 'Instrument Sans', var(--font-sans);
+  font-size: clamp(3rem, 7.2vw, 7.6rem);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+}
+
+.mh-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em; /* room for descenders inside the mask */
+}
+
+.mh-line > span { display: inline-block; }
+
+.mh-line--em em {
+  color: var(--accent);
+  font-family: 'Instrument Serif', var(--font-serif);
+  font-size: 1.08em;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.mh-lede {
+  max-width: 40ch;
+  margin: 1.75rem 0 0;
+  color: var(--dim);
+  font-size: clamp(1.08rem, 1.3vw, 1.3rem);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.mh-byline {
+  margin: 0.9rem 0 0;
+  color: var(--muted);
+  font-family: var(--font-code);
+  font-size: 0.82rem;
+  letter-spacing: 0.01em;
+}
+
+.mh .hero-actions { margin-top: 2rem; }
+
+/* The still picture: the same sculpture, rendered once per theme. */
+.mh-still {
+  position: absolute;
+  top: 50%;
+  right: max(2vw, 16px);
+  width: min(50vw, 820px);
+  transform: translateY(-46%);
+}
+
+.mh-still-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.mh-still-img--dark,
+[data-theme='dark'] .mh-still-img--light { display: none; }
+[data-theme='dark'] .mh-still-img--dark { display: block; }
+
+.mh-still[data-motion='on'] { animation: mh-float 7s ease-in-out infinite alternate; }
+
+@keyframes mh-float {
+  from { transform: translateY(-46%); }
+  to { transform: translateY(-48.5%); }
+}
+
+/* Phones and tablets: the words first, the sculpture under them. */
+@media (max-width: 999px) {
+  .mh {
+    align-items: flex-start;
+    min-height: max(100svh, 720px);
+    padding-top: 6rem;
+  }
+
+  .mh-grab {
+    top: auto;
+    width: 100%;
+    height: 38%;
+  }
+
+  .mh-still {
+    top: auto;
+    right: 50%;
+    bottom: -2svh;
+    width: min(118vw, 720px);
+    transform: translateX(50%);
+  }
+
+  .mh-still[data-motion='on'] { animation: none; }
+}
+
+@media (max-width: 480px) {
+  .mh-title { font-size: clamp(2.6rem, 12.5vw, 3.6rem); }
+}
+
+@media (forced-colors: active) {
+  .mh-stage, .mh-grain { display: none; }
+  .mh-line--em em { color: LinkText; }
+}
+
+/* Experience's heading slides in from the right as the machine moves aside: it must never
+   widen the page while it is still off to the side. */
+.portfolio-home #experience { overflow-x: clip; }

@@ -2,7 +2,8 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ThemeProvider } from './context/ThemeContext';
 
 import Header from './components/Header';
-import Hero from './components/Hero';
+// Prototype A: the kinetic machine opening replaces the text-led hero (src/components/Hero.jsx).
+import MachineHero from './machine/MachineHero';
 import Experience from './components/Experience';
 import Projects from './components/Projects';
 import Skills from './components/Skills';
@@ -87,7 +88,7 @@ export default function App() {
           <a className="skip-link" href="#main">Skip to main content</a>
           <Header />
           <main id="main" tabIndex={-1}>
-            <Hero />
+            <MachineHero />
             {/* Order is the same at every width; see src/pour/page.css for the grid. */}
             <section id="experience"><Experience /></section>
             <section id="projects"><Projects /></section>

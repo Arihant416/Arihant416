@@ -8,5 +8,10 @@ space-grotesk-wordmark-wght.woff2  Space Grotesk, the preloader and the header w
                                    @fontsource-variable/space-grotesk 5.3.1 (space-grotesk-latin-wght-normal.woff2),
                                    glyphs limited to A-Z, a-z and space (fontTools.subset, kern kept), wght limited to 400-600
 
+instrument-sans-latin-wght.woff2  Instrument Sans, the opening's headline: latin subset from
+                                  @fontsource-variable/instrument-sans 5.3.1 (instrument-sans-latin-wght-normal.woff2), unchanged
+instrument-serif-latin-italic.woff2  Instrument Serif Italic, the headline's one emphasised word: latin subset from
+                                     @fontsource/instrument-serif 5.3.1 (instrument-serif-latin-400-italic.woff2), unchanged
+
 Axis ranges were limited with fontTools.varLib.instancer (instantiateVariableFont with axis ranges).
 None of these families declares a Reserved Font Name.

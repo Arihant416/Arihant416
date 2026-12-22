@@ -15,9 +15,13 @@ const media = (query) => typeof window !== 'undefined' && window.matchMedia?.(qu
 export const limitedDevice = () =>
   navigator.deviceMemory <= 3 || navigator.hardwareConcurrency === 1;
 
+// Prototype A: the opening's kinetic machine (src/machine) is the page's motion, with its own
+// entrance, so the tide and its preloader rest: the page shows its still ink.
+export const TIDE_RESTS = true;
+
 // The live tide needs motion allowed, a real canvas and a device that isn't struggling.
 export function tideAllowed() {
-  if (typeof window === 'undefined') return false;
+  if (typeof window === 'undefined' || TIDE_RESTS) return false;
   if (media('(prefers-reduced-motion: reduce)') || media('(forced-colors: active)')) return false;
   if (navigator.connection?.saveData || limitedDevice() || !window.ResizeObserver) return false;
   return typeof CanvasRenderingContext2D !== 'undefined' && 'roundRect' in CanvasRenderingContext2D.prototype;
