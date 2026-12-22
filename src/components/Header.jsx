@@ -133,7 +133,7 @@ function useMarker(trackRef, activeHref) {
   return marker;
 }
 
-export default function Header() {
+export default function Header({ view = 'normal', onView }) {
   const { floating, active } = useScrollState();
   const [menuOpen, setMenuOpen] = useState(false);
   const { isDark, toggleTheme } = useTheme();
@@ -211,6 +211,18 @@ export default function Header() {
         </div>
 
         <div className="pd-actions">
+          {onView && (
+            <button
+              type="button"
+              className="pd-bead pd-view"
+              aria-pressed={view === '3d'}
+              aria-label="3D view"
+              title={view === '3d' ? 'Back to the normal view' : 'Switch to the 3D view'}
+              onClick={() => onView(view === '3d' ? 'normal' : '3d')}
+            >
+              <span aria-hidden="true">3D</span>
+            </button>
+          )}
           <button type="button" className="pd-bead" onClick={toggleTheme} aria-label="Toggle theme">
             {isDark ? <FiSun aria-hidden="true" /> : <FiMoon aria-hidden="true" />}
           </button>

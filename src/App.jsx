@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ThemeProvider } from './context/ThemeContext';
 
 import Header from './components/Header';
@@ -14,15 +14,35 @@ import { hashTarget } from './lib/hashTarget';
 import { installReveal, reveal } from './lib/reveal';
 import { applyHead, routeFor } from './routes';
 import { consumeRouteFocus, requestRouteFocusFor } from './routeFocus';
+import { useView } from './world/view';
+import { pourStore } from './pour/pourStore';
 import './pour/page.css';
+// The 3D site's styles ship with the page (2.6 kB) so its first frame is styled; every rule is
+// scoped to .world.
+import './world/world.css';
 
 const BeyondWork = lazy(() => import('./components/BeyondWork'));
+// The 3D site (src/world): its own page, scene and motion, loaded only when 3D is chosen.
+const World = lazy(() => import('./world/World'));
 
 const getPathname = () => window.location.pathname.replace(/\/(index\.html)?$/, '') || '/';
 
 export default function App() {
   const [pathname, setPathname] = useState(getPathname);
   const currentPath = useRef(pathname);
+  const [view, setView] = useView();
+  const inWorld = view === '3d' && pathname === '/';
+
+  // The 3D site has no preloader: the header's wordmark must not wait for one.
+  useLayoutEffect(() => {
+    if (inWorld && pourStore.get().intro !== 'done') pourStore.set({ intro: 'done', landed: true, instant: true });
+  }, [inWorld]);
+
+  const chooseView = (next) => {
+    if (next === view) return;
+    window.scrollTo(0, 0);
+    setView(next);
+  };
 
   // A deep link (/#projects) is resolved after the page has rendered: the browser's own
   // fragment scroll runs before React has put the target in the document. hashTarget treats a
@@ -81,11 +101,19 @@ export default function App() {
         <Suspense fallback={<div className="bw-route-loading" aria-label="Loading beyond work" />}>
           <BeyondWork />
         </Suspense>
+      ) : inWorld ? (
+        <>
+          <a className="skip-link" href="#main">Skip to main content</a>
+          <Header view={view} onView={chooseView} />
+          <Suspense fallback={<div className="world-loading" aria-label="Loading the 3D view" />}>
+            <World />
+          </Suspense>
+        </>
       ) : (
         <div className="portfolio-home">
           <PourTide />
           <a className="skip-link" href="#main">Skip to main content</a>
-          <Header />
+          <Header view={view} onView={chooseView} />
           <main id="main" tabIndex={-1}>
             <Hero />
             {/* Order is the same at every width; see src/pour/page.css for the grid. */}

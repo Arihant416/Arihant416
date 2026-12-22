@@ -382,3 +382,17 @@
     display: none;
   }
 }
+
+/* The Normal / 3D switch: one bead, pressed in 3D (src/world). */
+.pd-view {
+  font-family: var(--font-code);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.pd-view[aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--text);
+  color: var(--bg);
+}

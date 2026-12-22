@@ -14,7 +14,7 @@ const delhiTime = () => new Intl.DateTimeFormat('en-IN', {
 
 // India's flag, drawn (a flag emoji shows as the letters "IN" on Windows). Decorative: the
 // words beside it say where. Its colours come from page.css, encoded for the ink like text.
-function IndiaFlag() {
+export function IndiaFlag() {
   return (
     <svg className="foot-flag" viewBox="0 0 30 20" width="21" height="14" aria-hidden="true" focusable="false">
       <rect className="flag-w" width="30" height="20" />
@@ -26,7 +26,7 @@ function IndiaFlag() {
   );
 }
 
-function useDelhiTime() {
+export function useDelhiTime() {
   const [time, setTime] = useState(delhiTime);
   useEffect(() => {
     const id = window.setInterval(() => setTime(delhiTime()), 30_000);
@@ -43,7 +43,7 @@ const mailAddress = () => `${EMAIL_USER}@${EMAIL_DOMAIN}`;
 
 const COPIED_MS = 2000;
 
-function useMailAction() {
+export function useMailAction() {
   const [copied, setCopied] = useState(false);
   const timer = useRef(0);
   const mounted = useRef(true);
