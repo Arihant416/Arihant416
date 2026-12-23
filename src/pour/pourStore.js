@@ -15,8 +15,12 @@ const media = (query) => typeof window !== 'undefined' && window.matchMedia?.(qu
 export const limitedDevice = () =>
   navigator.deviceMemory <= 3 || navigator.hardwareConcurrency === 1;
 
-// The live tide needs motion allowed, a real canvas and a device that isn't struggling.
+// The preview keeps the old opening at ?view=classic for direct comparison.
+export const kinetic = typeof window !== 'undefined'
+  && new URLSearchParams(window.location.search).get('view') !== 'classic';
+
 export function tideAllowed() {
+  if (kinetic) return false;
   if (typeof window === 'undefined') return false;
   if (media('(prefers-reduced-motion: reduce)') || media('(forced-colors: active)')) return false;
   if (navigator.connection?.saveData || limitedDevice() || !window.ResizeObserver) return false;

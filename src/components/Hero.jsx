@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { FiArrowDownRight, FiArrowUpRight } from 'react-icons/fi';
 import { byline, headline, lede, status } from '../data/hero';
-import { pourStore, surfacePassesAt, usePour } from '../pour/pourStore';
+import Machine from '../kinetic/Machine';
+import { kinetic, pourStore, surfacePassesAt, usePour } from '../pour/pourStore';
 import { riseProps } from '../pour/rise';
 
 // Only after the Pour Drop preloader do the hero's actions rise,
@@ -38,14 +39,8 @@ export default function Hero() {
   const r = Object.fromEntries(KEYS.map((key) => [key, rise(key)]));
 
   return (
-    <section id="top" className="hero">
+    <section id="top" className={kinetic ? 'hero kinetic' : 'hero'}>
       <div className="page-shell grid12 opening">
-        {/* Not blended: the live ink always rests below the hero copy (tideEngine liveY), so
-            the one solid action keeps its real cobalt. */}
-        {/* One block (the tide keeps the ink below .hero-copy while it is on screen). The
-            opening shows no figures (brief v3, Dec 19); on desktop the claim keeps its two-thirds
-            column and the right third stays empty. The egress framework is told once, in
-            Experience. */}
         <div className="hero-copy">
           {/* The hiring signal: a quiet line that points to the contact card. */}
           <a className="hero-status" href="#contact">
@@ -54,7 +49,9 @@ export default function Hero() {
           </a>
 
           {/* No reveal on the headline: it must paint with the first frame (LCP). */}
-          <h1 className="hero-title">{headline}</h1>
+          <h1 className="hero-title">{kinetic ? headline.split(/(unreliable)/).map((part, index) =>
+            index === 1 ? <em key={index}>{part}</em> : part
+          ) : headline}</h1>
 
           <p className="hero-lede">{lede}</p>
 
@@ -72,6 +69,7 @@ export default function Hero() {
             </a>
           </p>
         </div>
+        {kinetic && <Machine />}
       </div>
     </section>
   );
