@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTheme } from '../context/ThemeContext';
 import { hashTarget } from '../lib/hashTarget';
+import { isTall } from '../lib/shape';
 
 // Owns the one canvas for every route, and tells the pages how the visit is going. The modes:
 //   wait  the words are there, the stage is still loading
@@ -9,6 +10,8 @@ import { hashTarget } from '../lib/hashTarget';
 const StageContext = createContext(null);
 const media = (q) => window.matchMedia(q).matches;
 const modeAtFirst = () => (media('(forced-colors: active)') ? 'flat' : 'wait');
+const shape = () => document.documentElement.classList.toggle('tall', isTall(window.innerWidth, window.innerHeight));
+if (typeof window !== 'undefined') shape(); // before the first page is laid out, so that it is laid out once
 const PATIENCE = 7000; // ms a slow connection gets to bring the stage before the pages go on without it
 const fetchStage = () => import('../stage/index.js');
 if (typeof window !== 'undefined' && modeAtFirst() === 'wait') fetchStage().catch(() => {}); // on its way before React has drawn anything
@@ -30,8 +33,6 @@ export function StageProvider({ children }) {
     const root = document.documentElement;
     root.dataset.stage = mode;
     if (mode === 'on') return undefined; // from here on the stage decides which layout is up
-    const shape = () => root.classList.toggle('tall', window.innerWidth / window.innerHeight < 0.95);
-    shape();
     window.addEventListener('resize', shape);
     return () => window.removeEventListener('resize', shape);
   }, [mode]);

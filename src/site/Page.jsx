@@ -7,6 +7,7 @@ export default function Page({ def, lay = 'left', label, head, floor, pins, chil
   return (
     <section className="pg" id={def.id} data-lay={lay} aria-label={label} style={shade(def)}>
       {def.also?.map((id) => <span key={id} id={id} className="anchor" aria-hidden="true" />)}
+      <div className="edge" aria-hidden="true" />
       <div className="paper">
         {head && <div className="head" data-head>{head}</div>}
         {floor}

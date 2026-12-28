@@ -8,6 +8,7 @@ import { scenes as beyond } from '../../src/stage/beyond.js';
 import { M, N, ST, away, put, rot } from '../../src/stage/cast.js';
 import { boxOf, fit } from '../../src/stage/view.js';
 import { camera, project } from '../../src/stage/painter.js';
+import { isTall } from '../../src/lib/shape.js';
 
 const all = { ...S, ...beyond };
 // These run off the edge on purpose: the run round the name, the rings, the seats, the film strip
@@ -16,12 +17,12 @@ const all = { ...S, ...beyond };
 const BLEED = { name: 1, shared: 1, cinema: 1, reel: 1, off: 1, shelf: 'tall' };
 // Blocks that fall in from above, and requests that arrive from the right: seconds until all are in.
 const ENTRANCE = { moved: 2.6, exact: 1.8 };
-const SCREENS = [[1280, 720], [1440, 900], [1920, 1000], [1024, 768], [390, 844], [360, 640], [820, 1180]];
+const SCREENS = [[1280, 720], [1366, 657], [1536, 730], [1440, 900], [1920, 945], [2560, 1300], [3440, 1300], [1024, 768], [844, 390], [390, 844], [390, 664], [360, 640], [344, 752], [820, 1180], [720, 680]];
 let seen = 0;
 
 for (const pg of [...HOME, ...BEYOND]) {
   for (const [w, h] of SCREENS) {
-    const tall = w / h < 0.95, f = all[pg.scene];
+    const tall = isTall(w, h), f = all[pg.scene];
     let room = tall ? [0.05, 0.2, 0.95, 0.6] : pg.wide;
     if (tall && pg.tallRoom) room = pg.tallRoom(room);
     const list = f.make(tall), shot = fit(boxOf(f, tall, list), { ...f.cam, ...(tall ? f.camTall : {}) }, room, w / h), cam = camera(shot, w / h);

@@ -138,11 +138,16 @@ export const sight = (cam, x, y) => {
   return unit([0, 1, 2].map((j) => m[j * 4] * a + m[j * 4 + 1] * b - m[j * 4 + 2]));
 };
 
+// The stage is set up in small steps, so that a tap or a scroll never waits long for it.
+export const breath = () => new Promise((next) => { setTimeout(next); });
+
 // Resolves to the painter, or null where there is no WebGL 2. The shaders compile in the background
 // where the browser can do that, so the page never stops for them.
 export async function createPainter(canvas, { low = false } = {}) {
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
   if (!gl) return null;
+  await breath();
+  const card = gl.getExtension('WEBGL_debug_renderer_info'), noChip = /swiftshader|llvmpipe|softpipe|basic render|software/i.test(card ? gl.getParameter(card.UNMASKED_RENDERER_WEBGL) : '');
   const prog = (v, f) => {
     const p = gl.createProgram();
     for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const q = gl.createShader(t); gl.shaderSource(q, s); gl.compileShader(q); gl.attachShader(p, q); }
@@ -158,6 +163,7 @@ export async function createPainter(canvas, { low = false } = {}) {
   for (const k of Object.keys(list)) P[k] = { p: prog(...list[k]), c: {} };
   const side = gl.getExtension('KHR_parallel_shader_compile');
   if (side) while (!Object.values(P).every(({ p }) => gl.getProgramParameter(p, side.COMPLETION_STATUS_KHR))) await new Promise((next) => { setTimeout(next, 12); });
+  await breath();
   for (const k of Object.keys(P)) {
     const { p, c } = P[k];
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
@@ -165,10 +171,11 @@ export async function createPainter(canvas, { low = false } = {}) {
       return null;
     }
     P[k].u = (n) => (n in c ? c[n] : (c[n] = gl.getUniformLocation(p, n)));
+    P[k].u('VP'); // the first question about a program waits for the graphics chip: ask before there is anything to draw
   }
 
   // ---- one rounded box that every piece shares: each corner knows its direction ----------------
-  const K = low ? 2 : 3, line = [], v = [], ix = [];
+  const K = low || noChip ? 2 : 3, line = [], v = [], ix = [];
   for (const s of [-1, 1]) for (let i = 0; i <= K; i++) line.push([s, s < 0 ? -Math.tan((Math.PI / 4) * (1 - i / K)) : Math.tan(((Math.PI / 4) * i) / K)]);
   for (let ax = 0; ax < 3; ax++) {
     for (const f of [-1, 1]) {
@@ -309,7 +316,7 @@ export async function createPainter(canvas, { low = false } = {}) {
     bind(2, fm);
     u = use('ground');
     gl.uniformMatrix4fv(u('VP'), false, VP); gl.uniform1i(u('FM'), 2); gl.uniform1f(u('DEEP'), s.deep); gl.uniform1f(u('NIGHT'), s.night);
-    gl.uniform3f(u('SH'), ...s.bg.map((c) => c * c * 0.42));
+    gl.uniform3f(u('SH'), ...s.bg.map((c, j) => c * c * 0.42 * (s.night > 0.5 ? 1 : [0.88, 0.95, 1.16][j]))); // under a warm sun the shadows are cool
     gl.depthMask(Boolean(r)); gl.bindVertexArray(empty); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     const basis = cam.V, lamps = (s.lamps ?? 1) * (0.1 + 0.9 * s.night);
     const glow = (pool) => {
@@ -347,5 +354,5 @@ export async function createPainter(canvas, { low = false } = {}) {
     gl.bindVertexArray(null);
     return cam;
   };
-  return { draw, setLetters, gl, reach: REACH, get ready() { return Object.keys(glyphs).length > 0; } };
+  return { draw, setLetters, gl, noChip, reach: REACH, get ready() { return Object.keys(glyphs).length > 0; } };
 }

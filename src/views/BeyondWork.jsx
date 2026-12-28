@@ -62,7 +62,7 @@ function Cinema() {
         <div className="screen" data-tag="screen" aria-hidden="true">
           {featured.map(({ title, image }, i) => (
             <div key={title} data-on={i === selected || undefined}>
-              <img src={image} alt="" width="360" height="506" decoding="async" fetchPriority={i ? 'auto' : 'high'} style={{ objectPosition: `50% ${FACES[i]}%` }} />
+              <img src={image} alt="" width="360" height="506" decoding="async" fetchPriority={i ? 'low' : 'high'} style={{ objectPosition: `50% ${FACES[i]}%` }} />
             </div>
           ))}
         </div>
@@ -83,7 +83,7 @@ function Rotation() {
   return (
     <Page
       def={def.rotation} lay="rotation" label="Still in rotation" head={<h2 className="ask">Still in rotation.</h2>}
-      pins={<div className="cards3" aria-hidden="true">{others.map(({ title, image }, i) => <img key={title} data-tag={`p${i}`} className="standing" src={image} alt="" width="360" height="506" decoding="async" onClick={() => show(i)} />)}</div>}
+      pins={<div className="cards3" aria-hidden="true">{others.map(({ title, image }, i) => <img key={title} data-tag={`p${i}`} className="standing" src={image} alt="" width="360" height="506" loading="lazy" decoding="async" fetchPriority="low" onClick={() => show(i)} />)}</div>}
     >
       <Picker items={others} label="Bring one to the front" selected={selected} onSelect={show} />
       <Notes items={others} selected={selected} level="h3" />
@@ -92,8 +92,10 @@ function Rotation() {
 }
 
 function Watchlist() {
-  const { stage, mode } = useStage();
+  const { stage, mode, current } = useStage();
   const [query, setQuery] = useState('');
+  const [close, setClose] = useState(false); // the posters load when the shelf is the next page
+  if (!close && (current > 0 || mode === 'flat')) setClose(true);
   const [near, setNear] = useState(-1);
   const track = useRef(null);
   const filter = query.trim().toLowerCase();
@@ -118,7 +120,7 @@ function Watchlist() {
           <ul className="wall" id="watchlist-posters">
             {watchArchive.map(({ title, image }, i) => (
               <li key={title} data-tag={`t${i}`} data-miss={(filter && !hits[i]) || undefined} onPointerEnter={(event) => event.pointerType === 'mouse' && setNear(i)} onPointerLeave={() => setNear(-1)}>
-                <img src={image} alt="" width="360" height="506" loading="lazy" decoding="async" />
+                <img src={close ? image : undefined} alt="" width="360" height="506" loading="lazy" decoding="async" />
                 <span className="sr-only">{title}</span>
               </li>
             ))}

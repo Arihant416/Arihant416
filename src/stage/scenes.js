@@ -207,7 +207,7 @@ S.steady = {
     return a.concat(ex);
   },
   tags(tall) { const at = (k) => { const c = this.trays[k][0]; return tall ? [-3.86, 0, c * 1.3 + 4.55] : [c - 3.86, 0, 4.62]; }; return { before: { o: at(0), h: 0.82, ay: 0 }, after: { o: at(1), h: 0.82, ay: 0 } }; },
-  more: (tall) => (tall ? [[0, 0, 11.4]] : [[-4, 0, 5.7], [4, 0, 5.7]]),
+  more: (tall) => (tall ? [[0, 0, 11.4]] : [[-8.2, 0, 5.6], [5.9, 0, 5.6]]),
   act(o, t, x) {
     let last = 0;
     for (let i = 0; i < 200; i++) {

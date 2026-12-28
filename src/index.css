@@ -57,11 +57,11 @@
 
 :root,
 [data-theme='light'] {
-  --bg: #e9e7f2;
-  --line: #c9c6da;
-  --text: #17153a;
-  --dim: #34315a;
-  --muted: #504d75;
+  --bg: #f7eedf;
+  --line: #dccfba;
+  --text: #1b1a33;
+  --dim: #38364f;
+  --muted: #56536b;
   --accent: #2443c6;
 }
 

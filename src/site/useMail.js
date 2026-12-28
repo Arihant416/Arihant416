@@ -29,7 +29,8 @@ export function useMail() {
   return { copied, write };
 }
 
-const delhi = () => new Intl.DateTimeFormat('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }).format(new Date());
+// The time in Delhi, on the contact page: always five and a half hours ahead of UTC, all year.
+const delhi = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(11, 16);
 export function useDelhiTime() {
   const [time, setTime] = useState(delhi);
   useEffect(() => {

@@ -9,8 +9,6 @@ import { useStage } from './Stage';
 
 // Everything on one screen, for anyone in a hurry. Pointing at a page (or moving to it with the
 // keyboard) builds its blocks beside the list.
-const ASIDE = [0.52, 0.17, 0.97, 0.94];
-const ASIDE_TALL = [0.42, 0.62, 0.97, 0.9];
 
 export default function Overview({ open, onClose, pages, list, home, buttonRef }) {
   const { stage, mode, current } = useStage();
@@ -23,7 +21,9 @@ export default function Overview({ open, onClose, pages, list, home, buttonRef }
   const show = (i) => {
     if (i < 0 || !live) return;
     setShown(i);
-    stage.show(i, stage.tall ? ASIDE_TALL : ASIDE);
+    // the blocks stand to the right of the list, over the facts (on a phone the list has the screen)
+    const facts = panel.current.querySelector('.over-facts').getBoundingClientRect();
+    stage.show(i, stage.tall ? [0.42, 0.62, 0.97, 0.9] : [0.52, 0.13, 0.97, Math.max(0.5, facts.top / window.innerHeight - 0.02)]);
   };
 
   useLayoutEffect(() => {

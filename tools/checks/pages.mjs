@@ -2,7 +2,7 @@
 // and transitions that exist, and words that can be read on every paper with the lights on and off.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { HOME, LIT } from '../../src/pages.js';
+import { HOME, lighting } from '../../src/pages.js';
 import { BEYOND } from '../../src/pagesBeyond.js';
 import { S } from '../../src/stage/scenes.js';
 import { scenes } from '../../src/stage/beyond.js';
@@ -38,13 +38,14 @@ let weakest = [99, ''], pairs = 0;
 const read = (what, ink, paper, least = 4.5) => { const r = ratio(ink, paper); pairs += 1; if (r < weakest[0]) weakest = [r, what]; assert.ok(r >= least, `${what}: ${r.toFixed(2)}:1, under ${least}`); };
 for (const [route, pages] of [['home', HOME], ['beyond', BEYOND]]) {
   for (const p of pages) {
-    for (const [when, [bg, fg]] of [['day', p.day], ['night', p.night]]) {
-      const paper = hex(bg), ink = hex(fg), dark = when === 'night' || p.dark;
+    for (const [when, [bg, fg, tone = fg]] of [['day', p.day], ['night', p.night]]) {
       // the paper is lighter where the light falls and deeper in the corners (blocks.css)
-      const lit = dark ? soak(paper, hex('#6f7cff'), 0.14) : soak(paper, [255, 255, 255], p.lit ?? LIT), corner = dark ? soak(paper, [0, 0, 0], 0.22) : soak(paper, hex('#14103a'), 0.1);
+      const paper = hex(bg), ink = hex(fg), sun = lighting(when === 'night' ? { ...p, dark: 1 } : p), lit = soak(paper, hex(sun.glow), sun.lit), corner = soak(paper, hex(sun.shade), sun.deep);
+      hex(sun.rim);
       for (const [where, ground] of [['paper', paper], ['light', lit], ['corner', corner]]) {
         read(`${route} ${p.id}, ${when}, ${where}: words`, ink, ground);
         read(`${route} ${p.id}, ${when}, ${where}: small print`, mix(ink, paper, 0.14), ground);
+        read(`${route} ${p.id}, ${when}, ${where}: heading`, hex(tone), ground);
       }
       read(`${route} ${p.id}, ${when}: button`, paper, ink);
     }
@@ -53,7 +54,7 @@ for (const [route, pages] of [['home', HOME], ['beyond', BEYOND]]) {
 // the networks keep their colours on the contact page, day and night
 const contact = HOME.at(-1);
 const nets = { linkedin: '#b3deff', github: '#ffffff', instagram: ['#ffe08a', '#ffcaa3', '#ffc9e0', '#edd0ff'] };
-for (const [net, colours] of Object.entries(nets)) for (const c of [colours].flat()) { assert.ok(css.includes(c) || c === '#ffffff', `${net}: ${c} is in blocks.css`); for (const [bg] of [contact.day, contact.night]) read(`contact: ${net}`, hex(c), hex(bg)); read(`contact: ${net}, light`, hex(c), soak(hex(contact.day[0]), [255, 255, 255], contact.lit ?? LIT)); }
+for (const [net, colours] of Object.entries(nets)) for (const c of [colours].flat()) { assert.ok(css.includes(c) || c === '#ffffff', `${net}: ${c} is in blocks.css`); for (const [bg] of [contact.day, contact.night]) read(`contact: ${net}`, hex(c), hex(bg)); read(`contact: ${net}, light`, hex(c), soak(hex(contact.day[0]), hex(lighting(contact).glow), lighting(contact).lit)); }
 
 // --- anchors, scenes, transitions ------------------------------------------------------------------
 const anchors = HOME.flatMap((p) => [p.id, ...(p.also ?? [])]);

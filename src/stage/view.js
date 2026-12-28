@@ -50,5 +50,6 @@ export const fit = (box, cam, room, as) => {
     }
     if (bad || b[2] - b[0] > w || b[3] - b[1] > h) near = D; else far = D;
   }
-  return { at, el: cam.el, az: cam.az, D: far, fov, x: room[0] + room[2] - 1 - (b[0] + b[2]) / 2, y: 1 - room[1] - room[3] - (b[1] + b[3]) / 2 };
+  // slack: how far it could still move to either side inside its room (in the units of x)
+  return { at, el: cam.el, az: cam.az, D: far, fov, x: room[0] + room[2] - 1 - (b[0] + b[2]) / 2, y: 1 - room[1] - room[3] - (b[1] + b[3]) / 2, slack: Math.max(0, (w - b[2] + b[0]) / 2) };
 };
