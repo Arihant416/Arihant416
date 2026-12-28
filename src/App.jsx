@@ -1,103 +1,139 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Component, useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { ThemeProvider } from './context/ThemeContext';
-
-import Header from './components/Header';
-import Hero from './components/Hero';
-import Experience from './components/Experience';
-import Projects from './components/Projects';
-import Skills from './components/Skills';
-import Testimonials from './components/Testimonials';
-import Footer from './components/Footer';
-import PourTide from './pour/PourTide';
-import FocusRing from './pour/FocusRing';
+import { RESUME } from './data/contact';
 import { hashTarget } from './lib/hashTarget';
-import { installReveal, reveal } from './lib/reveal';
+import { HOME } from './pages';
 import { applyHead, routeFor } from './routes';
 import { consumeRouteFocus, requestRouteFocusFor } from './routeFocus';
-import './pour/page.css';
+import Bar from './site/Bar';
+import Footer from './site/Footer';
+import Overview from './site/Overview';
+import Rail from './site/Rail';
+import { StageProvider, useStage } from './site/Stage';
+import Home, { HOME_LIST, HOME_NAMES } from './views/Home';
+import './blocks.css';
 
-const BeyondWork = lazy(() => import('./components/BeyondWork'));
+// Beyond work is its own chunk. Once it has loaded it is kept, so the page is there in the same
+// frame the sheet covers the old one.
+let beyond = null;
+const loadBeyond = () => (beyond ? Promise.resolve(beyond) : import('./views/BeyondWork').then((module) => (beyond = module)));
+
+// A chunk that can't be fetched (a tab left open across a deploy) reloads into the new build. Only
+// once in a while: if it still isn't there, the page says so.
+const freshBuild = () => {
+  let last = Date.now();
+  try { last = Number(sessionStorage.getItem('reloaded')) || 0; sessionStorage.setItem('reloaded', Date.now()); } catch { /* storage blocked */ }
+  if (Date.now() - last < 60000) return false;
+  window.location.reload();
+  return true;
+};
 
 const getPathname = () => window.location.pathname.replace(/\/(index\.html)?$/, '') || '/';
+const isBeyond = (path) => path === '/beyond-work';
 
-export default function App() {
-  const [pathname, setPathname] = useState(getPathname);
-  const currentPath = useRef(pathname);
+function Site() {
+  const { stage, mode } = useStage();
+  const [route, setRoute] = useState(() => ({ path: getPathname(), start: window.history.state?.page || hashTarget(window.location.hash) }));
+  const [ready, setReady] = useState(() => !isBeyond(getPathname()));
+  const [open, setOpen] = useState(false);
+  const [lost, setLost] = useState(false);
+  const overview = useRef(null);
+  const path = useRef(route.path);
+  const onStage = useRef(null);
+  onStage.current = mode === 'on' ? stage : null;
 
-  // A deep link (/#projects) is resolved after the page has rendered: the browser's own
-  // fragment scroll runs before React has put the target in the document. hashTarget treats a
-  // fragment that can't be decoded as no fragment (a malformed one used to blank the page).
+  // A direct visit to Beyond work waits for its chunk; so does nothing else.
   useEffect(() => {
-    const id = hashTarget(window.location.hash);
-    if (!id || pathname !== '/') return undefined;
-    const frame = window.requestAnimationFrame(() => {
-      const el = document.getElementById(id);
-      reveal(el); // a deep link into a closed disclosure (More from this role) opens it
-      el?.scrollIntoView({ block: 'start', behavior: 'instant' });
-    });
-    return () => window.cancelAnimationFrame(frame);
-    // Only on first render of the home page.
+    if (ready) return;
+    loadBeyond().then(() => setReady(true), () => { if (!freshBuild()) setLost(true); });
+  }, [ready]);
+  // With the first page up, fetch the other one quietly.
+  useEffect(() => {
+    if (mode === 'wait') return undefined;
+    const id = window.setTimeout(() => { loadBeyond().catch(() => {}); }, 2500);
+    return () => window.clearTimeout(id);
+  }, [mode]);
+
+  // Each route's title, description, canonical and social tags (src/routes.js), on every navigation.
+  useEffect(() => { applyHead(document, routeFor(route.path)); }, [route.path]);
+  // After an in-app route change, focus the link that started it (Back, Forward) or the new page's
+  // heading (src/routeFocus.js).
+  useEffect(() => {
+    const at = route.start ? document.getElementById(route.start)?.closest('.pg') : null;
+    consumeRouteFocus(at?.querySelector('h1, h2') ?? document.querySelector('main h1'));
+    // The start belongs to the arrival, not to later renders.
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route.path]);
+
+  useEffect(() => {
+    let turn = 0;
+    const move = async (event) => {
+      const next = getPathname(), was = path.current;
+      if (next === was) return; // within the page: Stage.jsx follows the fragment
+      requestRouteFocusFor(was, next, event?.state);
+      path.current = next;
+      const mine = ++turn, start = event?.state?.page || hashTarget(window.location.hash);
+          const module = isBeyond(next) ? await loadBeyond().catch(() => { if (!freshBuild()) setLost(true); return null; }) : null;
+      if (mine !== turn || (isBeyond(next) && !module)) return;
+      const swap = () => { flushSync(() => { setOpen(false); setReady(true); setRoute({ path: next, start }); }); };
+      const on = onStage.current;
+      if (!on) { swap(); return; } // usePages finds the page
+      const pages = module ? module.pages : HOME;
+      if (module) on.learn(module.scenes);
+      on.leave(pages.find((page) => page.id === start || page.also?.includes(start)) ?? pages[0], swap);
+    };
+    window.addEventListener('popstate', move);
+    window.addEventListener('app:navigate', move);
+    return () => { window.removeEventListener('popstate', move); window.removeEventListener('app:navigate', move); };
   }, []);
 
-  // A link or hash change into a closed disclosure (More from this role) opens it.
-  useEffect(() => (pathname === '/' ? installReveal(window, hashTarget) : undefined), [pathname]);
-
-  // Each route's title, description, canonical and social tags (src/routes.js), on every
-  // navigation: a direct visit, an in-app link, back and forward all end on the right head.
-  useEffect(() => {
-    applyHead(document, routeFor(pathname));
-  }, [pathname]);
-
-  // After an in-app route change, focus the link that started it (Back / Forward) or the new
-  // page's heading (src/routeFocus.js). This covers a page already mounted in this commit:
-  // home, or a cached Beyond work chunk. The first lazy load of Beyond work consumes the
-  // request from its own mount effect instead.
-  useEffect(() => {
-    consumeRouteFocus(document.querySelector('#main h1, .bw-page h1'));
-  }, [pathname]);
-
-  useEffect(() => {
-    // Ask for focus before the route state changes: a child's effects run before App's. Only
-    // a real route change asks; a popstate that moves within the page (a fragment) doesn't.
-    // Back and Forward carry the entry's saved origin link (src/routeFocus.js).
-    const updatePathname = (event) => {
-      const next = getPathname();
-      requestRouteFocusFor(currentPath.current, next, event?.state);
-      currentPath.current = next;
-      setPathname(next);
-    };
-    window.addEventListener('popstate', updatePathname);
-    window.addEventListener('app:navigate', updatePathname);
-    return () => {
-      window.removeEventListener('popstate', updatePathname);
-      window.removeEventListener('app:navigate', updatePathname);
-    };
-  }, []);
+  const close = useCallback(() => setOpen(false), []);
+  if (lost) throw new Error('a part of the site could not be fetched'); // Safety, below, takes it from here
+  const there = isBeyond(route.path);
+  if (there && !ready) return <div className="route-wait" aria-label="Loading beyond work" />;
+  const pages = there ? beyond.pages : HOME;
+  const View = there ? beyond.default : Home;
 
   return (
+    <div className="site" key={there ? 'beyond' : 'home'}>
+      <a className="skip" inert={open || undefined} href={there ? '#main' : '#experience'}>{there ? 'Skip to the page' : 'Skip to the work'}</a>
+      <Bar pages={pages} route={there ? '/beyond-work' : '/'} open={open} onOverview={() => setOpen((was) => !was)} overviewRef={overview} />
+      <div className="under" inert={open || undefined}>
+        <View start={route.start} />
+        <Footer />
+        <Rail pages={pages} names={there ? beyond.names : HOME_NAMES} />
+      </div>
+      <Overview open={open} onClose={close} pages={pages} list={there ? beyond.list : HOME_LIST} home={!there} buttonRef={overview} />
+    </div>
+  );
+}
+
+// If a page ever fails to render, a visitor still gets a way on, not a blank screen.
+class Safety extends Component {
+  state = { broken: false };
+
+  static getDerivedStateFromError() { return { broken: true }; }
+
+  render() {
+    if (!this.state.broken) return this.props.children;
+    return (
+      <main className="broken">
+        <h1 className="ask">This page didn't load properly.</h1>
+        <p className="acts"><a className="go" href="/">Reload</a><a className="go line" href={RESUME}>Resume</a></p>
+      </main>
+    );
+  }
+}
+
+export default function App() {
+  return (
     <ThemeProvider>
-      {pathname === '/beyond-work' ? (
-        <Suspense fallback={<div className="bw-route-loading" aria-label="Loading beyond work" />}>
-          <BeyondWork />
-        </Suspense>
-      ) : (
-        <div className="portfolio-home">
-          <PourTide />
-          <a className="skip-link" href="#main">Skip to main content</a>
-          <Header />
-          <main id="main" tabIndex={-1}>
-            <Hero />
-            {/* Order is the same at every width; see src/pour/page.css for the grid. */}
-            <section id="experience"><Experience /></section>
-            <section id="projects"><Projects /></section>
-            <section id="skills"><Skills /></section>
-            <section id="recommendations"><Testimonials /></section>
-          </main>
-          <Footer />
-          <FocusRing />
-        </div>
-      )}
+      <Safety>
+        <StageProvider>
+          <Site />
+        </StageProvider>
+      </Safety>
     </ThemeProvider>
   );
 }

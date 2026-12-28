@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { workExperience } from '../../src/data/experience.js';
-import { tools } from '../../src/data/skills.js';
+import { tools, toolsLine } from '../../src/data/skills.js';
 import { testimonials } from '../../src/data/testimonials.js';
 import { RESUME } from '../../src/data/contact.js';
 
@@ -30,6 +30,9 @@ for (const item of pieces) {
 
 // Skills: one line of eight tools (brief v3, Dec 19).
 assert.equal(tools.length, 8, 'eight tools in one line');
+assert.ok(readFileSync('README.md', 'utf8').includes(`\n${toolsLine}\n`), 'the README lists the same tools');
+const known = JSON.parse(readFileSync('index.html', 'utf8').match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]).knowsAbout;
+for (const { name } of tools) assert.ok(known.includes(name), `index.html's structured data knows about ${name}`);
 
 // Recommendations: an excerpt, where present, is an exact substring of its verbatim quote.
 for (const item of testimonials) {

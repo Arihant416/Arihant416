@@ -17,7 +17,7 @@ I make unreliable systems reliable. At Perfios, I own 40+ identity and utility A
 
 ## Tech
 
-Python · AWS Lambda · Redis · MongoDB · Docker · Celery · FastAPI · GitLab CI/CD
+Python · AWS (S3, EC2, Lambda, SSM, ECR, ECS, Fargate, CloudWatch, CloudFormation, Step Functions) · Redis · MongoDB · Docker · Celery · FastAPI · GitLab CI/CD
 
 ---
 

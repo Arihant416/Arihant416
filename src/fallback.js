@@ -1,12 +1,12 @@
 // The text page a visitor gets without JavaScript (and what any reader that doesn't run scripts
 // reads): written into each route's HTML inside <noscript> at build time (vite.config.mjs), so
-// it never shows, and never runs, when the app does. The Pour Drop intro is untouched.
+// it never shows, and never runs, when the app does.
 // Every word comes from src/data, the same modules the app renders; nothing is retyped here
 // but section names. tools/checks/fallback.mjs builds both routes from index.html and checks
 // them.
 import { workExperience, projects } from './data/experience.js';
 import { testimonials } from './data/testimonials.js';
-import { tools } from './data/skills.js';
+import { toolsLine } from './data/skills.js';
 import { pieceId, roleId } from './components/pieces.js';
 import { byline, headline, lede, status } from './data/hero.js';
 import { CONTACT_DEK, CONTACT_TITLE, OFF_THE_CLOCK, PLACE, RESUME, SOCIALS } from './data/contact.js';
@@ -41,6 +41,14 @@ const role = (r) => {
 const elsewhere = [...SOCIALS, { label: 'Resume', href: RESUME }]
   .map(({ label, href }) => `<li>${out(href, label)}</li>`).join('');
 
+// Both routes end on the same footer, as in the app (site/Footer.jsx).
+const foot = `<footer>
+<h2 id="contact">${esc(CONTACT_TITLE)}</h2>
+<p>${esc(CONTACT_DEK)}</p>
+<ul class="nojs-links">${elsewhere}</ul>
+<p class="nojs-meta">${esc(PLACE.city)}, ${esc(PLACE.country)}. &copy; Arihant Jain</p>
+</footer>`;
+
 const home = () => `
 <p class="nojs-note">A text version of the page. Turn on JavaScript for the full one.</p>
 <header><p class="nojs-name">Arihant Jain</p><p>${esc(byline)}</p></header>
@@ -52,15 +60,12 @@ const home = () => `
 <ol class="nojs-list">${workExperience.map((e) => `<li><h3>${esc(e.company)}</h3><p class="nojs-meta">${esc(e.date)}</p><ol class="nojs-list">${e.roles.map(role).join('')}</ol></li>`).join('')}</ol>
 <h2 id="projects">Projects</h2>
 <ul class="nojs-list">${projects.map((p) => `<li><h3>${out(p.url, p.name)}</h3><p>${esc(p.problem)}</p><p>${esc(p.solution)}</p>${p.tested ? `<p>${esc(p.tested)}</p>` : ''}</li>`).join('')}</ul>
-<h2 id="skills">What I work with</h2><p>${tools.map((t) => esc(t.name)).join(' · ')}</p>
+<h2 id="skills">What I work with</h2><p>${esc(toolsLine)}</p>
 <h2 id="recommendations">Recommendations</h2>
 <ul class="nojs-list">${testimonials.map((t) => `<li><blockquote><p>“${esc(t.quote)}”</p></blockquote><p class="nojs-meta">${out(t.linkedin, t.name)} · ${esc(t.relation)}</p></li>`).join('')}</ul>
-<h2 id="contact">${esc(CONTACT_TITLE)}</h2>
-<p>${esc(CONTACT_DEK)}</p>
-<p>${esc(PLACE)}</p>
-<ul class="nojs-links">${elsewhere}</ul>
 <p>Off the clock: ${esc(OFF_THE_CLOCK)} <a href="/beyond-work">Beyond work</a></p>
-</main>`;
+</main>
+${foot}`;
 
 const beyondWork = () => `
 <p class="nojs-note">A text version of the page. Turn on JavaScript for the full one.</p>
@@ -75,7 +80,8 @@ const beyondWork = () => `
 <h2 id="off-screen">Right now</h2>
 <ul class="nojs-list">${nowNotes.map((n) => `<li><h3>${esc(n.label)}: ${esc(n.title)}</h3><p>${esc(n.note)}</p></li>`).join('')}</ul>
 <p><a href="/">Back to the portfolio</a></p>
-</main>`;
+</main>
+${foot}`;
 
 const notFound = () => `
 <header><p class="nojs-name"><a href="/">Arihant Jain</a></p></header>
@@ -89,10 +95,10 @@ const BODIES = { '/': home, '/beyond-work': beyondWork, '/404': notFound };
 
 export const fallbackBody = (path) => `<div class="nojs">${(BODIES[path] ?? home)()}\n</div>`;
 
-// Night by default, as the app; day when the system asks for it (no script sets data-theme).
+// Day by default (index.css); night when the system asks for it (no script sets data-theme).
 // Selectors are .nojs-scoped so nothing here touches the app.
 export const FALLBACK_STYLE = `<style>
-@media (prefers-color-scheme: light) { html:not([data-theme]) { --bg: #f8f7f4; --text: #181819; --dim: #3b3b3c; --muted: #565657; --line: #dddcd7; --accent: #2b4cc0; } }
+@media (prefers-color-scheme: dark) { html:not([data-theme]) { --bg: #171912; --line: #3a3d30; --text: #e8e9df; --dim: #cfd0c3; --muted: #a9ab9c; --accent: #cbc1e3; } }
 html:not([data-theme]) body { background: var(--bg); color: var(--text); }
 .nojs { box-sizing: border-box; width: min(100%, 76rem); margin: 0 auto; padding: clamp(1.5rem, 5vw, 4rem) clamp(1.25rem, 5vw, 3rem) 4rem; font: 1rem/1.6 var(--font-sans); color: var(--dim); }
 .nojs h1, .nojs h2, .nojs h3, .nojs h4 { font-family: var(--font-serif); color: var(--text); font-weight: 500; line-height: 1.2; margin: 2.5rem 0 .5rem; }
@@ -103,7 +109,7 @@ html:not([data-theme]) body { background: var(--bg); color: var(--text); }
 .nojs p, .nojs blockquote { margin: .35rem 0; max-width: 68ch; }
 .nojs a { color: var(--accent); }
 .nojs strong, .nojs dt { color: var(--text); font-weight: 600; }
-.nojs-name { font-family: 'Space Grotesk', var(--font-sans); font-weight: 500; font-size: 1.25rem; color: var(--text); margin: 0; }
+.nojs-name { font-family: var(--font-serif); font-weight: 520; font-size: 1.5rem; color: var(--text); margin: 0; }
 .nojs-name a { color: inherit; text-decoration: none; }
 .nojs-note, .nojs-meta { font-size: .875rem; color: var(--muted); }
 .nojs-lede { font-size: 1.125rem; }
@@ -115,7 +121,6 @@ html:not([data-theme]) body { background: var(--bg); color: var(--text); }
 .nojs-facts dt { font-size: 1.5rem; }
 .nojs dd { margin: 0; }
 .nojs blockquote { margin-left: 0; }
-.nojs code { font-family: 'Geist Mono', ui-monospace, monospace; font-size: .92em; }
 </style>`;
 
 // index.html's body holds <noscript id="nojs">; only that one is replaced, so writing a second

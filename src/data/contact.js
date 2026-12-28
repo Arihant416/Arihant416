@@ -1,4 +1,4 @@
-// Contact details and the sign-off, shared by Footer.jsx and the no-JavaScript text page
+// Contact details, shared by the contact page, the footer and the no-JavaScript text page
 // (src/fallback.js).
 // The address is never written whole into the page (Arihant, Dec 12: "I'd avoid sharing
 // email"): the "Drop an email" button joins these two parts on click, and the text page spells
@@ -22,6 +22,6 @@ export const SOCIALS = [
 export const CONTACT_TITLE = "Hiring backend engineers? Let's talk!";
 export const CONTACT_DEK = "I'm open to backend and platform roles. Drop me an email; it's the quickest way to reach me.";
 
-export const PLACE = 'New Delhi · IST';
+export const PLACE = { city: 'New Delhi', country: 'India' };
 
 export const OFF_THE_CLOCK = 'Haikyu!!, Bleach, and a lot of alt-rock (Creed, Linkin Park, Radiohead, Nirvana).';

@@ -12,14 +12,14 @@ export const ROUTES = [
     title: 'Arihant Jain · Senior Backend Engineer · Platform Infrastructure',
     socialTitle: 'Arihant Jain · Senior Backend Engineer',
     description: HOME_DESCRIPTION,
-    image: `${SITE}/og-image.png?v=3`,
-    imageAlt: 'Arihant Jain, Senior Backend Engineer. I make unreliable systems reliable. At Perfios, I own 40+ identity and utility APIs and help build shared Python libraries used across 200+ APIs.',
+    image: `${SITE}/og-home.jpg`,
+    imageAlt: 'Arihant Jain, Senior Backend Engineer. I make unreliable systems reliable. arihant416.vercel.app',
   },
   {
     path: '/beyond-work',
     title: 'Beyond Work | Arihant Jain',
     description: 'The stories, anime, music, and everyday life Arihant Jain returns to away from backend engineering.',
-    image: `${SITE}/og-beyond-work.png`,
+    image: `${SITE}/og-beyond.jpg`,
     imageAlt: 'Beyond Work: stories Arihant Jain keeps coming back to',
   },
 ];
