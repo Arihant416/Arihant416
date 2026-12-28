@@ -6,14 +6,14 @@
 @font-face{font-family:F;src:url(../../public/fonts/fraunces-latin-opsz-wght.woff2) format('woff2');font-weight:100 900}
 @font-face{font-family:G;src:url(../../public/fonts/geist-latin-wght.woff2) format('woff2');font-weight:100 900}
 *{margin:0;box-sizing:border-box}
-body{width:1200px;height:630px;position:relative;overflow:hidden;font-family:G;background:radial-gradient(112% 100% at 68% 36%,color-mix(in oklab,var(--bg) 40%,#fffdf8) 0%,var(--bg) 52%,color-mix(in oklab,var(--bg) 84%,#e8935f) 122%);color:var(--ink)}
-body.home{--bg:#F7EEDF;--ink:#1B1A33} body.beyond{--bg:#1C0F2E;--ink:#FFEFE6;background:radial-gradient(96% 84% at 62% 52%,color-mix(in oklab,var(--bg) 86%,#6f7cff) 0%,var(--bg) 58%,color-mix(in oklab,var(--bg) 78%,#000) 125%)}
+/* the paper of the page it shows, as in src/blocks.css */
+body{width:1200px;height:630px;position:relative;overflow:hidden;font-family:G;background:radial-gradient(112% 100% at 68% 36%,color-mix(in oklab,var(--day-bg) var(--lit),var(--glow)) 0%,var(--day-bg) 52%,color-mix(in oklab,var(--day-bg) var(--deep),var(--shade)) 122%);color:var(--day-ink)}
 canvas{position:absolute;inset:0;width:100%;height:100%}
-h1{position:absolute;left:58px;bottom:40px;font:480 86px/1 F;letter-spacing:-.036em;font-variation-settings:'opsz' 110;white-space:nowrap}
+h1{color:var(--day-tone);position:absolute;left:58px;bottom:40px;font:480 86px/1 F;letter-spacing:-.036em;font-variation-settings:'opsz' 110;white-space:nowrap}
 p{position:absolute;top:42px;font-size:28px;font-weight:540;letter-spacing:-.01em}
 .who{left:60px}.url{right:60px}.beyond .url{left:60px;right:auto;top:82px;opacity:.82}
 /* on the other card the heading is what's on at the cinema */
-.beyond h1{left:0;top:0;bottom:auto;display:grid;width:960px;height:540px;padding:0 70px;align-items:center;transform-origin:0 0;background:radial-gradient(90% 90% at 50% 42%,#fff6ec,#ffdcc2);box-shadow:0 0 0 9px #0a0510,0 0 170px 24px rgba(255,214,190,.42);color:#2a1238;font-size:142px;line-height:.98;white-space:normal}
+.beyond h1{left:0;top:0;bottom:auto;display:grid;width:960px;height:540px;padding:0 70px;align-items:center;transform-origin:0 0;background:radial-gradient(90% 90% at 50% 42%,#dedb7a,var(--screen));box-shadow:0 0 0 9px #0d0705,0 0 170px 20px color-mix(in srgb,var(--screen) 34%,transparent);color:var(--on-screen);font-size:142px;line-height:.98;white-space:normal}
 </style></head><body><canvas></canvas><p class="who"></p><h1></h1><p class="url"></p>
 <script type="module">
 import { M, ST, away, lin, put } from '/src/stage/cast.js';
@@ -23,9 +23,14 @@ import { S } from '/src/stage/scenes.js';
 import { scenes } from '/src/stage/beyond.js';
 import { camera, createPainter } from '/src/stage/painter.js';
 import { headline } from '/src/data/hero.js';
+import { HOME, shade } from '/src/pages.js';
+import { BEYOND } from '/src/pagesBeyond.js';
+import { BARK, LIME } from '/src/tints.js';
 const beyond = new URLSearchParams(location.search).get('page') === 'beyond';
 const [who, h1, url] = ['.who', 'h1', '.url'].map((q) => document.querySelector(q)), canvas = document.querySelector('canvas');
+const page = beyond ? BEYOND[0] : HOME[0];
 document.body.className = beyond ? 'beyond' : 'home';
+for (const [name, value] of Object.entries({ ...shade(page), '--screen': LIME, '--on-screen': BARK })) document.body.style.setProperty(name, value);
 who.textContent = beyond ? 'Arihant Jain' : 'Senior Backend Engineer';
 h1.textContent = beyond ? 'Stories I keep coming back to.' : headline;
 url.textContent = `arihant416.vercel.app${beyond ? '/beyond-work' : ''}`;
@@ -38,9 +43,9 @@ const painter = await createPainter(canvas), k = 2;
 canvas.width = 1200 * k; canvas.height = 630 * k;
 painter.setLetters(letters);
 painter.draw({
-  data, ...v, sun: f.sun, bg: rgb(beyond ? '#1C0F2E' : '#F7EEDF'), key: beyond ? [0.47, 0.53, 0.84] : [1.02, 0.97, 0.9], night: beyond ? 1 : 0, deep: beyond ? 0.72 : 0.62, soft: f.soft ?? 1, lamps: 1,
+  data, ...v, sun: f.sun, bg: rgb(page.day[0]), key: beyond ? [0.66, 0.61, 0.86] : [1.02, 0.97, 0.9], night: beyond ? 1 : 0, deep: beyond ? 0.72 : 0.62, soft: f.soft ?? 1, lamps: 1,
   lens: beyond ? undefined : { focus: v.D, open: 1.15, size: 0.016 },
-  letters: named.map((l) => ({ ch: l.ch, c: rgb('#2443C6'), m: new Float32Array([l.E, 0, 0, 0, 0, l.E, 0, 0, 0, 0, l.E, 0, l.x, l.y, l.z, 1]) })),
+  letters: named.map((l) => ({ ch: l.ch, c: rgb(page.name[0]), m: new Float32Array([l.E, 0, 0, 0, 0, l.E, 0, 0, 0, 0, l.E, 0, l.x, l.y, l.z, 1]) })),
 });
 painter.gl.finish();
 if (beyond) { // laid on the screen the way the site lays its pictures there (stage/director.js)

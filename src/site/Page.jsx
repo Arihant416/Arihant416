@@ -3,9 +3,9 @@ import { shade } from '../pages';
 // One page: a sheet of paper (under the blocks) and its notes (over them), both pinned to the
 // screen while the page's scroll goes by. `head` and `floor` are printed on the paper; `pins`
 // and the children lie on top.
-export default function Page({ def, lay = 'left', label, head, floor, pins, children }) {
+export default function Page({ as: Sheet = 'section', def, lay = 'left', label, head, floor, pins, children }) {
   return (
-    <section className="pg" id={def.id} data-lay={lay} aria-label={label} style={shade(def)}>
+    <Sheet className="pg" id={def.id} data-lay={lay} aria-label={label} style={shade(def)}>
       {def.also?.map((id) => <span key={id} id={id} className="anchor" aria-hidden="true" />)}
       <div className="edge" aria-hidden="true" />
       <div className="paper">
@@ -16,7 +16,7 @@ export default function Page({ def, lay = 'left', label, head, floor, pins, chil
         <div className="foot" data-foot>{children}</div>
         {pins}
       </div>
-    </section>
+    </Sheet>
   );
 }
 

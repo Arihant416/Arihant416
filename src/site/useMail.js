@@ -29,13 +29,20 @@ export function useMail() {
   return { copied, write };
 }
 
-// The time in Delhi, on the contact page: always five and a half hours ahead of UTC, all year.
-const delhi = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(11, 16);
-export function useDelhiTime() {
-  const [time, setTime] = useState(delhi);
+// The time in New Delhi, always five and a half hours ahead of UTC, and how that differs from the
+// visitor's own. It changes with the minute, not up to half a minute later.
+const read = () => {
+  const now = new Date(), gap = 330 + now.getTimezoneOffset(), far = Math.abs(gap), hours = Math.floor(far / 60);
+  const long = far < 60 ? `${far} minutes` : `${hours}${['', '¼', '½', '¾'][Math.round((far % 60) / 15) % 4]} ${far === 60 ? 'hour' : 'hours'}`;
+  return { time: new Date(now.getTime() + 330 * 60e3).toISOString().slice(11, 16), gap: gap ? `${long} ${gap > 0 ? 'ahead of' : 'behind'} you` : 'the same as yours' };
+};
+export function useDelhi() {
+  const [now, setNow] = useState(read);
   useEffect(() => {
-    const id = window.setInterval(() => setTime(delhi()), 30_000);
-    return () => window.clearInterval(id);
+    let id = 0;
+    const next = () => { id = window.setTimeout(() => { setNow(read()); next(); }, 60_050 - (Date.now() % 60_000)); };
+    next();
+    return () => window.clearTimeout(id);
   }, []);
-  return time;
+  return now;
 }

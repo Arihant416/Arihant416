@@ -1,6 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { FiArrowUpRight, FiSearch } from 'react-icons/fi';
-import AppLink from '../components/AppLink';
 import { favorites, filmNotes, nowNotes, watchArchive } from '../data/beyondWork';
 import { BEYOND } from '../pagesBeyond';
 import Page, { Out } from '../site/Page';
@@ -151,7 +150,7 @@ export const list = [
   { id: 'music', big: 'Music', small: 'I used to front a college band' },
   { id: 'now', big: 'Right now', small: 'Reading, exploring, thinking about' },
 ];
-export const names = Object.fromEntries(list.map(({ id, big }) => [id, big]));
+export const names = { ...Object.fromEntries(list.map(({ id, big }) => [id, big])), end: 'The end' };
 
 export default function BeyondWork({ start }) {
   usePages(BEYOND, { start, scenes });
@@ -195,7 +194,6 @@ export default function BeyondWork({ start }) {
             </article>
           ))}
         </Trio>
-        <p className="cap ends"><span>&copy; {new Date().getFullYear()} Arihant Jain</span> <AppLink to="/" className="plain">Return to the portfolio</AppLink></p>
       </Page>
     </main>
   );

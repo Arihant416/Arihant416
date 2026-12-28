@@ -3,7 +3,8 @@
 // They also run every scene for a while and look for a block that has gone missing.
 import assert from 'node:assert/strict';
 import { EX, M, N, ST, away, put, turn, UP, rot } from '../../src/stage/cast.js';
-import { PINK, S, career } from '../../src/stage/scenes.js';
+import { S, career } from '../../src/stage/scenes.js';
+import { CHALK, LIME, VIOLET } from '../../src/tints.js';
 import { scenes as beyond } from '../../src/stage/beyond.js';
 import { workExperience, projects } from '../../src/data/experience.js';
 import { tools } from '../../src/data/skills.js';
@@ -17,13 +18,14 @@ const count = (list, fn) => list.filter((b) => here(b) && fn(b)).length;
 for (const tall of [false, true]) {
   const shape = tall ? 'tall' : 'wide', make = (id) => S[id].make(tall);
 
-  // home: 40 pink dominoes for the 40+ APIs he owns
+  // home: 40 lime dominoes for the 40+ APIs he owns
   assert.ok(lede.includes('own 40+ '), 'the lede says 40+');
-  assert.equal(count(make('home'), (b) => b.c === PINK), 40, `${shape}: 40 pink dominoes`);
+  assert.equal(count(make('home'), (b) => b.c === LIME), 40, `${shape}: 40 lime dominoes`);
 
   // faster: a column is 0.05 s
   assert.ok(story['faster identity checks'].includes('**2.2s to 1.45s**'));
   const walls = make('faster').filter(here), front = new Set(walls.filter((b) => b.p[2] > 0).map((b) => b.p[0].toFixed(2))), back = new Set(walls.filter((b) => b.p[2] < 0).map((b) => b.p[0].toFixed(2)));
+  assert.equal(S.faster.speed, 1, 'the wave runs in real time, as its caption says');
   assert.equal((back.size * S.faster.tick).toFixed(2), '2.20', `${shape}: the wall before is 2.2 s long`);
   assert.equal((front.size * S.faster.tick).toFixed(2), '1.45', `${shape}: the wall after is 1.45 s long`);
 
@@ -31,8 +33,8 @@ for (const tall of [false, true]) {
   assert.ok(story['shared egress framework'].includes('60–70% to **90–95%**'));
   const trays = make('steady').slice(0, 200);
   [[60, 70], [90, 95]].forEach(([lo, hi], t) => {
-    const tray = trays.slice(t * 100, t * 100 + 100), up = tray.filter((b) => b.c !== '#FFFFFF');
-    assert.equal(up.filter((b) => b.c === '#3A1FA0').length, lo, `${shape}: tray ${t + 1} has ${lo} dark blocks standing`);
+    const tray = trays.slice(t * 100, t * 100 + 100), up = tray.filter((b) => b.c !== CHALK);
+    assert.equal(up.filter((b) => b.c === VIOLET).length, lo, `${shape}: tray ${t + 1} has ${lo} dark blocks standing`);
     assert.equal(up.length, hi, `${shape}: tray ${t + 1} has ${hi} standing in all`);
   });
 
@@ -57,7 +59,7 @@ for (const tall of [false, true]) {
   const outcome = workExperience[1].roles[0].outcomes[0];
   assert.ok(/three Angular modules.*six more/.test(outcome));
   assert.equal(count(make('before').slice(0, N), () => true) / 24, 9, `${shape}: nine screens of 24 tiles`);
-  assert.equal(count(S.before.make(tall).slice(0, N), (b) => ['#2443C6', PINK].includes(b.c)) / 24, 3, `${shape}: three of them first`);
+  assert.equal(count(S.before.make(tall).slice(0, N), (b) => [VIOLET, LIME].includes(b.c)) / 24, 3, `${shape}: three of them first`);
 
   // what he works with: a big key a tool
   assert.equal(S.keys.make(tall).length - N - 1, tools.length, `${shape}: a key for each tool`);
@@ -74,6 +76,21 @@ for (const tall of [false, true]) {
   assert.equal(beyond.shelf.titles, watchArchive.length, 'a board for each title');
   assert.equal(favorites.length - 3, 4, 'four posters on the turntable');
 }
+// The clock in the footer: its blocks, read back as figures, are the time in New Delhi.
+{
+  const { clock } = S, columns = [1, 6, 14, 19], picture = (up, x) => Array.from({ length: 7 }, (_, y) => up.subarray((y + 1) * 24 + x, (y + 1) * 24 + x + 4).join('')).join('/');
+  const shapes = Array.from({ length: 10 }, (_, d) => picture(clock.face(d * 60), 19));
+  assert.equal(new Set(shapes).size, 10, 'ten different figures');
+  for (let m = 0; m < 1440; m++) {
+    const up = clock.face(m * 60 + (m % 60)), read = columns.map((x) => shapes.indexOf(picture(up, x))).join('');
+    assert.equal(read, `${String(Math.floor(m / 60)).padStart(2, '0')}${String(m % 60).padStart(2, '0')}`, `minute ${m} reads as itself`);
+    assert.equal(up.subarray(216).filter(Boolean).length, Math.floor((m % 60) / 2.5) + 1, 'the bottom row: a block every 2.5 seconds');
+  }
+  assert.equal(24 * clock.beat, 60, 'and a full row is a minute');
+  const there = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata' }).split(':').map(Number), here2 = clock.now();
+  assert.ok(Math.abs(((there[0] * 3600 + there[1] * 60 + there[2] - here2 + 43200) % 86400) - 43200) < 3, 'it is the time in New Delhi');
+}
+
 // ten more years of months still fit on the page
 const far = career(new Date(2036, 0, 1));
 assert.ok(far.length > 170);
@@ -82,6 +99,7 @@ assert.ok(far.length > 170);
 let ran = 0;
 for (const [id, scene] of Object.entries({ ...S, ...beyond })) {
   for (const tall of [false, true]) {
+    assert.ok((scene.speed ?? 1) > 0.5 && (scene.speed ?? 1) < 2, `${id}: plays at a watchable speed`);
     const list = scene.make(tall), d0 = new Float32Array(M * ST);
     assert.ok(list.length <= M && list.slice(0, N).filter(Boolean).length === N, `${id}: ${N} blocks and at most ${EX} spare parts (${list.length})`);
     for (let i = 0; i < M; i++) put(d0, i, list[i] || away(0, 0, '#000000'));
@@ -91,8 +109,8 @@ for (const [id, scene] of Object.entries({ ...S, ...beyond })) {
     if (scene.act) {
       for (let t = 0; t < 10; t += 1 / 60) { const busy = scene.act(null, t, x); if (t < 0.02 || Math.abs((t * 4) % 1) < 0.02) sane(`${t.toFixed(1)} s`); if (!busy && !scene.idle && t > 6) break; }
       sane('10 s');
-      // (the gate waits for a visitor; on a tall screen the shelf starts at its left end)
-      if (!scene.idle && id !== 'gate' && !(id === 'shelf' && tall)) for (let i = 0; i < N * ST; i++) assert.ok(Math.abs(x.d[i] - d0[i]) < 0.02, `${id}: block ${Math.floor(i / ST)} comes back to rest`);
+      // (the gate waits for a visitor, the clock shows the time; on a tall screen the shelf starts at its left end)
+      if (!scene.idle && !['gate', 'clock'].includes(id) && !(id === 'shelf' && tall)) for (let i = 0; i < N * ST; i++) assert.ok(Math.abs(x.d[i] - d0[i]) < 0.02, `${id}: block ${Math.floor(i / ST)} comes back to rest`);
       const y = { ...x, d: d0.slice(), dt: 0, calm: true };
       scene.act(null, 99, y); // reduced motion draws this one picture
       for (const v of y.d) assert.ok(Number.isFinite(v), `${id}: a still picture`);

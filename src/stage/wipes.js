@@ -3,10 +3,11 @@
 import { clamp, smooth } from './cast.js';
 
 const pc = (v) => `${(v * 100).toFixed(3)}%`;
+// (the shapes run a little past the sheet, whose own edges would otherwise show as a hairline)
 const strips = (n, tops) => { // n columns side by side, each open from its own height down
-  const pts = ['0% 100%'];
-  for (let k = 0; k < n; k++) pts.push(`${pc(k / n)} ${pc(tops[k])}`, `${pc((k + 1) / n)} ${pc(tops[k])}`);
-  return `polygon(${pts.join(',')},100% 100%)`;
+  const pts = ['-1% 101%'];
+  for (let k = 0; k < n; k++) pts.push(`${k ? pc(k / n) : '-1%'} ${pc(tops[k])}`, `${k < n - 1 ? pc((k + 1) / n) : '101%'} ${pc(tops[k])}`);
+  return `polygon(${pts.join(',')},101% 101%)`;
 };
 export const WIPES = {
   up: (p) => `inset(${pc(1 - smooth(p))} 0 0 0)`,
@@ -15,11 +16,11 @@ export const WIPES = {
   // from the middle out, like a curtain
   open: (p) => { const e = (1 - smooth(p)) / 2; return `inset(0 ${pc(e)})`; },
   // from both sides, meeting where the wall will stand
-  close: (p) => { const e = smooth(p) * 0.5; return p >= 1 ? 'inset(0)' : `polygon(0% 0%,${pc(e)} 0%,${pc(e)} 100%,${pc(1 - e)} 100%,${pc(1 - e)} 0%,100% 0%,100% 100%,0% 100%)`; },
+  close: (p) => { const e = smooth(p) * 0.5; return p >= 1 ? 'inset(0)' : `polygon(-1% -1%,${pc(e)} -1%,${pc(e)} 101%,${pc(1 - e)} 101%,${pc(1 - e)} -1%,101% -1%,101% 101%,-1% 101%)`; },
   // a ring that grows from something on the page
   iris: (p, W, H, at) => { const [x, y] = at || [W / 2, H / 2], far = Math.hypot(Math.max(x, W - x), Math.max(y, H - y)); return `circle(${(far * p ** 1.7 * 1.01).toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`; },
   // a slanted edge, like a page being drawn across
-  slant: (p) => { const e = smooth(p) * 1.36; return `polygon(${pc(1 - e)} 100%,${pc(1.36 - e)} 0%,101% 0%,101% 100%)`; },
+  slant: (p) => { const e = smooth(p) * 1.36; return `polygon(${pc(0.9964 - e)} 101%,${pc(1.3636 - e)} -1%,101% -1%,101% 101%)`; },
   // columns that rise one after another
   bars: (p, W) => { const n = W < 700 ? 7 : 14; return strips(n, Array.from({ length: n }, (_, k) => 1 - smooth(clamp(p * 1.75 - (k / n) * 0.75)))); },
   // steps: the same, from the far side, each a little behind

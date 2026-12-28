@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { HOME, lighting } from '../../src/pages.js';
+import * as tints from '../../src/tints.js';
 import { BEYOND } from '../../src/pagesBeyond.js';
 import { S } from '../../src/stage/scenes.js';
 import { scenes } from '../../src/stage/beyond.js';
@@ -12,7 +13,7 @@ import { M, ST } from '../../src/stage/cast.js';
 import { pieceId, roleId } from '../../src/components/pieces.js';
 import { workExperience } from '../../src/data/experience.js';
 
-const css = readFileSync('src/blocks.css', 'utf8');
+const css = readFileSync('src/blocks.css', 'utf8'), { BARK, CHALK, COCOA, LAVENDER, LIME, STONE } = tints;
 const director = readFileSync('src/stage/director.js', 'utf8');
 const turnShare = Number(director.match(/const TURN = ([\d.]+)/)[1]);
 assert.ok(css.includes(`height: ${200 + Math.round(turnShare * 100)}svh; margin-bottom: -${100 + Math.round(turnShare * 100)}svh`), 'the page heights in blocks.css follow TURN in director.js');
@@ -40,8 +41,7 @@ for (const [route, pages] of [['home', HOME], ['beyond', BEYOND]]) {
   for (const p of pages) {
     for (const [when, [bg, fg, tone = fg]] of [['day', p.day], ['night', p.night]]) {
       // the paper is lighter where the light falls and deeper in the corners (blocks.css)
-      const paper = hex(bg), ink = hex(fg), sun = lighting(when === 'night' ? { ...p, dark: 1 } : p), lit = soak(paper, hex(sun.glow), sun.lit), corner = soak(paper, hex(sun.shade), sun.deep);
-      hex(sun.rim);
+      const paper = hex(bg), ink = hex(fg), sun = lighting(p, when), lit = soak(paper, hex(sun.glow), sun.lit), corner = soak(paper, hex(sun.shade), sun.deep);
       for (const [where, ground] of [['paper', paper], ['light', lit], ['corner', corner]]) {
         read(`${route} ${p.id}, ${when}, ${where}: words`, ink, ground);
         read(`${route} ${p.id}, ${when}, ${where}: small print`, mix(ink, paper, 0.14), ground);
@@ -51,10 +51,18 @@ for (const [route, pages] of [['home', HOME], ['beyond', BEYOND]]) {
     }
   }
 }
-// the networks keep their colours on the contact page, day and night
-const contact = HOME.at(-1);
-const nets = { linkedin: '#b3deff', github: '#ffffff', instagram: ['#ffe08a', '#ffcaa3', '#ffc9e0', '#edd0ff'] };
-for (const [net, colours] of Object.entries(nets)) for (const c of [colours].flat()) { assert.ok(css.includes(c) || c === '#ffffff', `${net}: ${c} is in blocks.css`); for (const [bg] of [contact.day, contact.night]) read(`contact: ${net}`, hex(c), hex(bg)); read(`contact: ${net}, light`, hex(c), soak(hex(contact.day[0]), hex(lighting(contact).glow), lighting(contact).lit)); }
+// words on the blocks and on the four small notes in the footer
+S.keys.colors.forEach((c, i) => read(`key ${i + 1}`, hex(S.keys.inks[i]), hex(c)));
+read('a crate', hex(CHALK), hex(COCOA));
+for (const [paper, ink] of [[STONE, BARK], [LAVENDER, BARK], [LIME, BARK], [COCOA, CHALK]]) read(`a note of ${paper}`, hex(ink), hex(paper));
+// what the quota gate answers with
+const quota = HOME.find((p) => p.id === 'quota');
+for (const [, tone, colour] of css.matchAll(/\.quota-said\[data-tone='(\w+)'\] \{ color: ([^;]+);/g)) for (const [bg] of [quota.day, quota.night]) read(`quota: ${tone}`, hex(colour.startsWith('#') ? colour : tints[colour.match(/--(\w+)/)[1].toUpperCase()]), hex(bg));
+
+// Four colours, each with a soft and a deep step, all in src/tints.js: no scene has one of its own.
+for (const file of ['scenes', 'beyond', 'director']) assert.ok(!/#[0-9a-f]{6}/i.test(readFileSync(`src/stage/${file}.js`, 'utf8')), `src/stage/${file}.js takes its colours from src/tints.js`);
+for (const [, name, value] of css.match(/:root \{[\s\S]*?\n\}/)[0].matchAll(/--(\w+): (#[0-9a-f]{6})/g)) assert.equal(value.toUpperCase(), tints[name.toUpperCase()], `--${name} in blocks.css is the tint of that name`);
+assert.ok(new Set([...HOME, ...BEYOND].map((p) => p.day[0])).size <= 5, 'the pages share four papers, and the deep brown of the dark ones');
 
 // --- anchors, scenes, transitions ------------------------------------------------------------------
 const anchors = HOME.flatMap((p) => [p.id, ...(p.also ?? [])]);

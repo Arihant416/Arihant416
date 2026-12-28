@@ -9,8 +9,8 @@
 import { N, ST, TAU, UP, away, clamp, cross, dot, hash, lay, light, mix, outBack, qmul, ramp, rnd, rot, smooth, turn, unit } from './cast.js';
 import { DOMINO, along, domino, fallAt, fallen, fallEnds, riseAt, settle } from './runs.js';
 import { shapes, spots } from './letters.js';
+import { BARK, CHALK, CLAY, COCOA, LAVENDER, LILAC, LIME, MOSS, PEBBLE, STONE, VIOLET } from '../tints.js';
 
-export const PINK = '#FFB0C4', COBALT = '#2443C6', WHITE = '#F6F7FF', SKY = '#8FAEFF', AMBER = '#FFC04A', NAVY = '#17153A', CORAL = '#FF7F66', MINT = '#1E8F79';
 export const S = {};
 
 const X = [1, 0, 0], Z = [0, 0, 1];
@@ -52,7 +52,7 @@ S.name = {
       ? along([[8, 12.4], [3, 12.7], [-3, 12.2], [-6.6, 11], [-5.6, 9.2], [0, 9.1], [5.4, 9.2], [7.2, 7.7], [5, 6.4], [0, 6.5], [-5, 6.7], [-7.6, 5], [-7.7, 1], [-7.4, -3], [-4.6, -5.2], [1, -5.3], [6, -5], [7.8, -2.6], [7.2, 0.6], [5.6, 1.88], [4, 1.9], [end, 1.9]])
       : along([[14.4, 6.2], [9.6, 7.5], [4, 6.7], [-2, 5.4], [-8, 5.7], [-12.4, 5.2], [-13.4, 1.6], [-12.2, -2.4], [-8, -4.4], [-2, -3.8], [4, -3.5], [9, -4.6], [13, -4.2], [14.2, -1.5], [13, -0.03], [11.4, 0], [end, 0]]);
   },
-  color: (i) => (i === N - 1 ? COBALT : i % 12 === 5 ? PINK : '#FFFFFF'),
+  color: (i) => (i === N - 1 ? COCOA : i % 12 === 5 ? LIME : CHALK),
   make(tall) {
     this.run = this.path(tall);
     this.rest = fallen(this.run.step, 0.3);
@@ -79,7 +79,7 @@ S.name = {
 };
 
 // ---- home: a run that gets back up ---------------------------------------------------------------
-// 40 of the 240 are pink: the APIs he owns. Tap one and the wave runs both ways, and recovers.
+// 40 of the 240 are lime: the APIs he owns. Tap one and the wave runs both ways, and recovers.
 const rows = (count, gap, step) => {
   const R = gap / 2, total = step * (N - 1), len = (total - (count - 1) * Math.PI * R) / count, out = [];
   for (let i = 0; i < N; i++) {
@@ -95,7 +95,7 @@ const rows = (count, gap, step) => {
 const pushable = (color, extra) => ({
   hover: 0, color,
   more() { const [x, z, yaw] = this.run.at(-1); return [[x + Math.cos(yaw) * 1.4, 0, z - Math.sin(yaw) * 1.4]]; },
-  make(tall) { this.run = this.path(tall); this.rest = fallen(this.run.step, 1.5); this.pushes = []; return this.run.map((p, i) => ({ ...domino(p, 0, color(i)), e: color(i) === PINK ? 0.5 : 0 })); },
+  make(tall) { this.run = this.path(tall); this.rest = fallen(this.run.step, 1.5); this.pushes = []; return this.run.map((p, i) => ({ ...domino(p, 0, color(i)), e: color(i) === CHALK ? 0 : 0.5 })); },
   poke(i) { this.pushes.push({ i, t: 0 }); if (this.pushes.length > 4) this.pushes.shift(); },
   act(o, t, x) {
     const an = (this.buf ||= new Float32Array(N));
@@ -111,7 +111,7 @@ const pushable = (color, extra) => ({
   },
   ...extra,
 });
-S.home = pushable((i) => (Math.floor(i / 5) % 6 === 2 ? PINK : WHITE), {
+S.home = pushable((i) => (Math.floor(i / 5) % 6 === 2 ? LIME : CHALK), {
   cam: { el: 0.62, az: -0.3 }, camTall: { el: 0.74, az: -0.34 }, sun: [-0.62, 1, 0.42],
   path: (tall) => rows(tall ? 8 : 5, tall ? 1.72 : 1.85, 0.385),
   opening(an, t) { riseAt(this.rest, t - 0.15, 1.5, an); settle(an, this.run.step); return t < 2.7; },
@@ -136,9 +136,9 @@ S.months = {
     this.when = [];
     all.forEach(({ m, firm, high }, k) => {
       const [x, z] = this.spot(m, years);
-      for (let y = 0; y < high; y++) { a.push({ p: [x, this.side + y * this.side * 2.04, z], h: [this.side, this.side, this.side], r: 0.07, g: 0.5, c: firm === 'itt' ? (high === 1 ? '#FFFDF5' : '#FFFDF5') : high === 2 ? '#7F98F5' : COBALT }); this.when.push(k + y * 1.5); }
+      for (let y = 0; y < high; y++) { a.push({ p: [x, this.side + y * this.side * 2.04, z], h: [this.side, this.side, this.side], r: 0.07, g: 0.5, c: firm === 'itt' ? CHALK : high === 2 ? LAVENDER : COCOA }); this.when.push(k + y * 1.5); }
     });
-    while (a.length < N) { const [x, z] = this.spot(a.length % 72, years); a.push(away(x, z, COBALT)); }
+    while (a.length < N) { const [x, z] = this.spot(a.length % 72, years); a.push(away(x, z, COCOA)); }
     return a.slice(0, N);
   },
   tags() { const o = {}; for (let y = 0; y < this.years; y++) { const [x, z] = this.spot(y * 12, this.years); o[`y${2021 + y}`] = { o: [x - 0.55, 0, z], h: 0.56, ax: 1, ay: 0.52 }; } return o; },
@@ -155,12 +155,12 @@ S.months = {
 // walls at that very speed, so the race takes as long as the checks did.
 S.faster = {
   cam: { el: 0.4, az: -0.6 }, camTall: { el: 0.62, az: -1.16 }, sun: [0.5, 1, 0.62], hover: 0.3, each: 3,
-  at: (c) => (c - 21.5) * 0.37, tick: 0.05, wait: 0.7,
+  at: (c) => (c - 21.5) * 0.37, tick: 0.05, wait: 0.7, speed: 1, // this one says it runs in real time, so it does
   make() {
     const a = [];
-    for (let c = 0; c < 44; c++) for (let k = 0; k < 3; k++) a.push({ p: [this.at(c), 1.1, -1.35 - k * 0.6], h: [0.138, 1.1, 0.26], r: 0.06, c: '#FBFCFF', g: 0.4 });
-    for (let c = 0; c < 29; c++) for (let k = 0; k < 3; k++) a.push({ p: [this.at(c), 1.1, 1.85 - k * 0.6], h: [0.138, 1.1, 0.26], r: 0.06, c: COBALT, g: 0.7, e: 0.05 });
-    while (a.length < N) a.push(away(this.at(29 + (a.length % 15)), 1.2, COBALT));
+    for (let c = 0; c < 44; c++) for (let k = 0; k < 3; k++) a.push({ p: [this.at(c), 1.1, -1.35 - k * 0.6], h: [0.138, 1.1, 0.26], r: 0.06, c: CHALK, g: 0.4 });
+    for (let c = 0; c < 29; c++) for (let k = 0; k < 3; k++) a.push({ p: [this.at(c), 1.1, 1.85 - k * 0.6], h: [0.138, 1.1, 0.26], r: 0.06, c: COCOA, g: 0.7, e: 0.05 });
+    while (a.length < N) a.push(away(this.at(29 + (a.length % 15)), 1.2, COCOA));
     return a;
   },
   // each wall is a bar, and its value is written where it ends
@@ -169,7 +169,7 @@ S.faster = {
     : { after: { o: [3.3, 0, 2.1], h: 1.12, ay: 0.5 }, before: { o: [8.85, 0, -1.1], h: 1.12, ay: 0.5 } }),
   more: (tall) => (tall ? [[-11.3, 0, -2.6], [-11.3, 0, 2.6]] : [[12.5, 0, -1.1], [-8, 0, 3.1]]),
   act(o, t, x) {
-    const s = t - this.wait, hot = light(PINK);
+    const s = t - this.wait, hot = light(LIME);
     for (let i = 0; i < 219; i++) {
       const front = i >= 132, c = Math.floor((front ? i - 132 : i) / 3), u = s - c * this.tick, k = i * ST, h = hop(u / 0.42, 0.62);
       x.d[k + 1] = x.d0[k + 1] + h;
@@ -198,12 +198,12 @@ S.steady = {
         const c = i % 10, r = Math.floor(i / 10), px = cx + (c - 4.5) * 0.74, pz = cz + (r - 4.5) * 0.84, k = rank[i], up = k < solid + range, yaw = (R() - 0.5) * (up ? 0.1 : 1.3);
         this.go.push([(c + r) * 0.055 + R() * 0.12, up, yaw]);
         a.push(up
-          ? { p: [px, 0.74, pz], q: turn(UP, yaw), h: [0.26, 0.62, 0.11], r: 0.06, g: 0.6, c: k < solid ? '#3A1FA0' : '#8E74EA', e: k < solid ? 0 : 0.12 }
-          : { p: [px, 0.24, pz], q: qmul(turn(UP, yaw), turn(X, Math.PI / 2)), h: [0.26, 0.62, 0.11], r: 0.06, g: 0.35, c: '#FFFFFF' });
+          ? { p: [px, 0.74, pz], q: turn(UP, yaw), h: [0.26, 0.62, 0.11], r: 0.06, g: 0.6, c: k < solid ? VIOLET : LAVENDER, e: k < solid ? 0 : 0.12 }
+          : { p: [px, 0.24, pz], q: qmul(turn(UP, yaw), turn(X, Math.PI / 2)), h: [0.26, 0.62, 0.11], r: 0.06, g: 0.35, c: CHALK });
       }
-      ex.push({ p: [cx, 0.05, cz], h: [3.86, 0.06, 4.36], r: 0.05, c: '#B9A6F7', g: 0.3, v: 0 });
+      ex.push({ p: [cx, 0.05, cz], h: [3.86, 0.06, 4.36], r: 0.05, c: STONE, g: 0.3, v: 0 });
     });
-    while (a.length < N) a.push(away(((a.length % 20) - 10) * 0.8, 0, '#3A1FA0'));
+    while (a.length < N) a.push(away(((a.length % 20) - 10) * 0.8, 0, VIOLET));
     return a.concat(ex);
   },
   tags(tall) { const at = (k) => { const c = this.trays[k][0]; return tall ? [-3.86, 0, c * 1.3 + 4.55] : [c - 3.86, 0, 4.62]; }; return { before: { o: at(0), h: 0.82, ay: 0 }, after: { o: at(1), h: 0.82, ay: 0 } }; },
@@ -228,12 +228,12 @@ S.steady = {
 S.moved = {
   cam: { el: 0.6, az: 0.62 }, camTall: { el: 0.7, az: 0.7 }, sun: [0.7, 1, 0.35], hover: 0.45,
   make() {
-    const a = [], g = 0.57, ex = [], w = (5 * g) / 2 + 0.09, d = (4 * g) / 2 + 0.09, c = '#D42B5B', h = 0.64;
+    const a = [], g = 0.57, ex = [], w = (5 * g) / 2 + 0.09, d = (4 * g) / 2 + 0.09, c = COCOA, h = 0.64;
     const spotsAt = [[-1.98, -1.68], [1.98, -1.68], [-1.98, 1.68], [1.98, 1.68]], R = rnd(3);
     this.go = [];
     spotsAt.forEach(([cx, cz], s) => {
       for (let y = 0; y < 3; y++) for (let z = 0; z < 4; z++) for (let k = 0; k < 5; k++) {
-        a.push({ p: [cx + (k - 2) * g, 0.1 + g / 2 + y * g, cz + (z - 1.5) * g], h: [0.25, 0.25, 0.25], r: 0.07, g: 0.4, c: '#FFF8FA' });
+        a.push({ p: [cx + (k - 2) * g, 0.1 + g / 2 + y * g, cz + (z - 1.5) * g], h: [0.25, 0.25, 0.25], r: 0.07, g: 0.4, c: CHALK });
         this.go.push([s * 0.5 + y * 0.17 + R() * 0.16, 4.6 + y * 0.7 + R() * 1.5, (R() - 0.5) * 2.4]);
       }
       ex.push({ p: [cx, 0.05, cz], h: [w, 0.05, d], r: 0.03, c }, { p: [cx, h, cz + d], h: [w + 0.06, h, 0.06], r: 0.04, c }, { p: [cx, h, cz - d], h: [w + 0.06, h, 0.06], r: 0.04, c },
@@ -261,14 +261,14 @@ S.moved = {
 // 200 APIs stand in rings round one core of 40: the three tiers of the configuration cache. Now
 // and then an API asks for its configuration, and the nearest tier that has it answers.
 S.shared = {
-  cam: { el: 0.7, az: 0.3 }, camTall: { el: 0.86, az: 0.3 }, sun: [-0.7, 1, 0.3], hover: 0.3, idle: true,
+  cam: { el: 0.7, az: 0.3 }, camTall: { el: 0.86, az: 0.3 }, sun: [-0.7, 1, 0.3], hover: 0.3, idle: true, lamps: true,
   rings: [[32, 3.4], [36, 4.15], [40, 4.9], [44, 5.65], [48, 6.4]],
-  tiers: [[20, 1.92, 0.5, [0.27, 0.5, 0.42], COBALT], [12, 1.24, 0.85, [0.29, 0.85, 0.36], PINK], [8, 0.6, 1.3, [0.22, 1.3, 0.3], '#FFFFFF']],
+  tiers: [[20, 1.92, 0.5, [0.27, 0.5, 0.42], COCOA], [12, 1.24, 0.85, [0.29, 0.85, 0.36], LAVENDER], [8, 0.6, 1.3, [0.22, 1.3, 0.3], CHALK]],
   make() {
     const a = [];
     this.own = [];
     const ring = (n, r, y, h, c, off, id) => { for (let i = 0; i < n; i++) { const t = ((i + off) / n) * TAU; a.push({ p: [Math.sin(t) * r, y, Math.cos(t) * r], q: turn(UP, t), h, r: 0.06, c, g: 0.55 }); this.own.push([id, r, t]); } };
-    this.rings.forEach(([n, r], k) => ring(n, r, 0.5 + k * 0.07, [0.2, 0.5 + k * 0.07, 0.09], '#0C5B50', (k % 2) / 2, k));
+    this.rings.forEach(([n, r], k) => ring(n, r, 0.5 + k * 0.07, [0.2, 0.5 + k * 0.07, 0.09], MOSS, (k % 2) / 2, k));
     this.tiers.forEach(([n, r, y, h, c], k) => ring(n, r, y, h, c, (k % 2) / 2, 5 + k));
     this.asks = [];
     this.next = 0.8;
@@ -278,12 +278,13 @@ S.shared = {
   act(o, t, x) {
     this.next -= x.dt;
     if (this.next < 0) { this.next = 0.55 + hash(t * 9) * 0.5; this.ask(Math.floor(hash(t * 31) * 200), t); }
-    const hot = light(AMBER);
+    const hot = light(LILAC), moonlit = light(LIME), dusk = (1 - (x.sun ?? 1)) * 0.5; // the rings are dark on lime paper, and light on the dark one
     for (let i = 0; i < N; i++) {
       const [id, r, a0] = this.own[i], k = i * ST, v = id < 5 ? (id % 2 ? -1 : 1) * 0.045 * (1 - id * 0.1) : 0, a = a0 + v * t;
       x.d[k] = Math.sin(a) * r; x.d[k + 2] = Math.cos(a) * r; x.d[k + 1] = x.d0[k + 1];
       if (id < 5) turnTo(x.d, k, turn(UP, a));
       x.d[k + 15] = 0; for (let j = 0; j < 3; j++) x.d[k + 12 + j] = x.d0[k + 12 + j];
+      if (id < 5 && dusk) tint(x.d, k, moonlit, dusk);
     }
     this.asks = this.asks.filter((q) => (q.t += x.dt) < 1.9);
     for (const q of this.asks) {
@@ -311,15 +312,15 @@ S.exact = {
     this.go = []; this.from = [];
     for (let i = 0; i < 100; i++) { // granted: in line on the left
       const col = i % 10, r = Math.floor(i / 10);
-      a.push({ p: [-0.85 - (9 - col) * 0.52, 0.44, (r - 4.5) * 0.66], h: [0.22, 0.44, 0.28], r: 0.07, c: '#86A6FF', g: 0.7, e: 0.22 });
+      a.push({ p: [-0.85 - (9 - col) * 0.52, 0.44, (r - 4.5) * 0.66], h: [0.22, 0.44, 0.28], r: 0.07, c: LIME, g: 0.7, e: 0.22 });
       this.go.push(0.1 + col * 0.05 + (r % 5) * 0.03 + R() * 0.2);
     }
     for (let i = 0; i < 100; i++) { // denied: wherever the wall caught them
       const col = i % 10, r = Math.floor(i / 10), j = col < 2 ? 0.16 : 0.26;
-      a.push({ p: [0.95 + col * 0.6 + (R() - 0.5) * j, 0.44, (r - 4.5) * 0.7 + (R() - 0.5) * j], q: turn(UP, (R() - 0.5) * 1.1), h: [0.22, 0.44, 0.22], r: 0.07, c: '#6B67B8', g: 0.4 });
+      a.push({ p: [0.95 + col * 0.6 + (R() - 0.5) * j, 0.44, (r - 4.5) * 0.7 + (R() - 0.5) * j], q: turn(UP, (R() - 0.5) * 1.1), h: [0.22, 0.44, 0.22], r: 0.07, c: VIOLET, g: 0.4 });
       this.go.push(0.55 + col * 0.04 + R() * 0.25);
     }
-    for (let i = 0; i < 40; i++) a.push({ p: [0.04, 0.37 + Math.floor(i / 10) * 0.72, ((i % 10) - 4.5) * 0.735], h: [0.13, 0.35, 0.355], r: 0.05, c: '#FFFFFF', g: 0.6, e: 0.16 });
+    for (let i = 0; i < 40; i++) a.push({ p: [0.04, 0.37 + Math.floor(i / 10) * 0.72, ((i % 10) - 4.5) * 0.735], h: [0.13, 0.35, 0.355], r: 0.05, c: CHALK, g: 0.6, e: 0.16 });
     for (let i = 0; i < 200; i++) { const k = order[i % 100] * 2 + (i < 100 ? 0 : 1), col = k % 20, r = Math.floor(k / 20); this.from.push([1.5 + col * 0.5 + (R() - 0.5) * 0.3 + (i < 100 ? 0 : 1.2), (r - 4.5) * 0.74 + (R() - 0.5) * 0.4, (R() - 0.5) * 2]); }
     return a;
   },
@@ -344,7 +345,7 @@ S.exact = {
 // ---- InTimeTec: nine front-end modules, three first and then six more ----------------------------
 // Each module is a screen of 24 tiles, hung on a gentle curve. The spare parts are their frames.
 S.before = {
-  cam: { el: 0.12, az: -0.42 }, camTall: { el: 0.12, az: -0.3 }, sun: [0.3, 0.8, 1], hover: 0.28, each: 24,
+  cam: { el: 0.12, az: -0.42 }, camTall: { el: 0.12, az: -0.3 }, sun: [0.3, 0.8, 1], hover: 0.28, each: 24, out: 2,
   make() {
     const a = [], ex = [], R = 9;
     this.go = []; this.face = [];
@@ -352,13 +353,13 @@ S.before = {
       const an = ((s % 3) - 1) * 0.345, q = turn(UP, -an), cy = 1.2 + (2 - Math.floor(s / 3)) * 2.16, at = (x, y, z) => { const v = rot(q, [x, 0, z - R]); return [v[0], cy + y, v[2] + R]; };
       for (let t = 0; t < 24; t++) {
         const c = t % 6, r = Math.floor(t / 6), bar = r === 3, first = s < 3;
-        a.push({ p: at((c - 2.5) * 0.45, (r - 1.5) * 0.45, 0), q, h: [0.205, 0.205, 0.11], r: 0.05, g: 0.6, c: first ? (bar ? PINK : COBALT) : bar ? '#7D8FE0' : '#FFFFFF', e: first && bar ? 0.2 : 0 });
+        a.push({ p: at((c - 2.5) * 0.45, (r - 1.5) * 0.45, 0), q, h: [0.205, 0.205, 0.11], r: 0.05, g: 0.6, c: first ? (bar ? LIME : VIOLET) : bar ? LAVENDER : CHALK, e: first && bar ? 0.2 : 0 });
         this.go.push(first ? -1 : 0.35 + (s - 3) * 0.2 + (c + (3 - r)) * 0.035);
         this.face.push(q);
       }
-      ex.push({ p: at(0, 0, -0.13), q, h: [1.42, 0.98, 0.05], r: 0.05, c: '#2A2050', g: 0.6, v: 0 });
+      ex.push({ p: at(0, 0, -0.13), q, h: [1.42, 0.98, 0.05], r: 0.05, c: BARK, g: 0.6, v: 0 });
     }
-    while (a.length < N) a.push(away(((a.length % 12) - 6) * 0.6, 0, '#FFFFFF'));
+    while (a.length < N) a.push(away(((a.length % 12) - 6) * 0.6, 0, CHALK));
     return a.concat(ex);
   },
   act(o, t, x) {
@@ -366,7 +367,7 @@ S.before = {
       const k = i * ST, u = clamp((t - this.go[i]) / 0.55), e = u >= 1 ? 1 : outBack(u, 1.2);
       turnTo(x.d, k, qmul(this.face[i], turn(X, Math.PI * (1 - e))));
       x.d[k + 2] = x.d0[k + 2] + hop(u, 0.3);
-      const dark = light('#3A2F6B'), m = clamp((u - 0.35) / 0.3);
+      const dark = light(BARK), m = clamp((u - 0.35) / 0.3);
       for (let j = 0; j < 3; j++) x.d[k + 12 + j] = mix(dark[j], x.d0[k + 12 + j], m);
     }
     return t < 2.6;
@@ -385,12 +386,12 @@ S.gate = {
   shut: (n) => [1.4 + (n % 5) * 1.13, 2.3],
   make() {
     const a = [];
-    this.pads.forEach(([x, z]) => { for (let i = 0; i < 25; i++) a.push({ p: [x + ((i % 5) - 2) * 0.4, 0.07, z + (Math.floor(i / 5) - 2) * 0.4], h: [0.185, 0.07, 0.185], r: 0.05, c: '#3C4AA8', g: 0.5 }); });
-    for (let i = 0; i < 25; i++) a.push({ p: [-1.0, 0.04, (i - 12) * 0.262], h: [0.07, 0.04, 0.115], r: 0.03, c: '#3C4AA8', g: 0.5 });
-    for (let i = 0; i < this.cubes; i++) { const [x, z] = this.queue(i); a.push({ p: [x, CUBE, z], h: [CUBE, CUBE, CUBE], r: 0.12, c: '#86A6FF', g: 0.75, e: 0.22 }); }
+    this.pads.forEach(([x, z]) => { for (let i = 0; i < 25; i++) a.push({ p: [x + ((i % 5) - 2) * 0.4, 0.07, z + (Math.floor(i / 5) - 2) * 0.4], h: [0.185, 0.07, 0.185], r: 0.05, c: VIOLET, g: 0.5 }); });
+    for (let i = 0; i < 25; i++) a.push({ p: [-1.0, 0.04, (i - 12) * 0.262], h: [0.07, 0.04, 0.115], r: 0.03, c: VIOLET, g: 0.5 });
+    for (let i = 0; i < this.cubes; i++) { const [x, z] = this.queue(i); a.push({ p: [x, CUBE, z], h: [CUBE, CUBE, CUBE], r: 0.12, c: LIME, g: 0.75, e: 0.22 }); }
     const R = rnd(17), rest = 100 - this.cubes; // the rest of the crowd, waiting further back
-    for (let i = 0; i < rest; i++) a.push({ p: [1.35 + (i % 9) * 0.5 + (R() - 0.5) * 0.24, 0.2, -1.75 - Math.floor(i / 9) * 0.5 - (R() - 0.5) * 0.24], q: turn(UP, (R() - 0.5) * 1.2), h: [0.17, 0.2, 0.17], r: 0.06, c: '#5B57A8', g: 0.4 });
-    for (let i = 0; i < 40; i++) a.push({ p: [Math.floor(i / 20) * 0.27 - 0.1, 0.4 + (Math.floor(i / 10) % 2) * 0.78, ((i % 10) - 4.5) * 0.735], h: [0.125, 0.38, 0.355], r: 0.05, c: '#FFFFFF', g: 0.6, e: 0.14 });
+    for (let i = 0; i < rest; i++) a.push({ p: [1.35 + (i % 9) * 0.5 + (R() - 0.5) * 0.24, 0.2, -1.75 - Math.floor(i / 9) * 0.5 - (R() - 0.5) * 0.24], q: turn(UP, (R() - 0.5) * 1.2), h: [0.17, 0.2, 0.17], r: 0.06, c: VIOLET, g: 0.4 });
+    for (let i = 0; i < 40; i++) a.push({ p: [Math.floor(i / 20) * 0.27 - 0.1, 0.4 + (Math.floor(i / 10) % 2) * 0.78, ((i % 10) - 4.5) * 0.735], h: [0.125, 0.38, 0.355], r: 0.05, c: CHALK, g: 0.6, e: 0.14 });
     this.reset();
     return a;
   },
@@ -440,17 +441,17 @@ S.gate = {
     }
     this.acts = this.acts.filter((a) => !a.done);
     this.door += (open - this.door) * Math.min(1, x.dt * 14);
-    const no = light('#6B67B8'), ok = light('#B9CBFF'), pink = light(PINK);
+    const no = light(VIOLET), ok = light(LIME), same = light(LAVENDER);
     for (let i = 0; i < this.cubes; i++) {
       const k = (100 + i) * ST, c = this.now[i];
       x.d[k] = c.x; x.d[k + 1] = CUBE + c.y; x.d[k + 2] = c.z;
       turnTo(x.d, k, qmul(turn(UP, c.lie * 0.5), turn(Z, c.lie * Math.PI / 2)));
       for (let j = 0; j < 3; j++) x.d[k + 12 + j] = x.d0[k + 12 + j];
-      tint(x.d, k, no, c.bad); tint(x.d, k, ok, c.hot * 0.4); tint(x.d, k, pink, (c.echo || 0));
+      tint(x.d, k, no, c.bad); tint(x.d, k, ok, c.hot * 0.4); tint(x.d, k, same, (c.echo || 0));
       x.d[k + 15] = 0.22 * (1 - c.bad) + c.hot * 0.2 + (c.echo || 0) * 0.8;
     }
     // places taken light up
-    this.pads.forEach((_, p) => { const id = this.held[p], on = id === undefined ? 0 : ramp(this.now[id].hot, 0.75, 1); for (let i = 0; i < 25; i++) { const k = (p * 25 + i) * ST; for (let j = 0; j < 3; j++) x.d[k + 12 + j] = x.d0[k + 12 + j]; tint(x.d, k, light('#6F8DF0'), on); x.d[k + 15] = on * 0.16; } });
+    this.pads.forEach((_, p) => { const id = this.held[p], on = id === undefined ? 0 : ramp(this.now[id].hot, 0.75, 1); for (let i = 0; i < 25; i++) { const k = (p * 25 + i) * ST; for (let j = 0; j < 3; j++) x.d[k + 12 + j] = x.d0[k + 12 + j]; tint(x.d, k, light(LAVENDER), on); x.d[k + 15] = on * 0.16; } });
     // the door is the middle of the wall: it sinks to let one through
     for (const i of [4, 5, 14, 15, 24, 25, 34, 35]) { const k = (200 + i) * ST; x.d[k + 1] = x.d0[k + 1] - this.door * 1.62; }
     return this.acts.length > 0 || Math.abs(open - this.door) > 0.004 || this.door > 0.004;
@@ -465,15 +466,15 @@ S.gate = {
 // The board is 24 by 12 places; each big key takes six of them, and 288 - 8 x 6 = 240.
 S.keys = {
   cam: { el: 0.86, az: -0.26 }, camTall: { el: 0.98, az: -0.2 }, sun: [-0.6, 1, 0.35], hover: -0.2, cell: 0.62,
-  colors: [COBALT, CORAL, '#D42B5B', MINT, '#3A1FA0', AMBER, PINK, NAVY],
-  inks: ['#F6F7FF', '#3B0D1C', '#FFFFFF', '#FFFFFF', '#F1ECFF', '#2A2050', '#4F0C28', '#EDEBFF'],
+  colors: [VIOLET, LIME, COCOA, MOSS, LAVENDER, LIME, LILAC, BARK],
+  inks: [CHALK, BARK, CHALK, CHALK, BARK, BARK, BARK, CHALK],
   spots: (tall) => (tall ? [[1, 2], [8, 4], [3, 7], [8, 10], [1, 12], [6, 15], [2, 19], [8, 20]] : [[2, 2], [8, 1], [14, 3], [20, 1], [1, 8], [7, 7], [13, 9], [19, 7]]),
   make(tall) {
     const c = this.cell, cols = tall ? 12 : 24, lines = tall ? 24 : 12, a = [], ex = [], taken = new Set(), at = this.spots(tall);
     const place = (x, z) => [(x - (cols - 1) / 2) * c, (z - (lines - 1) / 2) * c];
     at.forEach(([x, z]) => { for (let i = 0; i < 6; i++) taken.add(`${x + (i % 3)},${z + Math.floor(i / 3)}`); });
-    for (let z = 0; z < lines; z++) for (let x = 0; x < cols; x++) if (!taken.has(`${x},${z}`)) { const [px, pz] = place(x, z); a.push({ p: [px, 0.34, pz], h: [0.27, 0.2, 0.27], r: 0.09, c: '#FFFFFF', g: 0.4 }); }
-    ex.push({ p: [0, 0.07, 0], h: [(cols * c) / 2 + 0.16, 0.08, (lines * c) / 2 + 0.16], r: 0.08, c: '#D9D3C6', g: 0.3, v: 0 });
+    for (let z = 0; z < lines; z++) for (let x = 0; x < cols; x++) if (!taken.has(`${x},${z}`)) { const [px, pz] = place(x, z); a.push({ p: [px, 0.34, pz], h: [0.27, 0.2, 0.27], r: 0.09, c: CHALK, g: 0.4 }); }
+    ex.push({ p: [0, 0.07, 0], h: [(cols * c) / 2 + 0.16, 0.08, (lines * c) / 2 + 0.16], r: 0.08, c: PEBBLE, g: 0.3, v: 0 });
     this.tops = at.map(([x, z], i) => { const [px, pz] = place(x + 1, z + 0.5); ex.push({ p: [px, 0.46, pz], h: [1.5 * c - 0.045, 0.34, c - 0.045], r: 0.13, c: this.colors[i], g: 0.6, v: 0, e: 0.12 }); return [px, 0.8, pz]; });
     this.down = this.tops.map(() => 9);
     return a.concat(ex);
@@ -515,7 +516,7 @@ const fill = (n, inside, w, h) => {
   return [pts.slice(0, n), s];
 };
 S.people = {
-  cam: { el: 0.24, az: 0.44 }, camTall: { el: 0.2, az: 0.4 }, sun: [-0.5, 0.9, 0.9], hover: 0.35,
+  cam: { el: 0.24, az: 0.44 }, camTall: { el: 0.2, az: 0.4 }, sun: [-0.5, 0.9, 0.9], hover: 0.35, out: 2,
   make() {
     const mark = (x, y) => { // a round body and a tail that curls up and over to the right
       if (Math.hypot(x, y + 1) < 1.08) return true;
@@ -523,13 +524,13 @@ S.people = {
       return r > 1.42 - (3.2 - t) * 0.02 && r < 2.12 - Math.max(0, 2.3 - t) * 0.42 && t > 1.62 && t < 3.25;
     };
     const [pts, s] = fill(120, mark, 2.4, 2.7), h = s * 0.47, a = [];
-    for (const ox of [-1.78, 1.38]) for (const [x, y] of pts) a.push({ p: [x + ox, y + 2.1 + h, 0], h: [h, h, 0.46], r: h * 0.45, c: COBALT, g: 0.65, e: 0.09 });
+    for (const ox of [-1.78, 1.38]) for (const [x, y] of pts) a.push({ p: [x + ox, y + 2.1 + h, 0], h: [h, h, 0.46], r: h * 0.45, c: COCOA, g: 0.65, e: 0.09 });
     this.turns = 0; this.since = 9; this.way = 1;
     return a;
   },
   act(o, t, x) { // each new voice turns the marks over, block by block
     this.since += x.dt;
-    const pink = light(PINK), blue = light(COBALT), odd = this.turns % 2, was = odd ? blue : pink, is = odd ? pink : blue;
+    const one = light(COCOA), other = light(VIOLET), odd = this.turns % 2, was = odd ? one : other, is = odd ? other : one;
     for (let i = 0; i < N; i++) {
       const k = i * ST, w = (this.way > 0 ? x.d0[k] + 4 : 4 - x.d0[k]) * 0.075 + x.d0[k + 1] * 0.03, u = this.turns ? clamp((this.since - w) / 0.5) : 1, e = smooth(u);
       turnTo(x.d, k, turn(UP, this.way * Math.PI * (e - 1)));
@@ -556,9 +557,9 @@ S.off = {
       const { f, u, v, strip } = this.tile(i), n0 = FACE[f], A = ALONG[f % 3], B = cross(n0, A), gu = Math.tan(u), gv = Math.tan(v);
       const n = unit([0, 1, 2].map((j) => n0[j] + A[j] * gu + B[j] * gv)), k = dot(A, n), xx = unit(A.map((q, j) => q - n[j] * k)), q = lay(xx, n), hw = (R * Math.PI) / 24;
       this.own.push([n, q]);
-      a.push({ p: [n[0] * R, R + 0.12 + n[1] * R, n[2] * R], q, h: [hw - 0.006, hw - 0.012, 0.11], r: 0.05, g: 0.5, v: 0.03, c: strip === 1 ? '#FFFDF6' : (strip === 0) === f < 3 ? '#FFD24A' : COBALT, ball: [f, u, v] });
+      a.push({ p: [n[0] * R, R + 0.12 + n[1] * R, n[2] * R], q, h: [hw - 0.006, hw - 0.012, 0.11], r: 0.05, g: 0.5, v: 0.03, c: strip === 1 ? CHALK : (strip === 0) === f < 3 ? LAVENDER : COCOA, ball: [f, u, v] });
     }
-    for (let i = 0; i < 24; i++) a.push({ p: [(i - 11.5) * 0.78, 0.02, 0.35], h: [0.385, 0.025, 0.17], r: 0.01, g: 0.2, c: '#FFFFFF', v: 0 });
+    for (let i = 0; i < 24; i++) a.push({ p: [(i - 11.5) * 0.78, 0.02, 0.35], h: [0.385, 0.025, 0.17], r: 0.01, g: 0.2, c: CHALK, v: 0 });
     this.y = 7.5; this.vy = 0; this.vr = 1.7; this.ang = 0; this.flat = 0; this.ball = [0, R + 0.12, 0, R]; this.spin = [0, 0, 0, 1];
     return a;
   },
@@ -580,7 +581,7 @@ S.off = {
 
 // ---- contact: hello, written with one run of dominoes ----------------------------------------------
 const HELLO = [[-13, 0.6], [-11.7, 1.6], [-10, 4], [-8.7, 7], [-8.5, 9.2], [-9.6, 9.6], [-10.4, 7.6], [-10.6, 4], [-10.6, 0], [-10.5, 0.2], [-10.2, 2.4], [-8.9, 4.5], [-7.2, 4.6], [-6.5, 2.9], [-6.5, 0.7], [-5.5, -0.5], [-4, 0.7], [-2.5, 2.2], [-1.2, 3.7], [-1.9, 5], [-3.5, 4.6], [-4, 2.4], [-3.1, 0.1], [-1.4, -0.5], [0.4, 1.1], [1.9, 4.2], [2.9, 7.4], [2.7, 9.5], [1.5, 9.5], [0.9, 7.2], [0.9, 3], [1.4, 0.1], [2.8, -0.5], [4.3, 1.3], [5.7, 4.4], [6.7, 7.4], [6.5, 9.5], [5.3, 9.5], [4.7, 7.2], [4.7, 3], [5.2, 0.1], [6.5, -0.5], [8, 0.6], [8.5, 2.8], [9.7, 4.6], [11.4, 4.3], [12.2, 2], [11.1, -0.3], [9.2, -0.3], [8.4, 1.9], [9.2, 4.2], [11, 5.1], [13, 4.7], [14.6, 5.2]];
-S.contact = pushable((i) => (i % 12 === 5 ? PINK : WHITE), {
+S.contact = pushable((i) => (i % 12 === 5 ? LIME : CHALK), {
   cam: { el: 0.98, az: -0.12 }, camTall: { el: 1.02, az: -0.06 }, sun: [-0.7, 1, 0.3],
   path() {
     const p = along(HELLO.map(([x, y]) => [x * 0.86, (4.4 - y) * 0.9]));
@@ -598,3 +599,50 @@ S.contact = pushable((i) => (i % 12 === 5 ? PINK : WHITE), {
 { const { make, act } = S.contact;
   S.contact.make = function hello(tall) { return make.call(this, tall).map((b, i) => (this.gap[i] ? { ...b, h: [0.001, 0.001, 0.001], r: 0 } : b)); };
   S.contact.act = act; }
+
+// ---- the footer: a clock ----------------------------------------------------------------------------
+// 24 by 10 is 240. Four figures, each four blocks wide and seven high, say the time in New Delhi, and
+// the bottom row is the minute: a block is 2.5 seconds. Whatever changes turns over, as it does on an
+// old station board. By night the figures are the lamps.
+const FIGURES = ['6999996', '2622227', '691248f', '6916196', '999f111', 'f8e1196', '698e996', 'f112244', '6996996', '6997196']; // a digit a row, a bit a block
+const SHOW = { day: [CHALK, COCOA, LAVENDER], night: [VIOLET, LIME, LILAC], glow: [0, 0.62, 0.22], out: [0, 0.2, 0.08] }; // the wall, the figures, the minute
+S.clock = {
+  cam: { el: 0.2, az: -0.34 }, camTall: { el: 0.24, az: -0.26 }, sun: [-0.55, 1, 0.8], hover: 0.3, out: 2, lamps: true, cell: 0.5, beat: 2.5,
+  now: () => (Date.now() / 1000 + 5.5 * 3600) % 86400, // seconds since midnight, five and a half hours ahead of UTC all year
+  face(s) { // what each block is, `s` seconds into the day: 0 the wall, 1 a figure, 2 the minute
+    const up = new Uint8Array(N), m = Math.floor(s / 60);
+    [[1, m / 600], [6, (m / 60) % 10], [14, (m / 10) % 6], [19, m % 10]].forEach(([x, n]) => [...FIGURES[Math.floor(n)]].forEach((bits, y) => { for (let c = 0; c < 4; c++) up[(y + 1) * 24 + x + c] = (parseInt(bits, 16) >> (3 - c)) & 1; }));
+    for (const y of [2, 3, 5, 6]) up[y * 24 + 11] = up[y * 24 + 12] = 2;
+    for (let c = 0; c <= (s % 60) / this.beat; c++) up[216 + c] = 2;
+    return up;
+  },
+  make() {
+    const c = this.cell;
+    this.is = new Uint8Array(N); this.was = new Uint8Array(N); this.since = new Float32Array(N).fill(9); this.rings = [];
+    return Array.from({ length: N }, (_, i) => ({ p: [((i % 24) - 11.5) * c, (9.5 - Math.floor(i / 24)) * c, 0], h: [c * 0.46, c * 0.46, 0.17], r: 0.06, c: CHALK, g: 0.5 }));
+  },
+  act(o, t, x) {
+    if (t < 0.02) { this.is.fill(0); this.was.fill(0); this.since.fill(9); }
+    const up = t < 0.15 ? this.is : this.face(this.now()), sun = x.sun ?? 1, day = SHOW.day.map(light), night = SHOW.night.map(light);
+    let busy = t < 0.2;
+    if (x.calm) up.fill(0, 216); else if (x.rest) up.set(this.is.subarray(216), 216); // with nobody there the time goes on and the bottom row waits
+    for (const r of this.rings) r.t += x.dt;
+    this.rings = this.rings.filter((r) => r.t < 2.4);
+    for (let i = 0; i < N; i++) {
+      const k = i * ST, col = i % 24, row = Math.floor(i / 24);
+      if (up[i] !== this.is[i]) { this.was[i] = this.is[i]; this.is[i] = up[i]; this.since[i] = x.calm ? 9 : -(t < 0.4 ? col * 0.04 + hash(i) * 0.1 : row === 9 ? (up[i] ? 0 : col * 0.02) : row * 0.035); }
+      this.since[i] += x.dt;
+      const u = clamp(this.since[i] / 0.6), a = this.was[i], b = this.is[i], w = clamp((u - 0.25) / 0.4);
+      let spin = Math.PI * (u >= 1 ? 0 : outBack(u, 1.2) - 1), z = mix(SHOW.out[a], SHOW.out[b], smooth(u)) + hop(u, 0.3);
+      if (u < 1) busy = true;
+      for (const r of this.rings) { const v = clamp((r.t * 17 - Math.hypot(col - r.i % 24, row - Math.floor(r.i / 24))) / 8); if (v < 1) busy = true; spin += TAU * smooth(v); z += hop(v, 0.55); }
+      turnTo(x.d, k, turn(X, spin)); x.d[k + 2] = z;
+      for (let j = 0; j < 3; j++) x.d[k + 12 + j] = mix(mix(night[a][j], night[b][j], w), mix(day[a][j], day[b][j], w), sun) * (1 + (hash(i + 0.5) - 0.5) * 0.06);
+      x.d[k + 15] = mix(SHOW.glow[a], SHOW.glow[b], w) * (1 - sun);
+    }
+    return busy;
+  },
+  tags() { return { city: { o: [-6, 0, 0.75], h: 0.78, ay: 0 } }; },
+  more: () => [[-6, 0, 1.6], [6, 0, 1.6]],
+  poke(i) { this.rings.push({ i, t: 0 }); if (this.rings.length > 3) this.rings.shift(); },
+};

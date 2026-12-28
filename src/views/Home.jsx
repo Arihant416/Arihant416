@@ -3,17 +3,18 @@ import { FiArrowUpRight, FiMail } from 'react-icons/fi';
 import AppLink from '../components/AppLink';
 import { dated, outcomeText, rich } from '../components/text';
 import { pieceId } from '../components/pieces';
-import { CONTACT_DEK, CONTACT_TITLE, OFF_THE_CLOCK, PLACE, RESUME, SOCIALS } from '../data/contact';
+import { CONTACT_DEK, CONTACT_TITLE, OFF_THE_CLOCK, RESUME, SOCIALS } from '../data/contact';
 import { projects, workExperience } from '../data/experience';
 import { byline, headline, lede, status } from '../data/hero';
 import { tools } from '../data/skills';
 import { HOME } from '../pages';
+import { CHALK, COCOA, LAVENDER, LIME, VIOLET } from '../tints';
 import Page, { Key, Out } from '../site/Page';
 import QuotaConsole from '../site/QuotaConsole';
 import Rise from '../site/Rise';
 import Voices from '../site/Voices';
 import { usePages, useStage } from '../site/Stage';
-import { useDelhiTime, useMail } from '../site/useMail';
+import { useMail } from '../site/useMail';
 
 const def = Object.fromEntries(HOME.map((page) => [page.id, page]));
 const [perfios, intimetec] = workExperience;
@@ -70,22 +71,18 @@ const Falls = ({ word }) => (
 
 function Contact() {
   const { copied, write } = useMail();
-  const time = useDelhiTime();
   return (
     <Page def={def.contact} lay="contact" label="Contact" head={<><p className="cat"><b>Contact</b></p><h2 className="ask">{CONTACT_TITLE}</h2></>}>
       <p className="say">{CONTACT_DEK}</p>
       <p className="acts">
         <button type="button" className="go" onClick={write}><FiMail aria-hidden="true" />Drop an email</button>
         <Out className="go line" href={RESUME}>Resume</Out>
+        <Out className="net" href={SOCIALS[0].href}>{SOCIALS[0].label}</Out>
         <span className="copied" data-on={copied || undefined}>
           <span aria-hidden="true">Address copied</span>
           <span className="sr-only" role="status" aria-live="polite">{copied ? 'Address copied' : ''}</span>
         </span>
       </p>
-      <ul className="nets" aria-label="Elsewhere">
-        {SOCIALS.map(({ label, href }) => <li key={label}><Out href={href} className={`net net--${label.toLowerCase()}`}>{label}</Out></li>)}
-      </ul>
-      <p className="cap">{PLACE}, it's {time}. &copy; {new Date().getFullYear()} Arihant Jain. <a href="#top">Back to the start</a></p>
     </Page>
   );
 }
@@ -104,9 +101,9 @@ export const HOME_LIST = [
   { id: 'skills', big: 'Tools', small: 'What I work with' },
   { id: 'recommendations', big: 'Recommendations', small: "From people I've built with" },
   { id: 'off-the-clock', big: 'Off the clock', small: 'Haikyu!!, Bleach, alt-rock' },
-  { id: 'contact', big: 'Contact', small: 'Email, resume and links' },
+  { id: 'contact', big: 'Contact', small: 'Email, resume, LinkedIn' },
 ];
-export const HOME_NAMES = { top: 'Start', ...Object.fromEntries(HOME_LIST.map(({ id, big }) => [id, big])) };
+export const HOME_NAMES = { top: 'Start', ...Object.fromEntries(HOME_LIST.map(({ id, big }) => [id, big])), end: 'The end' };
 
 export default function Home({ start }) {
   usePages(HOME, { start });
@@ -127,7 +124,7 @@ export default function Home({ start }) {
           <p className="say">{lede}</p>
           <p className="by">{byline}</p>
           <p className="acts"><a className="go" href="#experience">See the work</a><Out className="go line" href={RESUME}>Resume</Out></p>
-          <p className="cap play">Push a domino. They get back up. <Key of="#FFB0C4">The 40 pink ones stand for the APIs I own.</Key></p>
+          <p className="cap play">Push a domino. They get back up. <Key of={LIME}>The 40 lime ones stand for the APIs I own.</Key></p>
         </div>
       </Page>
 
@@ -147,7 +144,7 @@ export default function Home({ start }) {
           ))}
         </ol>
         <p className="say">{rich(senior.summary)}</p>
-        <p className="cap play">One column is one month, and every step up is a promotion. <Key of="#FFFDF5">InTimeTec</Key> <Key of="#7F98F5">Perfios</Key> <Key of="#2443C6">Perfios, as a senior</Key></p>
+        <p className="cap play">One column is one month, and every step up is a promotion. <Key of={CHALK}>InTimeTec</Key> <Key of={LAVENDER}>Perfios</Key> <Key of={COCOA}>Perfios, as a senior</Key></p>
       </Page>
 
       <Story
@@ -161,7 +158,7 @@ export default function Home({ start }) {
         id="shared-egress-framework" parts={['90–95%']} w={19} n={26.5}
         floor={<><span className="ground" data-tag="before"><b>60–70%</b> before</span><span className="ground" data-tag="after"><b>90–95%</b> after</span></>}
       >
-        Two trays of 100 first attempts. Standing means it worked; <Key of="#8E74EA">the lighter ones are the measured range.</Key>
+        Two trays of 100 first attempts. Standing means it worked; <Key of={LAVENDER}>the lighter ones are the measured range.</Key>
       </Story>
 
       <Story
@@ -183,7 +180,7 @@ export default function Home({ start }) {
         <p className="cap at">Client RedBuilt (US). Onsite. Promoted from {dated(engineer.promotedFrom)}.</p>
         <p className="say">{rich(engineer.summary)}</p>
         <ul className="points">{engineer.outcomes.map((o) => <li key={outcomeText(o)}>{rich(outcomeText(o))}</li>)}</ul>
-        <p className="cap play"><Key of="#2443C6">The first three modules,</Key> <Key of="#FFFFFF">then six more.</Key></p>
+        <p className="cap play"><Key of={VIOLET}>The first three modules,</Key> <Key of={CHALK}>then six more.</Key></p>
       </Page>
 
       <Page

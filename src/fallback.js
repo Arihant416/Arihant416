@@ -9,7 +9,7 @@ import { testimonials } from './data/testimonials.js';
 import { tools } from './data/skills.js';
 import { pieceId, roleId } from './components/pieces.js';
 import { byline, headline, lede, status } from './data/hero.js';
-import { CONTACT_DEK, CONTACT_TITLE, OFF_THE_CLOCK, PLACE, RESUME, SOCIALS } from './data/contact.js';
+import { CONTACT_DEK, CONTACT_TITLE, OFF_THE_CLOCK, PLACE, RESUME, SOCIALS, SOURCE } from './data/contact.js';
 import { favorites, filmNotes, nowNotes, watchArchive } from './data/beyondWork.js';
 
 const esc = (value) => String(value)
@@ -41,6 +41,8 @@ const role = (r) => {
 const elsewhere = [...SOCIALS, { label: 'Resume', href: RESUME }]
   .map(({ label, href }) => `<li>${out(href, label)}</li>`).join('');
 
+const foot = `<footer><p class="nojs-meta">${esc(PLACE)}. ${out(SOURCE, 'The code is on GitHub')}. &copy; Arihant Jain</p></footer>`;
+
 const home = () => `
 <p class="nojs-note">A text version of the page. Turn on JavaScript for the full one.</p>
 <header><p class="nojs-name">Arihant Jain</p><p>${esc(byline)}</p></header>
@@ -57,10 +59,10 @@ const home = () => `
 <ul class="nojs-list">${testimonials.map((t) => `<li><blockquote><p>“${esc(t.quote)}”</p></blockquote><p class="nojs-meta">${out(t.linkedin, t.name)} · ${esc(t.relation)}</p></li>`).join('')}</ul>
 <h2 id="contact">${esc(CONTACT_TITLE)}</h2>
 <p>${esc(CONTACT_DEK)}</p>
-<p>${esc(PLACE)}</p>
 <ul class="nojs-links">${elsewhere}</ul>
 <p>Off the clock: ${esc(OFF_THE_CLOCK)} <a href="/beyond-work">Beyond work</a></p>
-</main>`;
+</main>
+${foot}`;
 
 const beyondWork = () => `
 <p class="nojs-note">A text version of the page. Turn on JavaScript for the full one.</p>
@@ -75,7 +77,8 @@ const beyondWork = () => `
 <h2 id="off-screen">Right now</h2>
 <ul class="nojs-list">${nowNotes.map((n) => `<li><h3>${esc(n.label)}: ${esc(n.title)}</h3><p>${esc(n.note)}</p></li>`).join('')}</ul>
 <p><a href="/">Back to the portfolio</a></p>
-</main>`;
+</main>
+${foot}`;
 
 const notFound = () => `
 <header><p class="nojs-name"><a href="/">Arihant Jain</a></p></header>
@@ -92,7 +95,7 @@ export const fallbackBody = (path) => `<div class="nojs">${(BODIES[path] ?? home
 // Day by default (index.css); night when the system asks for it (no script sets data-theme).
 // Selectors are .nojs-scoped so nothing here touches the app.
 export const FALLBACK_STYLE = `<style>
-@media (prefers-color-scheme: dark) { html:not([data-theme]) { --bg: #15162e; --line: #34365c; --text: #e6e5fa; --dim: #cbcaea; --muted: #a7a6cc; --accent: #9db0ff; } }
+@media (prefers-color-scheme: dark) { html:not([data-theme]) { --bg: #171912; --line: #3a3d30; --text: #e8e9df; --dim: #cfd0c3; --muted: #a9ab9c; --accent: #cbc1e3; } }
 html:not([data-theme]) body { background: var(--bg); color: var(--text); }
 .nojs { box-sizing: border-box; width: min(100%, 76rem); margin: 0 auto; padding: clamp(1.5rem, 5vw, 4rem) clamp(1.25rem, 5vw, 3rem) 4rem; font: 1rem/1.6 var(--font-sans); color: var(--dim); }
 .nojs h1, .nojs h2, .nojs h3, .nojs h4 { font-family: var(--font-serif); color: var(--text); font-weight: 500; line-height: 1.2; margin: 2.5rem 0 .5rem; }
@@ -109,6 +112,7 @@ html:not([data-theme]) body { background: var(--bg); color: var(--text); }
 .nojs-lede { font-size: 1.125rem; }
 .nojs-list, .nojs-links { list-style: none; padding: 0; margin: 0; }
 .nojs-list ul { padding-left: 1.1rem; max-width: 68ch; }
+.nojs footer { margin-top: 3rem; }
 .nojs-links { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: .5rem 0; }
 .nojs-facts, .nojs-skills { display: grid; gap: 1rem 2rem; margin: 1.5rem 0 0; }
 .nojs-facts { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }

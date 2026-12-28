@@ -57,21 +57,21 @@
 
 :root,
 [data-theme='light'] {
-  --bg: #f7eedf;
-  --line: #dccfba;
-  --text: #1b1a33;
-  --dim: #38364f;
-  --muted: #56536b;
-  --accent: #2443c6;
+  --bg: #e4e5da;
+  --line: #c4c6b4;
+  --text: #281710;
+  --dim: #47342b;
+  --muted: #63524a;
+  --accent: #54467f;
 }
 
 [data-theme='dark'] {
-  --bg: #15162e;
-  --line: #34365c;
-  --text: #e6e5fa;
-  --dim: #cbcaea;
-  --muted: #a7a6cc;
-  --accent: #9db0ff;
+  --bg: #171912;
+  --line: #3a3d30;
+  --text: #e8e9df;
+  --dim: #cfd0c3;
+  --muted: #a9ab9c;
+  --accent: #cbc1e3;
 }
 
 :root {

@@ -1,8 +1,8 @@
 // The sets for Beyond work: the same cast, off duty. Loaded with that route only.
 // (How a scene is written: see scenes.js.)
 import { M, N, ST, TAU, UP, away, clamp, hash, light, mix, qmul, ramp, rnd, rot, smooth, turn } from './cast.js';
+import { BARK, CHALK, CLAY, COCOA, LAVENDER, LILAC, LIME, MOSS, PEBBLE, STONE, VIOLET } from '../tints.js';
 
-const PINK = '#FFB0C4', COBALT = '#2443C6', AMBER = '#FFC04A', CREAM = '#FFF9EC', RED = '#C42745';
 const X = [1, 0, 0], Z = [0, 0, 1];
 const spin = (d, k, q) => { d[k + 4] = q[0]; d[k + 5] = q[1]; d[k + 6] = q[2]; d[k + 7] = q[3]; };
 const paint = (d, k, c, e) => { d[k + 12] = c[0]; d[k + 13] = c[1]; d[k + 14] = c[2]; d[k + 15] = e; };
@@ -19,14 +19,14 @@ export const scenes = {
         const z = r * pz, y = r * rise;
         for (let s = 0; s < seats; s++) {
           const x = (s - (seats - 1) / 2) * px, lean = turn(X, 0.16);
-          a.push({ p: [x, y + 0.72, z + 0.3], q: lean, h: [0.36, 0.42, 0.08], r: 0.08, c: RED, g: 0.35 }, { p: [x, y + 0.36, z - 0.02], h: [0.34, 0.09, 0.3], r: 0.06, c: RED, g: 0.35 },
-            { p: [x - 0.42, y + 0.42, z], h: [0.045, 0.2, 0.28], r: 0.03, c: '#3A1430', g: 0.5 }, { p: [x + 0.42, y + 0.42, z], h: [0.045, 0.2, 0.28], r: 0.03, c: '#3A1430', g: 0.5 });
+          a.push({ p: [x, y + 0.72, z + 0.3], q: lean, h: [0.36, 0.42, 0.08], r: 0.08, c: COCOA, g: 0.35 }, { p: [x, y + 0.36, z - 0.02], h: [0.34, 0.09, 0.3], r: 0.06, c: COCOA, g: 0.35 },
+            { p: [x - 0.42, y + 0.42, z], h: [0.045, 0.2, 0.28], r: 0.03, c: BARK, g: 0.5 }, { p: [x + 0.42, y + 0.42, z], h: [0.045, 0.2, 0.28], r: 0.03, c: BARK, g: 0.5 });
         }
-        ex.push({ p: [0, y - 0.02 - rise / 2, z + 0.06], h: [(seats * px) / 2 + 0.25, rise / 2 + 0.05, pz / 2], r: 0.03, c: '#2A1238', g: 0.2, v: 0 });
+        ex.push({ p: [0, y - 0.02 - rise / 2, z + 0.06], h: [(seats * px) / 2 + 0.25, rise / 2 + 0.05, pz / 2], r: 0.03, c: BARK, g: 0.2, v: 0 });
       }
       const r = 3, x = 4 - (seats - 1) / 2;
       this.me = ex.length;
-      ex.push({ p: [x * px, r * rise + 1.16, r * pz + 0.02], h: [0.21, 0.32, 0.18], r: 0.12, c: PINK, g: 0.5, e: 0.3 });
+      ex.push({ p: [x * px, r * rise + 1.16, r * pz + 0.02], h: [0.21, 0.32, 0.18], r: 0.12, c: LIME, g: 0.5, e: 0.3 });
       return a.concat(ex);
     },
     tags(tall) { const { w, h, up } = this.plan(tall); return { screen: { o: [-w / 2, up + h, -3.4], u: X, v: [0, -1, 0], width: w, ay: 0 } }; },
@@ -46,9 +46,9 @@ export const scenes = {
     make() {
       const a = [], ex = [], n = [10, 16, 21, 27, 33, 39, 44, 50];
       this.own = [];
-      n.forEach((k, g) => { const r = 0.72 + g * 0.5; for (let i = 0; i < k; i++) { const t = ((i + (g % 2) / 2) / k) * TAU, w = (Math.PI * r) / k - 0.02; this.own.push([r, t]); a.push({ p: [Math.sin(t) * r, 0.17, Math.cos(t) * r], q: turn(UP, t), h: [w, g === 0 ? 0.24 : 0.15, 0.225], r: 0.06, g: 0.8, c: g === 0 ? AMBER : g % 3 === 1 ? '#3A1464' : g % 3 === 2 ? '#4B1C7E' : '#2C0F4F' }); } });
+      n.forEach((k, g) => { const r = 0.72 + g * 0.5; for (let i = 0; i < k; i++) { const t = ((i + (g % 2) / 2) / k) * TAU, w = (Math.PI * r) / k - 0.02; this.own.push([r, t]); a.push({ p: [Math.sin(t) * r, 0.17, Math.cos(t) * r], q: turn(UP, t), h: [w, g === 0 ? 0.24 : 0.15, 0.225], r: 0.06, g: 0.8, c: g === 0 ? LIME : g % 2 ? COCOA : BARK }); } });
       this.to ??= 0; this.at = this.to;
-      for (let i = 0; i < 4; i++) ex.push({ p: [0, 2, 0], h: [this.H * 0.356 + 0.07, this.H / 2 + 0.07, 0.045], r: 0.04, c: CREAM, g: 0.4, v: 0 });
+      for (let i = 0; i < 4; i++) ex.push({ p: [0, 2, 0], h: [this.H * 0.356 + 0.07, this.H / 2 + 0.07, 0.045], r: 0.04, c: CHALK, g: 0.4, v: 0 });
       return a.concat(ex);
     },
     more: () => [[-4.6, 0, 0], [4.6, 0, 0], [0, 4.1, 2.8], [0, 0, 4.7]],
@@ -89,10 +89,10 @@ export const scenes = {
       for (let i = 0; i < this.titles; i++) {
         const c = i % cols, r = Math.floor(i / cols), n = Math.min(cols, this.titles - r * cols), p = [(c - (n - 1) / 2) * px, (rows - 1 - r) * py + 0.16 + H + 0.1, 0.02];
         this.home.push(p);
-        a.push({ p, h: [W, H, 0.05], r: 0.03, c: CREAM, g: 0.4, v: 0.02 });
+        a.push({ p, h: [W, H, 0.05], r: 0.03, c: CHALK, g: 0.4, v: 0.02 });
       }
-      for (let r = 0; r < rows; r++) for (let i = 0; i < each; i++) a.push({ p: [(i - (each - 1) / 2) * (wide / each), r * py + 0.1, 0], h: [wide / each / 2 - 0.006, 0.075, 0.26], r: 0.03, g: 0.4, c: i % 9 === 4 ? PINK : i % 2 ? '#7A4FC4' : '#8B62D2' });
-      while (a.length < N) a.push(away(0, 0, '#7A4FC4'));
+      for (let r = 0; r < rows; r++) for (let i = 0; i < each; i++) a.push({ p: [(i - (each - 1) / 2) * (wide / each), r * py + 0.1, 0], h: [wide / each / 2 - 0.006, 0.075, 0.26], r: 0.03, g: 0.4, c: i % 9 === 4 ? LIME : i % 2 ? VIOLET : LAVENDER });
+      while (a.length < N) a.push(away(0, 0, VIOLET));
       return a;
     },
     act(o, t, x) { // a search brings the titles it finds to the front
@@ -137,13 +137,13 @@ export const scenes = {
     make(tall) {
       this.way = this.line(tall);
       const g = this.way.length2 / this.frames / 2 + 0.004, m = g * 0.8; // half a frame, half a picture
-      const tones = ['#2443C6', '#F6F7FF', '#E6334F', '#FFC04A', '#F6F7FF', '#2E9E63'], a = [];
+      const tones = [LAVENDER, CHALK, COCOA, LILAC, CHALK, VIOLET], a = [];
       this.g = g;
       const lay = (f, dx, y, h, c, e, r, g) => { const [x, z, yaw] = this.path((f + 0.5) / this.frames), q = turn(UP, yaw), v = rot(q, [dx, 0, 0]); a.push({ p: [x + v[0], y, z + v[2]], q, h, r, c, g, e, v: 0.03 }); };
       for (let f = 0; f < this.frames; f++) {
-        lay(f, 0, 1.5, [g, 1.42, 0.03], '#2A0B1E', 0, 0.02, 0.7);
+        lay(f, 0, 1.5, [g, 1.42, 0.03], BARK, 0, 0.02, 0.7);
         lay(f, 0, 1.5, [m, 0.8, 0.055], tones[f % 6], 0.1, 0.05, 0.6);
-        for (const y of [0.34, 2.66]) for (const s of [-1, 1]) lay(f, s * g * 0.47, y, [g * 0.22, 0.095, 0.05], '#FFF3EA', 0.18, 0.03, 0.3);
+        for (const y of [0.34, 2.66]) for (const s of [-1, 1]) lay(f, s * g * 0.47, y, [g * 0.22, 0.095, 0.05], CHALK, 0.18, 0.03, 0.3);
       }
       return a;
     },
@@ -180,32 +180,32 @@ export const scenes = {
     make() {
       const { a, r } = this.loop, L = 2 * (2 * a + Math.PI * r), out = [], ex = [];
       this.cars = [];
-      for (let i = 0; i < 48; i++) { const [x, z, yaw] = this.at((i / 48) * L); out.push({ p: [x, 0.04, z], q: turn(UP, yaw), h: [0.1, 0.045, 0.52], r: 0.03, c: '#C98B5B', g: 0.2 }); }
+      for (let i = 0; i < 48; i++) { const [x, z, yaw] = this.at((i / 48) * L); out.push({ p: [x, 0.04, z], q: turn(UP, yaw), h: [0.1, 0.045, 0.52], r: 0.03, c: CLAY, g: 0.2 }); }
       const part = (back, dx, y, dz, h, c, rr = 0.06, e = 0, q = null) => { this.cars.push([back, dx, y, dz, q]); out.push({ p: [0, y, 0], h, r: rr, c, g: 0.65, e }); };
-      const wheels = (b, xs) => { for (const x of xs) for (const z of [-0.4, 0.4]) part(b, x, 0.24, z, [0.17, 0.17, 0.05], '#2B2050', 0.16); };
+      const wheels = (b, xs) => { for (const x of xs) for (const z of [-0.4, 0.4]) part(b, x, 0.24, z, [0.17, 0.17, 0.05], BARK, 0.16); };
       // the engine
-      part(0, 0, 0.42, 0, [0.95, 0.1, 0.36], '#2B2050'); part(0, 0.28, 0.82, 0, [0.6, 0.31, 0.31], RED, 0.16); part(0, -0.6, 1.02, 0, [0.32, 0.52, 0.38], COBALT, 0.08); part(0, -0.6, 1.6, 0, [0.42, 0.07, 0.46], AMBER, 0.05);
-      part(0, 0.62, 1.28, 0, [0.12, 0.22, 0.12], '#2B2050', 0.08); part(0, 0.9, 0.82, 0, [0.05, 0.13, 0.13], AMBER, 0.1, 0.6); part(0, 0.18, 1.2, 0, [0.12, 0.12, 0.12], AMBER, 0.1); wheels(0, [-0.6, 0, 0.6]);
+      part(0, 0, 0.42, 0, [0.95, 0.1, 0.36], BARK); part(0, 0.28, 0.82, 0, [0.6, 0.31, 0.31], VIOLET, 0.16); part(0, -0.6, 1.02, 0, [0.32, 0.52, 0.38], COCOA, 0.08); part(0, -0.6, 1.6, 0, [0.42, 0.07, 0.46], LIME, 0.05);
+      part(0, 0.62, 1.28, 0, [0.12, 0.22, 0.12], BARK, 0.08); part(0, 0.9, 0.82, 0, [0.05, 0.13, 0.13], LIME, 0.1, 0.6); part(0, 0.18, 1.2, 0, [0.12, 0.12, 0.12], LIME, 0.1); wheels(0, [-0.6, 0, 0.6]);
       this.funnel = [0.62, 1.55];
       // four wagons, each with its load
-      const loads = ['#FFB0C4', '#FFC04A', '#7FD1B9', '#8FAEFF'];
+      const loads = [LAVENDER, LIME, CLAY, STONE];
       for (let w = 0; w < 4; w++) {
         const b = 2.15 + w * 1.95;
-        part(b, 0, 0.44, 0, [0.82, 0.1, 0.38], '#2B2050'); part(b, 0, 0.72, 0.39, [0.82, 0.18, 0.04], loads[w], 0.03); part(b, 0, 0.72, -0.39, [0.82, 0.18, 0.04], loads[w], 0.03); wheels(b, [-0.5, 0.5]);
-        for (let i = 0; i < 12; i++) part(b, (i % 4) * 0.38 - 0.57, 0.71 + Math.floor(i / 8) * 0.33, (Math.floor(i / 4) % 2) * 0.36 - 0.18, [0.16, 0.16, 0.16], i % 3 === 0 ? CREAM : loads[(w + 1 + (i % 2)) % 4], 0.05);
+        part(b, 0, 0.44, 0, [0.82, 0.1, 0.38], BARK); part(b, 0, 0.72, 0.39, [0.82, 0.18, 0.04], loads[w], 0.03); part(b, 0, 0.72, -0.39, [0.82, 0.18, 0.04], loads[w], 0.03); wheels(b, [-0.5, 0.5]);
+        for (let i = 0; i < 12; i++) part(b, (i % 4) * 0.38 - 0.57, 0.71 + Math.floor(i / 8) * 0.33, (Math.floor(i / 4) % 2) * 0.36 - 0.18, [0.16, 0.16, 0.16], i % 3 === 0 ? CHALK : loads[(w + 1 + (i % 2)) % 4], 0.05);
       }
       this.first = 48; this.smoke = out.length;
-      for (let i = 0; i < 14; i++) out.push({ p: [0, 2, 0], h: [0.12, 0.12, 0.12], r: 0.1, c: '#FFFFFF', g: 0.1 });
+      for (let i = 0; i < 14; i++) out.push({ p: [0, 2, 0], h: [0.12, 0.12, 0.12], r: 0.1, c: CHALK, g: 0.1 });
       // a town of toy blocks inside the loop
-      const R = rnd(31), tones = [COBALT, PINK, AMBER, '#7FD1B9', CREAM, RED, '#8FAEFF'], plots = [[-3.1, 0.3], [-1.7, -0.7], [-0.3, 0.5], [1.2, -0.5], [2.6, 0.4], [3.9, -0.4], [-4.3, -0.6], [0.5, -1.3], [-2.4, 1.1], [2, 1.2]];
+      const R = rnd(31), tones = [VIOLET, LILAC, LIME, STONE, CHALK, COCOA, LAVENDER], plots = [[-3.1, 0.3], [-1.7, -0.7], [-0.3, 0.5], [1.2, -0.5], [2.6, 0.4], [3.9, -0.4], [-4.3, -0.6], [0.5, -1.3], [-2.4, 1.1], [2, 1.2]];
       let n = 0;
       while (out.length < N) { const [x, z] = plots[n % plots.length], y = Math.floor(n / plots.length), s = 0.34; if (y < 2 + (n % plots.length) % 5) out.push({ p: [x, s + y * s * 2.02, z], q: turn(UP, (R() - 0.5) * 0.5), h: [s, s, s], r: 0.07, c: tones[Math.floor(R() * 7)], g: 0.5 }); n++; if (n > 80) break; }
       // twelve trees behind the line, and one block somebody left on the floor
       for (let i = 0; i < 12 && out.length + 4 <= N; i++) {
         const x = (i - 5.5) * 1.12 + (R() - 0.5) * 0.5, z = -4.15 - R() * 1.1 - (i % 2) * 0.55, big = 0.85 + R() * 0.45;
-        [[0.16, 0.1, 0.16, '#B87A4B'], [0.44, 0.36, 0.2, '#2E9E63'], [0.76, 0.28, 0.17, '#39B274'], [1.03, 0.18, 0.14, '#57C98C']].forEach(([y, w, h, c]) => out.push({ p: [x, y * big, z], q: turn(UP, R() * 1.5), h: [w * big, h * big, w * big], r: 0.06, c, g: 0.35 }));
+        [[0.16, 0.1, 0.16, COCOA], [0.44, 0.36, 0.2, MOSS], [0.76, 0.28, 0.17, MOSS], [1.03, 0.18, 0.14, MOSS]].forEach(([y, w, h, c]) => out.push({ p: [x, y * big, z], q: turn(UP, R() * 1.5), h: [w * big, h * big, w * big], r: 0.06, c, g: 0.35 }));
       }
-      while (out.length < N) out.push({ p: [-2.4, 0.3, 4.1], q: turn(UP, 0.6), h: [0.3, 0.3, 0.3], r: 0.07, c: AMBER, g: 0.5 });
+      while (out.length < N) out.push({ p: [-2.4, 0.3, 4.1], q: turn(UP, 0.6), h: [0.3, 0.3, 0.3], r: 0.07, c: LIME, g: 0.5 });
       this.s = 0; this.v = 1.5;
       return out.slice(0, N).concat(ex);
     },
@@ -232,11 +232,11 @@ export const scenes = {
       this.ups = new Float32Array(this.bars).fill(0.4); this.hit = 0;
       for (let b = 0; b < this.bars; b++) {
         const x = (b - (this.bars - 1) / 2) * px, an = x / R, q = turn(UP, -an);
-        for (let i = 0; i < 10; i++) a.push({ p: [Math.sin(an) * R, 0.24 + i * 0.47, R - Math.cos(an) * R], q, h: [w, 0.2, 0.3], r: 0.07, c: '#2D2460', g: 0.6 });
+        for (let i = 0; i < 10; i++) a.push({ p: [Math.sin(an) * R, 0.24 + i * 0.47, R - Math.cos(an) * R], q, h: [w, 0.2, 0.3], r: 0.07, c: VIOLET, g: 0.6 });
       }
       const mixC = (p, q, t) => light(p).map((v, j) => mix(v, light(q)[j], t));
-      this.on = Array.from({ length: 10 }, (_, i) => (i < 5 ? mixC('#3E63FF', '#C04DFF', i / 5) : mixC('#FF4F8B', '#FFC04A', (i - 5) / 4)));
-      this.off = light('#2D2460');
+      this.on = Array.from({ length: 10 }, (_, i) => (i > 6 ? light(LIME) : i < 4 ? mixC(VIOLET, LAVENDER, 0.3 + i * 0.23) : mixC(LAVENDER, LILAC, (i - 3) / 3)));
+      this.off = light(VIOLET);
       return a;
     },
     level(b, t) { // a slow rock beat: kick on the left, guitars in the middle, cymbals on the right
@@ -266,9 +266,9 @@ fitBox: [[-5.4, 0, -1.9], [5.4, 0.1, 2.9]],
       return mix(right, left, turned);
     },
     make() {
-      const a = [], tone = ['#FFFDF6', '#FBF7EA'];
+      const a = [], tone = [CHALK, PEBBLE];
       for (let i = 0; i < N; i++) a.push({ p: [0, 0.2, 0], h: [this.w, 0.006, this.d], r: 0.004, c: tone[i % 2], g: 0.08, v: 0.03 });
-      const ex = [{ p: [this.w + 0.1, 0.07, 0], h: [this.w + 0.12, 0.05, this.d + 0.13], r: 0.05, c: COBALT, g: 0.6, v: 0 }, { p: [-this.w - 0.1, 0.07, 0], h: [this.w + 0.12, 0.05, this.d + 0.13], r: 0.05, c: COBALT, g: 0.6, v: 0 }, { p: [0, 0.05, 0], h: [0.3, 0.045, this.d + 0.13], r: 0.04, c: '#1B349C', g: 0.6, v: 0 }, { p: [0.9, 0.3, this.d + 0.55], h: [0.1, 0.012, 0.5], r: 0.01, c: PINK, g: 0.3, v: 0 }];
+      const ex = [{ p: [this.w + 0.1, 0.07, 0], h: [this.w + 0.12, 0.05, this.d + 0.13], r: 0.05, c: COCOA, g: 0.6, v: 0 }, { p: [-this.w - 0.1, 0.07, 0], h: [this.w + 0.12, 0.05, this.d + 0.13], r: 0.05, c: COCOA, g: 0.6, v: 0 }, { p: [0, 0.05, 0], h: [0.3, 0.045, this.d + 0.13], r: 0.04, c: BARK, g: 0.6, v: 0 }, { p: [0.9, 0.3, this.d + 0.55], h: [0.1, 0.012, 0.5], r: 0.01, c: LIME, g: 0.3, v: 0 }];
       this.from = 0.3; this.p = 0.3;
       this.set((k, q) => { const b = a[k]; b.p = q.p; b.q = q.q; }, 0.42);
       return a.concat(ex);

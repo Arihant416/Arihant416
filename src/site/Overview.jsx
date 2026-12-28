@@ -32,7 +32,7 @@ export default function Overview({ open, onClose, pages, list, home, buttonRef }
     leaving.current = false;
     setShown(current);
     show(current);
-    panel.current.querySelector(`a[href="#${pages[current]?.id}"]`)?.focus({ preventScroll: true });
+    (panel.current.querySelector(`a[href="#${pages[current]?.id}"]`) ?? panel.current.querySelector('a')).focus({ preventScroll: true }); // (the footer isn't on the list)
     return () => {
       document.documentElement.classList.remove('reading');
       clearTimeout(timer.current);

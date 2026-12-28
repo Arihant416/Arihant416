@@ -23,7 +23,7 @@ let seen = 0;
 for (const pg of [...HOME, ...BEYOND]) {
   for (const [w, h] of SCREENS) {
     const tall = isTall(w, h), f = all[pg.scene];
-    let room = tall ? [0.05, 0.2, 0.95, 0.6] : pg.wide;
+    let room = tall ? [0.05, 0.2, 0.95, 0.6] : (h <= 540 && pg.low || pg).wide;
     if (tall && pg.tallRoom) room = pg.tallRoom(room);
     const list = f.make(tall), shot = fit(boxOf(f, tall, list), { ...f.cam, ...(tall ? f.camTall : {}) }, room, w / h), cam = camera(shot, w / h);
     assert.ok(shot.D > 4 && shot.D < 190, `${pg.id} at ${w}x${h}: the camera found its place (${shot.D.toFixed(1)})`);

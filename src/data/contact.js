@@ -1,4 +1,4 @@
-// Contact details and the sign-off, shared by Footer.jsx and the no-JavaScript text page
+// Contact details, shared by the contact page, the footer and the no-JavaScript text page
 // (src/fallback.js).
 // The address is never written whole into the page (Arihant, Dec 12: "I'd avoid sharing
 // email"): the "Drop an email" button joins these two parts on click, and the text page spells
@@ -16,6 +16,8 @@ export const SOCIALS = [
   { label: 'X', href: 'https://x.com/Arihant2302' },
   { label: 'Instagram', href: 'https://instagram.com/arihannnt' },
 ];
+
+export const SOURCE = 'https://github.com/Arihant416/Arihant416';
 
 // The contact card's heading and line: the other half of the hero's hiring status. Wording is
 // Arihant's (Dec 12, board option A).

@@ -7,6 +7,7 @@ import { HOME } from './pages';
 import { applyHead, routeFor } from './routes';
 import { consumeRouteFocus, requestRouteFocusFor } from './routeFocus';
 import Bar from './site/Bar';
+import End from './site/End';
 import Overview from './site/Overview';
 import Rail from './site/Rail';
 import { StageProvider, useStage } from './site/Stage';
@@ -100,6 +101,7 @@ function Site() {
       <Bar pages={pages} route={there ? '/beyond-work' : '/'} open={open} onOverview={() => setOpen((was) => !was)} overviewRef={overview} />
       <div className="under" inert={open || undefined}>
         <View start={route.start} />
+        <End home={!there} />
         <Rail pages={pages} names={there ? beyond.names : HOME_NAMES} />
       </div>
       <Overview open={open} onClose={close} pages={pages} list={there ? beyond.list : HOME_LIST} home={!there} buttonRef={overview} />
