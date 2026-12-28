@@ -27,7 +27,6 @@ module.exports = {
       fontFamily: {
         sans: ['Geist', 'Geist Fallback', 'system-ui', 'sans-serif'],
         serif: ['Fraunces', 'Fraunces Fallback', 'Georgia', 'serif'],
-        mono: ['Geist Mono', 'Geist Mono Fallback', 'ui-monospace', 'monospace'],
       },
     },
   },

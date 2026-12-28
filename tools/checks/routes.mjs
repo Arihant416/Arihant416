@@ -1,6 +1,6 @@
 // Every route's head comes from one list (src/routes.js), used by the app and by the build.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { ROUTES, SITE, applyHead, headFor, routeFor } from '../../src/routes.js';
 
 assert.equal(ROUTES[0].path, '/', 'the home route comes first (index.html takes its head)');
@@ -14,6 +14,18 @@ for (const route of ROUTES) {
 }
 assert.equal(routeFor('/beyond-work').path, '/beyond-work');
 assert.equal(routeFor('/no-such-page').path, '/', 'unknown paths render, and are titled, as home');
+
+// index.html ships the home route's own tags, picture included.
+for (const [attr, key, content] of headFor(ROUTES[0]).meta) {
+  const tag = readFileSync(new URL('../../index.html', import.meta.url), 'utf8').match(new RegExp(`<meta\\s+${attr}="${key}"\\s+content="([^"]*)"`));
+  assert.equal(tag?.[1], content, `index.html: ${key}`);
+}
+// Every picture in public/ is one a page uses, or an old share still points to; figures printed in
+// a picture can't be searched, so nothing else is left lying there.
+const SHARED_BEFORE = ['og-image.png', 'og-reliability.jpg', 'og-beyond-work.png'];
+for (const name of readdirSync(new URL('../../public/', import.meta.url)).filter((n) => /\.(png|jpe?g|webp)$/.test(n))) {
+  assert.ok(SHARED_BEFORE.includes(name) || ROUTES.some((r) => r.image.endsWith(`/${name}`)), `public/${name} is used by a page`);
+}
 
 // Vercel serves each non-home route's own HTML (a direct visit gets the right head before JS).
 const vercel = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8'));

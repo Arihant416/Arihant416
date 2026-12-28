@@ -3,9 +3,9 @@
 @tailwind utilities;
 
 /* ==========================================================================
-   Pour Drop: type and palette (design notes: PR body, "Palette" and "Type").
-   A warm white day paper, neutral graphite everywhere else, one cobalt accent for what you can
-   act on and what changed. The ink (src/pour/pour.css) is the other theme's paper.
+   Type, and the few colours a page needs before (or without) the blocks: the text page for
+   visitors without JavaScript and the 404 page (src/fallback.js). The site itself is
+   src/blocks.css; each page's paper and ink are in src/pages.js.
    ========================================================================== */
 
 /* --- Self-hosted faces (public/fonts, OFL; FONTS.txt says where they come from) ----- */
@@ -23,23 +23,6 @@
   font-weight: 400 650;
   font-display: swap;
   src: url('/fonts/geist-latin-wght.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Geist Mono';
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url('/fonts/geist-mono-latin-wght.woff2') format('woff2');
-}
-
-/* The preloader's and the header wordmark's face: Space Grotesk, 5.8 KB, letters and space only. */
-@font-face {
-  font-family: 'Space Grotesk';
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: block; /* the letters wait for it anyway (PourTide.jsx font gate) */
-  src: url('/fonts/space-grotesk-wordmark-wght.woff2') format('woff2');
 }
 
 /* Metric-matched fallbacks: the swap to the web font moves nothing. size-adjust is the
@@ -72,99 +55,28 @@
   line-gap-override: 0%;
 }
 
-@font-face {
-  font-family: 'Geist Mono Fallback';
-  src: local('Courier New'), local('Liberation Mono');
-  size-adjust: 100%;
-  ascent-override: 100.5%;
-  descent-override: 29.5%;
-  line-gap-override: 0%;
+:root,
+[data-theme='light'] {
+  --bg: #e9e7f2;
+  --line: #c9c6da;
+  --text: #17153a;
+  --dim: #34315a;
+  --muted: #504d75;
+  --accent: #2443c6;
 }
 
-:root,
 [data-theme='dark'] {
-  /* Night: graphite paper, soft off-white text. No brown in any dark value. */
-  --bg: #131416;
-  --surface: #1b1c1f;
-  --surface2: #232428;
-  --line: #303236;
-  --text: #ece9e3;
-  --dim: #cfcdc9;
-  --muted: #a3a2a0;
-  --accent: #8ea4ea;
-  --on-accent: #131416;
-  /* Status colours: the quota console only. */
-  --ok: #6fcfb8;
-  --bad: #f08f74;
-  --shadow: 0 20px 44px -28px rgba(0, 0, 0, 0.7);
-  --plate-edge: #34363b;
+  --bg: #15162e;
+  --line: #34365c;
+  --text: #e6e5fa;
+  --dim: #cbcaea;
+  --muted: #a7a6cc;
+  --accent: #9db0ff;
+}
 
+:root {
   --font-serif: 'Fraunces', 'Fraunces Fallback', 'Fraunces Fallback TNR', Georgia, serif;
   --font-sans: 'Geist', 'Geist Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-code: 'Geist Mono', 'Geist Mono Fallback', ui-monospace, 'SFMono-Regular', Menlo, monospace;
-  --font-display: var(--font-serif);
-  --font-preloader: 'Space Grotesk', 'Geist Fallback', system-ui, sans-serif;
-  /* The header wordmark's face. Swap this one line to change it (a new face also needs its
-     @font-face above and a preload in index.html). */
-  --font-wordmark: var(--font-preloader);
-
-  /* Legacy names still read by Beyond Work and older rules */
-  --bg-card: var(--surface);
-  --bg-card2: var(--surface2);
-  --border: var(--line);
-  --border-mute: var(--surface2);
-  --text-dim: var(--dim);
-  --muted2: var(--line);
-  --accent2: var(--bad);
-
-  --container: 1440px; /* 1680px from 1600 px wide: see the media query below */
-  --gutter: clamp(1.25rem, 5vw, 4.5rem);
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-}
-
-[data-theme='light'] {
-  /* Day: a warm white paper (the one warm surface), neutral graphite text and greys. */
-  --bg: #f8f7f4;
-  --surface: #fdfcfa;
-  --surface2: #efeeea;
-  --line: #dddcd7;
-  --text: #181819;
-  --dim: #3b3b3c;
-  --muted: #565657;
-  --accent: #2b4cc0;
-  --on-accent: #f8f7f4;
-  --ok: #0b6656;
-  --bad: #a8402a;
-  --shadow: 0 1px 0 rgba(20, 22, 26, 0.04), 0 20px 44px -28px rgba(20, 22, 26, 0.3);
-  --plate-edge: #dddcd7;
-}
-
-/* Soft tints follow whichever palette is active. */
-:root {
-  --ok-soft: color-mix(in srgb, var(--ok) 9%, transparent);
-  --bad-soft: color-mix(in srgb, var(--bad) 9%, transparent);
-  --accent-soft: color-mix(in srgb, var(--accent) 9%, transparent);
-  --neutral-soft: color-mix(in srgb, var(--text) 7%, transparent);
-}
-
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 88px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
 }
 
 body {
@@ -172,47 +84,10 @@ body {
   color: var(--text);
   font-family: var(--font-sans);
   font-size: 1rem;
-  line-height: 1.6;
+  line-height: 1.5;
   font-synthesis-weight: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
-}
-
-:root.theme-crossfade {
-  overflow-x: clip;
-}
-
-:root.theme-crossfade :is(body, .pd-nav *) {
-  transition: none;
-}
-
-:root.theme-crossfade::view-transition {
-  pointer-events: none;
-  overflow: clip;
-}
-
-:root.theme-crossfade::view-transition-group(root) {
-  animation-duration: 420ms;
-  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-main {
-  width: 100%;
-}
-
-::selection {
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-html {
-  scrollbar-color: color-mix(in srgb, var(--text) 28%, transparent) var(--bg);
-}
-
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
 }
 
 /* Read by screen readers, not shown. */
@@ -223,65 +98,4 @@ html {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-/* Large monitors: the page widens to about 80% of a 1920 px screen; reading measures stay
-   capped by their own max-width, so lines never get long. */
-@media (min-width: 1600px) {
-  :root { --container: 1680px; }
-}
-
-.page-shell {
-  width: min(100%, var(--container));
-  margin-inline: auto;
-  padding-inline: var(--gutter);
-}
-
-/* Beyond Work route fallback */
-.bw-route-loading {
-  min-height: 100svh;
-  background: var(--bg);
-}
-
-/* Shared by Beyond Work's header */
-.spatial-icon-button {
-  display: inline-grid;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  padding: 0;
-  color: var(--text);
-  cursor: pointer;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .spatial-icon-button:hover {
-    border-color: var(--muted);
-  }
-}
-
-.skip-link {
-  position: fixed;
-  z-index: 1000;
-  top: 0.75rem;
-  left: 0.75rem;
-  border-radius: 10px;
-  background: var(--text);
-  padding: 0.625rem 0.875rem;
-  color: var(--bg);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  text-decoration: none;
-  transform: translateY(-200%);
-}
-
-.skip-link:focus {
-  transform: none;
-}
-
-main:focus {
-  outline: none;
 }

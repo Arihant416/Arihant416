@@ -1,6 +1,6 @@
 // The text page a visitor gets without JavaScript (and what any reader that doesn't run scripts
 // reads): written into each route's HTML inside <noscript> at build time (vite.config.mjs), so
-// it never shows, and never runs, when the app does. The Pour Drop intro is untouched.
+// it never shows, and never runs, when the app does.
 // Every word comes from src/data, the same modules the app renders; nothing is retyped here
 // but section names. tools/checks/fallback.mjs builds both routes from index.html and checks
 // them.
@@ -89,10 +89,10 @@ const BODIES = { '/': home, '/beyond-work': beyondWork, '/404': notFound };
 
 export const fallbackBody = (path) => `<div class="nojs">${(BODIES[path] ?? home)()}\n</div>`;
 
-// Night by default, as the app; day when the system asks for it (no script sets data-theme).
+// Day by default (index.css); night when the system asks for it (no script sets data-theme).
 // Selectors are .nojs-scoped so nothing here touches the app.
 export const FALLBACK_STYLE = `<style>
-@media (prefers-color-scheme: light) { html:not([data-theme]) { --bg: #f8f7f4; --text: #181819; --dim: #3b3b3c; --muted: #565657; --line: #dddcd7; --accent: #2b4cc0; } }
+@media (prefers-color-scheme: dark) { html:not([data-theme]) { --bg: #15162e; --line: #34365c; --text: #e6e5fa; --dim: #cbcaea; --muted: #a7a6cc; --accent: #9db0ff; } }
 html:not([data-theme]) body { background: var(--bg); color: var(--text); }
 .nojs { box-sizing: border-box; width: min(100%, 76rem); margin: 0 auto; padding: clamp(1.5rem, 5vw, 4rem) clamp(1.25rem, 5vw, 3rem) 4rem; font: 1rem/1.6 var(--font-sans); color: var(--dim); }
 .nojs h1, .nojs h2, .nojs h3, .nojs h4 { font-family: var(--font-serif); color: var(--text); font-weight: 500; line-height: 1.2; margin: 2.5rem 0 .5rem; }
@@ -103,7 +103,7 @@ html:not([data-theme]) body { background: var(--bg); color: var(--text); }
 .nojs p, .nojs blockquote { margin: .35rem 0; max-width: 68ch; }
 .nojs a { color: var(--accent); }
 .nojs strong, .nojs dt { color: var(--text); font-weight: 600; }
-.nojs-name { font-family: 'Space Grotesk', var(--font-sans); font-weight: 500; font-size: 1.25rem; color: var(--text); margin: 0; }
+.nojs-name { font-family: var(--font-serif); font-weight: 520; font-size: 1.5rem; color: var(--text); margin: 0; }
 .nojs-name a { color: inherit; text-decoration: none; }
 .nojs-note, .nojs-meta { font-size: .875rem; color: var(--muted); }
 .nojs-lede { font-size: 1.125rem; }
@@ -115,7 +115,6 @@ html:not([data-theme]) body { background: var(--bg); color: var(--text); }
 .nojs-facts dt { font-size: 1.5rem; }
 .nojs dd { margin: 0; }
 .nojs blockquote { margin-left: 0; }
-.nojs code { font-family: 'Geist Mono', ui-monospace, monospace; font-size: .92em; }
 </style>`;
 
 // index.html's body holds <noscript id="nojs">; only that one is replaced, so writing a second

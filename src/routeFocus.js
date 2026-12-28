@@ -40,7 +40,9 @@ export function findOrigin(desc, doc = document) {
 export function rememberRouteOrigin(el, win = window) {
   const desc = describeOrigin(el, win.document);
   if (!desc) return;
-  win.history.replaceState({ ...(win.history.state ?? {}), routeFocusOrigin: desc }, '');
+  // and which page of the scroll it was on (the bar's own links: the page that was up)
+  const page = (el.closest?.('.pg') ?? win.document.querySelector?.('.pg[data-on="in"]'))?.id;
+  win.history.replaceState({ ...(win.history.state ?? {}), routeFocusOrigin: desc, ...(page ? { page } : {}) }, '');
 }
 
 // `from` is the destination entry's saved origin, if Back or Forward lands on one.
