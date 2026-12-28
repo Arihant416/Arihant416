@@ -25,10 +25,13 @@ const REST = 30000; // ms without a touch, a scroll or a move of the pointer bef
 const RIM = 0.016; // how far the strip of colour runs ahead of a sheet of paper
 const SIZE = 25; // numbers in a view: see `view`
 const BASE = 0.3615; // Fraunces: its baseline is this far (ems) under the middle of a line
+// what a picture is made with, from the best down: the lens, small shadow maps, its size
+const STEPS = [[true, false, 1], [false, false, 1], [false, true, 1], [false, true, 0.84], [false, true, 0.7], [false, true, 0.59]], FULL = 2; // (the last at full size)
 
 export function createStage(canvas, painter, scenes, { calm = false, low = false, still: stills = false, onPage = () => {}, onInk = () => {}, onReady = () => {}, onCalm = () => {}, onFail = null } = {}) {
   const root = document.documentElement, mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
-  let pages = [], tall = false, vw = 1, vh = 1, W = 1, H = 1, sharp = stills ? 0.8 : 1, glass = !low, lights = 1, lightsTo = 1;
+  let pages = [], tall = false, vw = 1, vh = 1, W = 1, H = 1, lights = 1, lightsTo = 1;
+  let step = painter.thrifty ? FULL : 0, [glass, light, sharp] = STEPS[step]; if (stills) sharp = 0.8;
   root.classList.toggle('calm', calm); onCalm(calm);
   let stuck = stills; // this machine can't do more than still pictures
   let y = window.scrollY, raf = 0, last = 0, time = 0;
@@ -265,26 +268,26 @@ export function createStage(canvas, painter, scenes, { calm = false, low = false
     if (!frame.first) { frame.first = true; onReady(); }
   }
   let idle = false;
-  // A second or so of moving pictures at a time: too slow, and first the lens goes, then the picture
-  // gets a little smaller. If none of it helped, the screen itself is slow (a phone saving power
-  // draws 30 a second) and everything is put back. Where even that is far too slow (no graphics
+  // A second or so of moving pictures at a time: too slow, and the next one costs less (STEPS). The
+  // blocks look the same in all but the smaller ones, so those get a second look at the full size: was
+  // it needed, or was the page only busy starting, or the screen itself slow (a phone saving power
+  // draws 30 a second whatever the picture)? Where even the smallest is far too slow (no graphics
   // chip), the pages stop moving and fade from one still picture to the next.
-  const pace = { spent: -0.5, n: 0, each: 0, first: 0, over: false };
+  const pace = { spent: -0.5, n: 0, each: 0, small: null, looked: false, dire: 0, over: false };
+  const to = (k) => { step = k; [glass, light, sharp] = STEPS[k]; painter.lighten(light); size(); };
   const tune = (real) => {
-    if (quiet0) return;
+    if (quiet0 || calm || pace.over) return;
+    if (real > 0.9 && !document.hasFocus()) { pace.spent = -0.5; pace.n = 0; return; } // a window out of sight gets one picture a second: that is not this machine's speed
     pace.spent += real; if (pace.spent > 0) pace.n++;
     if (pace.spent < 1.2 || pace.n < 4) return;
-    const each = (pace.each = pace.spent / pace.n), dire = each > 0.075;
+    const each = (pace.each = pace.spent / pace.n), slow = each > 0.0225, dire = each > 0.075, { small } = pace;
     pace.spent = pace.n = 0;
-    if (pace.over || each < 0.0225) return;
-    pace.first ||= each;
-    if (glass || sharp > 0.6) {
-      if (!glass || dire) sharp = dire ? 0.59 : sharp * 0.84;
-      glass = false; size();
-      return;
-    }
-    pace.over = true;
-    if (dire) { stuck = true; stopMoving(0.8); } else if (each > pace.first * 0.85) { sharp = 1; glass = !low; size(); }
+    if (small) { // the second look: it was needed, or the full size will do
+      pace.small = null; pace.looked = true;
+      if (slow && each > small.each / 0.85) to(small.step); else pace.over = slow;
+    } else if (slow && step < STEPS.length - 1) to(dire ? STEPS.length - 1 : step + 1);
+    else if (dire) { if (pace.dire++) { pace.over = stuck = true; stopMoving(0.8); } } // asked twice
+    else if (step > FULL && !pace.looked) { pace.small = { step, each }; to(FULL); }
   };
   // Still pictures from here on, or moving again: too slow a machine, or somebody who prefers it.
   const moving = (on, size = sharp) => {
@@ -698,7 +701,7 @@ export function createStage(canvas, painter, scenes, { calm = false, low = false
   };
   const api = {
     painter, mount, go, wake, measure: all, at,
-    get idle() { return idle && !gliding && !trip; }, get page() { return nearest(); }, get pages() { return pages; }, get tall() { return tall; }, get sharp() { return sharp; }, get glass() { return glass; }, get rate() { return pace.each ? Math.round(1 / pace.each) : 0; },
+    get idle() { return idle && !gliding && !trip; }, get page() { return nearest(); }, get pages() { return pages; }, get tall() { return tall; }, get sharp() { return sharp; }, get glass() { return glass; }, get light() { return light; }, get rate() { return pace.each ? Math.round(1 / pace.each) : 0; },
     lamps(onOff, now) { lightsTo = onOff ? 1 : 0; if (now) lights = lightsTo; pages.forEach((p) => { p.sun = undefined; }); ink.key = ''; wake(); },
     tell(id, m) { const s = scene(id); s.f.tell?.(m); s.awake = true; if (calm) { s.f.calmly?.(); s.f.act?.(null, 99, { ...s.x, dt: 0 }); } wake(); },
     replay(id, t = 0) { scene(id).x.replay(t); },

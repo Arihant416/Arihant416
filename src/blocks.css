@@ -419,6 +419,6 @@ html:not(.tall) .tools-line { display: none; }
 [data-stage='flat'] .fig { white-space: normal; }
 [data-stage='flat'] :is(.wall, .cards3) { position: static; display: flex; flex-wrap: wrap; gap: 14px; margin-top: 20px; }
 [data-stage='flat'] :is(.wall li, .standing) { width: 120px; } [data-stage='flat'] .wall li[data-miss] { display: none; }
-[data-stage='flat'] .stories > div { grid-area: auto; opacity: 1; transform: none; margin-bottom: 14px; } [data-stage='flat'] .chips { display: none; }
+[data-stage='flat'] .stories > div { grid-area: auto; opacity: 1; transform: none; margin-bottom: 14px; pointer-events: auto; } [data-stage='flat'] .chips { display: none; }
 @media (forced-colors: active) { .site .go, .chips button, .menu, .search, .turns button { border: 2px solid; } }
 @media print { .bar, .rail, .stage { display: none !important; } .pg { break-inside: avoid; } }
