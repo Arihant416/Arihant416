@@ -7,7 +7,7 @@ import { HOME } from './pages';
 import { applyHead, routeFor } from './routes';
 import { consumeRouteFocus, requestRouteFocusFor } from './routeFocus';
 import Bar from './site/Bar';
-import End from './site/End';
+import Footer from './site/Footer';
 import Overview from './site/Overview';
 import Rail from './site/Rail';
 import { StageProvider, useStage } from './site/Stage';
@@ -34,7 +34,7 @@ const isBeyond = (path) => path === '/beyond-work';
 
 function Site() {
   const { stage, mode } = useStage();
-  const [route, setRoute] = useState(() => ({ path: getPathname(), start: hashTarget(window.location.hash) }));
+  const [route, setRoute] = useState(() => ({ path: getPathname(), start: window.history.state?.page || hashTarget(window.location.hash) }));
   const [ready, setReady] = useState(() => !isBeyond(getPathname()));
   const [open, setOpen] = useState(false);
   const [lost, setLost] = useState(false);
@@ -78,7 +78,7 @@ function Site() {
       if (mine !== turn || (isBeyond(next) && !module)) return;
       const swap = () => { flushSync(() => { setOpen(false); setReady(true); setRoute({ path: next, start }); }); };
       const on = onStage.current;
-      if (!on) { swap(); window.scrollTo({ top: 0, behavior: 'instant' }); return; }
+      if (!on) { swap(); return; } // usePages finds the page
       const pages = module ? module.pages : HOME;
       if (module) on.learn(module.scenes);
       on.leave(pages.find((page) => page.id === start || page.also?.includes(start)) ?? pages[0], swap);
@@ -97,11 +97,11 @@ function Site() {
 
   return (
     <div className="site" key={there ? 'beyond' : 'home'}>
-      <a className="skip" href={there ? '#main' : '#experience'}>{there ? 'Skip to the page' : 'Skip to the work'}</a>
+      <a className="skip" inert={open || undefined} href={there ? '#main' : '#experience'}>{there ? 'Skip to the page' : 'Skip to the work'}</a>
       <Bar pages={pages} route={there ? '/beyond-work' : '/'} open={open} onOverview={() => setOpen((was) => !was)} overviewRef={overview} />
       <div className="under" inert={open || undefined}>
         <View start={route.start} />
-        <End home={!there} />
+        <Footer />
         <Rail pages={pages} names={there ? beyond.names : HOME_NAMES} />
       </div>
       <Overview open={open} onClose={close} pages={pages} list={there ? beyond.list : HOME_LIST} home={!there} buttonRef={overview} />

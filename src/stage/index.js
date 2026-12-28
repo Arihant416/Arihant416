@@ -2,13 +2,13 @@
 import { createStage } from './director.js';
 import { breath, createPainter } from './painter.js';
 import { S } from './scenes.js';
-import * as letters from './letters.js';
+import { shapes } from './letters.js';
 
 export async function openStage(canvas, options) {
   const painter = await createPainter(canvas, options);
   if (!painter) return null;
   await breath();
-  painter.setLetters(letters);
+  painter.setLetters(shapes);
   await breath();
   // Without a graphics chip the processor would have to draw it all: those machines get the still
   // pictures from the start, not after a slow second or two.

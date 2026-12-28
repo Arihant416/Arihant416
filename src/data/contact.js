@@ -17,13 +17,11 @@ export const SOCIALS = [
   { label: 'Instagram', href: 'https://instagram.com/arihannnt' },
 ];
 
-export const SOURCE = 'https://github.com/Arihant416/Arihant416';
-
 // The contact card's heading and line: the other half of the hero's hiring status. Wording is
 // Arihant's (Dec 12, board option A).
 export const CONTACT_TITLE = "Hiring backend engineers? Let's talk!";
 export const CONTACT_DEK = "I'm open to backend and platform roles. Drop me an email; it's the quickest way to reach me.";
 
-export const PLACE = 'New Delhi · IST';
+export const PLACE = { city: 'New Delhi', country: 'India' };
 
 export const OFF_THE_CLOCK = 'Haikyu!!, Bleach, and a lot of alt-rock (Creed, Linkin Park, Radiohead, Nirvana).';

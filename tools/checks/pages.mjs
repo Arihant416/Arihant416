@@ -13,7 +13,7 @@ import { M, ST } from '../../src/stage/cast.js';
 import { pieceId, roleId } from '../../src/components/pieces.js';
 import { workExperience } from '../../src/data/experience.js';
 
-const css = readFileSync('src/blocks.css', 'utf8'), { BARK, CHALK, COCOA, LAVENDER, LIME, STONE } = tints;
+const css = readFileSync('src/blocks.css', 'utf8'), { BARK, CHALK, COCOA, LAVENDER, LILAC, LIME, VIOLET } = tints;
 const director = readFileSync('src/stage/director.js', 'utf8');
 const turnShare = Number(director.match(/const TURN = ([\d.]+)/)[1]);
 assert.ok(css.includes(`height: ${200 + Math.round(turnShare * 100)}svh; margin-bottom: -${100 + Math.round(turnShare * 100)}svh`), 'the page heights in blocks.css follow TURN in director.js');
@@ -51,10 +51,10 @@ for (const [route, pages] of [['home', HOME], ['beyond', BEYOND]]) {
     }
   }
 }
-// words on the blocks and on the four small notes in the footer
+// words on the blocks, and the icons on the small ones in the footer: at rest and turned over, day and night
 S.keys.colors.forEach((c, i) => read(`key ${i + 1}`, hex(S.keys.inks[i]), hex(c)));
 read('a crate', hex(CHALK), hex(COCOA));
-for (const [paper, ink] of [[STONE, BARK], [LAVENDER, BARK], [LIME, BARK], [COCOA, CHALK]]) read(`a note of ${paper}`, hex(ink), hex(paper));
+for (const [face, mark] of [[CHALK, COCOA], [LAVENDER, BARK], [VIOLET, LILAC], [LIME, BARK]]) read(`an icon on ${face}`, hex(mark), hex(face));
 // what the quota gate answers with
 const quota = HOME.find((p) => p.id === 'quota');
 for (const [, tone, colour] of css.matchAll(/\.quota-said\[data-tone='(\w+)'\] \{ color: ([^;]+);/g)) for (const [bg] of [quota.day, quota.night]) read(`quota: ${tone}`, hex(colour.startsWith('#') ? colour : tints[colour.match(/--(\w+)/)[1].toUpperCase()]), hex(bg));
@@ -72,9 +72,9 @@ for (const id of wanted) assert.ok(anchors.includes(id), `#${id} still lands on 
 for (const id of ['top', 'watchlist', 'off-screen']) assert.ok(BEYOND.some((p) => p.id === id), `/beyond-work#${id} still lands on a page`);
 const still = new Float32Array(M * ST);
 for (const p of [...HOME, ...BEYOND]) {
-  assert.ok({ ...S, ...scenes }[p.scene], `${p.id}: its scene exists`);
+  for (const id of [p.scene, p.then].filter(Boolean)) assert.ok({ ...S, ...scenes }[id], `${p.id}: its scene ${id} exists`);
   assert.ok(WIPES[p.wipe], `${p.id}: its paper knows how to come in`);
-  assert.equal(new Set(plan(still, still, p.way).to).size, M, `${p.id}: every block has its own place to go`);
+  for (const way of [p.way, 'tumble']) assert.equal(new Set(plan(still, still, way).to).size, M, `${p.id}: every block has its own place to go`);
 }
 // a wipe and the test for what it has covered agree: nothing at 0, everything at 1, never backwards
 for (const kind of Object.keys(WIPES)) {

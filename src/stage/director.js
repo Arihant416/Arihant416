@@ -19,21 +19,23 @@ const glide = (t) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2);
 const inOut = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 const turnEase = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 const PAGE = 1050; // ms for one page to come in over another
+const ACT = 1.3; // seconds from a page's first scene to its second, if it has one
 const PACE = 1.2; // how fast the blocks play once a page is up (a scene can set its own: `speed`)
 const REST = 30000; // ms without a touch, a scroll or a move of the pointer before the endless scenes rest
 const RIM = 0.016; // how far the strip of colour runs ahead of a sheet of paper
 const SIZE = 25; // numbers in a view: see `view`
 const BASE = 0.3615; // Fraunces: its baseline is this far (ems) under the middle of a line
 
-export function createStage(canvas, painter, scenes, { calm = false, low = false, still: stills = false, onPage = () => {}, onInk = () => {}, onReady = () => {}, onFail = null } = {}) {
+export function createStage(canvas, painter, scenes, { calm = false, low = false, still: stills = false, onPage = () => {}, onInk = () => {}, onReady = () => {}, onCalm = () => {}, onFail = null } = {}) {
   const root = document.documentElement, mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
   let pages = [], tall = false, vw = 1, vh = 1, W = 1, H = 1, sharp = stills ? 0.8 : 1, glass = !low, lights = 1, lightsTo = 1;
-  if (calm) root.classList.add('calm');
+  root.classList.toggle('calm', calm); onCalm(calm);
+  let stuck = stills; // this machine can't do more than still pictures
   let y = window.scrollY, raf = 0, last = 0, time = 0;
   let opened = false; // the landing page's opening shot has been seen
   let trip = null, held = null, room = null, wordmark = null, home = null, dead = false, manual = false, quiet0 = false;
   const listeners = {}, clocks = new Map();
-  const G = new Float32Array(M * ST), OUT = new Float32Array(M * ST), FROM = new Float32Array(M * ST), lift = new Float32Array(N);
+  const G = new Float32Array(M * ST), OUT = new Float32Array(M * ST), MID = new Float32Array(M * ST), FROM = new Float32Array(M * ST), lift = new Float32Array(N);
   let V = null, FROMV = null, cam = null, bend = null; // bend: the room changed, and the camera is easing into it
 
   // ---- scenes, built once for the shape of the screen --------------------------------------------
@@ -64,8 +66,8 @@ export function createStage(canvas, painter, scenes, { calm = false, low = false
   // 0-2 look at, 3 height, 4 around, 5 distance, 6 lens width, 7-8 shift, 9-11 sun, 12-14 paper,
   // 15-17 sunlight, 18 night, 19 depth of shade, 20 softness, 21-22 lens, 23 lamps, 24 spare
   let views = {};
-  const shot = (pg, rm) => {
-    const s = scene(pg.scene), key = pg.scene + rm.map((v) => v.toFixed(3));
+  const shot = (pg, rm, id) => {
+    const s = scene(id), key = id + rm.map((v) => v.toFixed(3));
     if (views[key]) return views[key];
     const lens = { ...s.f.cam, ...(tall ? s.f.camTall : {}) }, as = W / H;
     // the words on the floor stay in view too
@@ -100,8 +102,8 @@ export function createStage(canvas, painter, scenes, { calm = false, low = false
     }
     return best;
   };
-  const view = (pg, rm = roomOf(pg)) => {
-    const c = shot(pg, rm), f = scene(pg.scene).f, n = 1 - lights, out = new Array(SIZE).fill(0);
+  const view = (pg, id = pg.scene) => {
+    const c = shot(pg, roomOf(pg), id), f = scene(id).f, n = 1 - lights, out = new Array(SIZE).fill(0);
     const a = rgb(pg.day[0]), b = rgb(pg.night[0]), dark = mix(pg.dark || 0, 1, n);
     out[0] = c.at[0]; out[1] = c.at[1]; out[2] = c.at[2]; out[3] = c.el; out[4] = c.az; out[5] = c.D; out[6] = c.fov; out[7] = c.x; out[8] = c.y;
     const sun = unit(f.sun);
@@ -134,6 +136,23 @@ export function createStage(canvas, painter, scenes, { calm = false, low = false
       if (gone && now >= 0) { clocks.set(id, -1); if (shelf[id]) { shelf[id].awake = true; } } else if (on) clocks.set(id, now >= 0 ? now + dt * (scenes[id].speed ?? PACE) * (scenes[id].idle ? tempo : 1) : opened ? shelf[id]?.f.again ?? 0 : 0);
     });
   };
+
+  // A page can have a second act: once its scene has been seen for `stay` seconds, the same blocks go
+  // on to form `then`. `second` says how far they are: 0 the first scene, 1 the other. Once begun it
+  // goes on, and it starts over only when the page has been away.
+  const acts = (g, dt) => {
+    let busy = false;
+    for (const pg of pages) {
+      if (!pg.then) continue;
+      const was = pg.second || 0, up = trip ? trip.pg === pg : g.A === pg || (g.B === pg && g.p > 0.01), t = clocks.get(pg.then) ?? -1;
+      const go = up && !trip && g.A === pg && !g.p && (was > 0 || (clocks.get(pg.scene) ?? -1) > pg.stay);
+      pg.second = !up ? 0 : calm ? 1 : go ? Math.min(1, was + dt / ACT) : was;
+      if (pg.second > 0.86) clocks.set(pg.then, t < 0 ? 0 : t + dt * (scenes[pg.then].speed ?? PACE)); else if (t >= 0) { clocks.set(pg.then, -1); if (shelf[pg.then]) shelf[pg.then].awake = true; }
+      busy = busy || pg.second !== was;
+    }
+    return busy;
+  };
+  const showing = (pg) => (pg.second > 0.5 ? pg.then : pg.scene);
 
   // ---- one picture -----------------------------------------------------------------------------------
   const ptr = { x: 0, y: 0, sx: 0, sy: 0, on: false };
@@ -168,28 +187,40 @@ export function createStage(canvas, painter, scenes, { calm = false, low = false
     busy = g.busy || busy;
     tick(g, dt);
     // the next page's blocks are made once this one is up, or when they are needed
-    const { A, B } = g, a = scene(A.scene), b = g.p > 0 || time > 1.5 ? scene(B.scene) : a, clock = (s) => Math.max(0, clocks.get(s.id) ?? 0);
+    const { A, B } = g, clock = (s) => Math.max(0, clocks.get(s.id) ?? 0);
+    busy = acts(g, dt) || busy;
+    if (g.p > 0 || time > 1.5) scene(B.scene);
     tempo = manual ? 1 : clamp(tempo + (now - stirred < REST ? dt / 0.6 : -dt / 2.4));
     let endless = false;
     const play = (s) => { if (pose(s, clock(s), dt)) { if (s.f.idle && clock(s) > 6) endless = true; else busy = true; } };
-    play(a);
-    if (b !== a && g.p > 0) play(b);
-    const vA = view(A), vB = g.p > 0 ? view(B) : vA;
+    const part = (pg) => { // the blocks and the camera of a page, perhaps between its two acts
+      const one = scene(pg.scene), k = pg.second || 0;
+      if (k < 1) play(one);
+      if (!k) return { s: one, d: one.live, v: view(pg), still: one };
+      const two = scene(pg.then);
+      play(two);
+      if (k === 1) return { s: two, d: two.live, v: view(pg, pg.then), still: two };
+      blend(MID, one.live, two.live, planOf(one, two, 'tumble'), k);
+      const v = mixV(view(pg), view(pg, pg.then), inOut(k));
+      v[5] *= 1 + 0.12 * Math.sin(Math.PI * k);
+      return { s: two, d: MID, v, still: null };
+    };
+    const pA = part(A), pB = g.p > 0 && B !== A ? part(B) : pA, a = pA.s, b = pB.s, vA = pA.v, vB = pB.v;
     let cur;
     if (calm) { // one page or the other, never half way; the blocks fade in where they stand
       const s = g.p < 0.5 ? a : b;
       if (s !== frame.calm) { frame.calm = s; canvas.animate?.([{ opacity: 0, offset: 0 }], 260); } // the browser fades it: one picture is enough
       G.set(s.live); cur = g.p < 0.5 ? vA : vB;
     }
-    else if (g.p <= 0 || a === b) { G.set(a.live); cur = vA; } else {
-      blend(G, a.live, b.live, planOf(a, b, B.way), g.p);
+    else if (g.p <= 0 || a === b) { G.set(pA.d); cur = vA; } else {
+      blend(G, pA.d, pB.d, planOf(a, b, B.second ? 'tumble' : B.way), g.p);
       cur = mixV(vA, vB, smooth(g.p));
       const mid = Math.sin(Math.PI * g.p);
       cur[5] *= 1 + 0.14 * mid; cur[3] += 0.05 * mid;
     }
     fade *= 1 - mix(Number(A.bare && !held), Number(B.bare && !held), smooth(g.p));
     if (bend) { bend.t += dt; if (bend.t >= bend.d || trip) bend = null; else { cur = mixV(bend.from, cur, inOut(bend.t / bend.d)); busy = true; } }
-    let still = calm ? null : g.p < 0.05 ? a : g.p > 0.95 ? b : null;
+    let still = calm ? null : g.p < 0.05 ? pA.still : g.p > 0.95 ? pB.still : null;
     if (trip) {
       trip.t += dt;
       const k = clamp(trip.t / trip.d);
@@ -253,15 +284,17 @@ export function createStage(canvas, painter, scenes, { calm = false, low = false
       return;
     }
     pace.over = true;
-    if (dire) stopMoving(); else if (each > pace.first * 0.85) { sharp = 1; glass = !low; size(); }
+    if (dire) { stuck = true; stopMoving(0.8); } else if (each > pace.first * 0.85) { sharp = 1; glass = !low; size(); }
   };
-  const stopMoving = () => {
-    calm = true; sharp = 0.8; shelf = {}; plans = {}; bend = null; stopGlide();
+  // Still pictures from here on, or moving again: too slow a machine, or somebody who prefers it.
+  const moving = (on, size = sharp) => {
+    calm = !on; sharp = size; shelf = {}; plans = {}; bend = null; opened = true; stopGlide();
     if (trip) { const t = trip; trip = null; if (!t.covered) t.land?.(); t.end?.(); sheet?.remove(); sheet = null; }
-    root.classList.add('calm');
+    root.classList.toggle('calm', calm); onCalm(calm);
     for (const pg of pages) pg.paper.style.clipPath = pg.paper.style.opacity = '';
-    all(); land(nearest());
+    if (pages.length) { all(); land(nearest()); wake(); }
   };
+  const stopMoving = (size) => moving(false, size);
   const wake = () => { if (!raf && !dead && !manual && !document.hidden && pages.length) { if (performance.now() - last > 120) last = performance.now() - 16; raf = requestAnimationFrame(onFail ? guarded : frame); } };
   const guarded = (now) => { try { frame(now); } catch (error) { dead = true; onFail(error); } };
 
@@ -337,8 +370,8 @@ export function createStage(canvas, painter, scenes, { calm = false, low = false
       const on = trip || held ? (mine && trip.t > trip.d * 0.72 && !room ? 'in' : k < (trip?.i ?? g.i) ? 'past' : 'next') : k === g.i ? (g.p < (calm ? 0.5 : 0.16) ? 'in' : 'past') : k === g.j ? (calm ? (g.p >= 0.5 ? 'in' : 'next') : g.p > 0.78 && arrived(pg, g.p) ? 'in' : 'next') : k < g.i ? 'past' : 'next';
       if (pg.on !== on) { pg.on = on; pg.el.dataset.on = on; }
       if ((k === g.i || k === g.j) && inn > 0 && pg.words.length) {
-        const s = scene(pg.scene), tags = s.f.live?.(s.x, s.tags) || s.tags;
-        const lit = film && k === 0 ? ramp(film.up, 0.45, 0.85) : 1; // floor words wait until the floor can be seen
+        const s = scene(showing(pg)), tags = s.f.live?.(s.x, s.tags) || s.tags;
+        const lit = film && k === 0 ? ramp(film.up, 0.45, 0.85) : pg.then ? ramp(pg.second, 0.75, 1) : 1; // floor words wait until the floor can be seen
         if (pg.lit !== lit) { pg.lit = lit; for (const el of pg.words) el.el.style.opacity = lit === 1 ? '' : lit; }
         let above = -1e9; // labels in a stack never cover one another
         for (const el of pg.words) {
@@ -384,7 +417,7 @@ export function createStage(canvas, painter, scenes, { calm = false, low = false
   const depart = (pg, o = {}) => { // from whatever is on the screen now
     if (trip && !trip.covered) { const t = trip; trip = null; t.land?.(); }
     FROM.set(OUT); FROMV = (V || view(pg)).slice();
-    trip = { pg, i: pages.indexOf(pg), t: 0, d: 1.25, cover: 0.46, was: words.cur ?? 0, plan: plan(FROM, scene(pg.scene).d0, 'swirl'), wipe: 'up', ...o };
+    trip = { pg, i: pages.indexOf(pg), t: 0, d: 1.25, cover: 0.46, was: words.cur ?? 0, plan: plan(FROM, scene(showing(pg)).d0, 'swirl'), wipe: 'up', ...o };
     clocks.set(pg.scene, -1); scene(pg.scene).awake = true;
     wake();
   };
@@ -522,14 +555,14 @@ export function createStage(canvas, painter, scenes, { calm = false, low = false
   };
 
   // ---- the pointer ----------------------------------------------------------------------------------------------
-  const OWN = 'a, button, input, label, summary, details, [data-own-keys], dialog, .index';
+  const OWN = 'a, button, input, label, summary, details, [data-own-keys], dialog';
   const aim = (e) => [(e.clientX / vw) * 2 - 1, 1 - (e.clientY / (canvas.clientHeight || vh)) * 2];
   const onMove = (e) => { if (e.pointerType !== 'mouse') return; [ptr.x, ptr.y] = aim(e); ptr.on = !e.target.closest?.(OWN); stir(); };
   const onClick = (e) => {
     stir();
     if (calm || held || trip || !cam || e.defaultPrevented || e.target.closest?.(OWN) || window.getSelection?.()?.toString()) return;
-    const pg = pages[nearest()], s = scene(pg.scene);
-    if (!s.f.poke) return;
+    const pg = pages[nearest()], s = scene(showing(pg));
+    if (!s.f.poke || (pg.second > 0 && pg.second < 1)) return;
     const r = sight(cam, ...aim(e));
     let best = 0, d = 1e9;
     for (let k = 0; k < N; k++) { const q = gapTo(r, OUT, k * ST, cam.eye); if (q < d) { d = q; best = k; } }
@@ -596,12 +629,20 @@ export function createStage(canvas, painter, scenes, { calm = false, low = false
         q = [0.05, Math.min(a, b - 0.05), 0.95, b];
         pg.bare = b - a < 0.125 && lay !== 'cover'; // no room left between the words: this page does without its blocks
       } else {
-        const { wide, clear } = window.innerHeight <= 540 && pg.low || pg;
-        q = [...(wide || [0.36, 0.2, 0.965, 0.95])];
-        if (clear && foot) { if (clear === 'left') q[0] = Math.max(q[0], f0.right / vw + 0.012); if (clear === 'below') q[3] = Math.min(q[3], (f0.top - box(pg.note).top) / vh - 0.015); }
+        q = [...(pg.wide || [0.36, 0.2, 0.965, 0.95])];
+        // a note can be in two parts: one the blocks stand beside, and a strip under both (measured where
+        // they are laid out: until the page is up they are a little lower than that)
+        const beside = foot?.querySelector('[data-beside]'), under = foot?.querySelector('[data-under]');
+        if (pg.clear === 'left' && foot) q[0] = Math.max(q[0], (beside ? foot.offsetLeft + beside.offsetLeft + beside.offsetWidth : f0.right) / vw + 0.012);
+        if (pg.clear === 'below' && foot) q[3] = Math.min(q[3], (f0.top - box(pg.note).top) / vh - 0.015);
+        if (under) q[3] = Math.min(q[3], (foot.offsetTop + under.offsetTop) / vh - 0.022);
       }
       if (tall && pg.tallRoom) q = pg.tallRoom(q);
       pg.figure = tall || !head || lay === 'cover' ? null : linesOf(head, base);
+      if (pg.air && pg.figure) {
+        pg.figure = pg.figure.map(([l, t, r, b]) => [l, t, r + pg.air, b + pg.air]);
+        if (pg.figure.every((f) => f[2] < q[0])) q[1] = Math.min(q[1], 0.17); // the figure isn't above them either
+      }
       pg.room = [q[0], q[1] * k, q[2], q[3] * k];
       pg.words = [...pg.el.querySelectorAll('[data-tag]')].map((el) => ({ el, key: el.dataset.tag, pin: el.hasAttribute('data-pin'), printed: el.matches('.paper > .ground'), fs: parseFloat(getComputedStyle(el).fontSize), w: el.offsetWidth, h: el.offsetHeight, shown: -1 }));
       pg.inn = pg.type = pg.out = pg.on = undefined;
@@ -644,6 +685,17 @@ export function createStage(canvas, painter, scenes, { calm = false, low = false
   if (window.visualViewport) on.push([window.visualViewport, 'resize', onZoom]);
   on.forEach(([t, e, f, o]) => t.addEventListener(e, f, o));
 
+  // the plain pages (blocks.css, [data-stage='flat']) start from pages nobody has touched
+  const leaveNoTrace = () => {
+    for (const pg of pages) {
+      for (const name of ['--in', '--out']) pg.el.style.removeProperty(name);
+      pg.el.removeAttribute('data-bare');
+      pg.paper.removeAttribute('style'); pg.edge.removeAttribute('style');
+      const foot = pg.el.querySelector('[data-foot]');
+      if (foot) { foot.removeAttribute('data-long'); foot.style.maxHeight = foot.style.overflowY = ''; }
+      for (const { el } of pg.words || []) el.removeAttribute('style');
+    }
+  };
   const api = {
     painter, mount, go, wake, measure: all, at,
     get idle() { return idle && !gliding && !trip; }, get page() { return nearest(); }, get pages() { return pages; }, get tall() { return tall; }, get sharp() { return sharp; }, get glass() { return glass; }, get rate() { return pace.each ? Math.round(1 / pace.each) : 0; },
@@ -665,11 +717,13 @@ export function createStage(canvas, painter, scenes, { calm = false, low = false
     learn(more) { Object.assign(scenes, more); },
     get travelling() { return Boolean(trip); },
     clock(id, t) { if (id === 'name' && !t) opened = false; clocks.set(id, t); scene(id).awake = true; wake(); },
+    still(on) { if (on !== calm && (on || !stuck)) moving(!on); }, // less motion, please, or the full show again
+    get stuck() { return stuck; },
     // for tests and films: the clock stops, and `step` moves it on by hand
     mute(on) { quiet0 = on; }, // everything but the drawing itself
     hold() { manual = true; cancelAnimationFrame(raf); raf = 0; },
     step(ms = 16, skip = false) { quiet0 = skip; frame(last + ms); quiet0 = false; },
-    destroy() { dead = true; cancelAnimationFrame(raf); stopGlide(); clearTimeout(quiet); clearTimeout(later); on.forEach(([t, e, f, o]) => t.removeEventListener(e, f, o)); sheet?.remove(); watch?.disconnect(); clearTimeout(feet); },
+    destroy() { dead = true; leaveNoTrace(); cancelAnimationFrame(raf); stopGlide(); clearTimeout(quiet); clearTimeout(later); on.forEach(([t, e, f, o]) => t.removeEventListener(e, f, o)); sheet?.remove(); watch?.disconnect(); clearTimeout(feet); },
   };
   return api;
 }

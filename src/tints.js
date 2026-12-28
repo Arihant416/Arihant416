@@ -1,6 +1,5 @@
-// Every colour on the site, blocks and papers. There are four, and they come from the notes in an
-// Indian wallet: the stone-grey 500, the lavender 100, the greenish-yellow 20 and the
-// chocolate-brown 10. Each has a soft and a deep step; chalk is the white of the paper itself.
+// Every colour on the site, blocks and papers. There are four: a stone grey, a lavender, a greenish
+// yellow and a chocolate brown. Each has a soft and a deep step; chalk is the white of the paper itself.
 export const CHALK = '#F6F4EC';
 export const STONE = '#AFB1A1', PEBBLE = '#D3D4C8';
 export const LAVENDER = '#A79ACF', LILAC = '#CBC1E3', VIOLET = '#54467F';

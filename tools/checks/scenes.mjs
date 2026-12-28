@@ -4,6 +4,8 @@
 import assert from 'node:assert/strict';
 import { EX, M, N, ST, away, put, turn, UP, rot } from '../../src/stage/cast.js';
 import { S, career } from '../../src/stage/scenes.js';
+import { depth, shapes } from '../../src/stage/letters.js';
+import { solid } from '../../src/stage/solid.js';
 import { CHALK, LIME, VIOLET } from '../../src/tints.js';
 import { scenes as beyond } from '../../src/stage/beyond.js';
 import { workExperience, projects } from '../../src/data/experience.js';
@@ -61,9 +63,11 @@ for (const tall of [false, true]) {
   assert.equal(count(make('before').slice(0, N), () => true) / 24, 9, `${shape}: nine screens of 24 tiles`);
   assert.equal(count(S.before.make(tall).slice(0, N), (b) => [VIOLET, LIME].includes(b.c)) / 24, 3, `${shape}: three of them first`);
 
-  // what he works with: a big key a tool
+  // what he works with: a big key a tool, and the widest for the one with small print on it
   assert.equal(S.keys.make(tall).length - N - 1, tools.length, `${shape}: a key for each tool`);
   assert.equal(count(S.keys.make(tall).slice(0, N), () => true), 240, `${shape}: 240 small keys`);
+  const wide = S.keys.make(tall).slice(N + 1).map((b) => b.h[0]);
+  assert.equal(wide.indexOf(Math.max(...wide)), tools.findIndex((t) => t.more), `${shape}: the space bar is the tool with more to say`);
 
   // the calendar: a column a month, a step up a promotion
   const at = new Date(2026, 11, 28), months = career(at);
@@ -89,6 +93,18 @@ for (const tall of [false, true]) {
   assert.equal(24 * clock.beat, 60, 'and a full row is a minute');
   const there = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata' }).split(':').map(Number), here2 = clock.now();
   assert.ok(Math.abs(((there[0] * 3600 + there[1] * 60 + there[2] - here2 + 43200) % 86400) - 43200) < 3, 'it is the time in New Delhi');
+}
+
+// The letters of the name, given their depth: every corner is somewhere, inside the letter's own box,
+// and faces a way of length one.
+for (const [ch, shape] of Object.entries(shapes)) {
+  const { bytes, order } = solid(shape), at = new Int16Array(bytes), way = new Int8Array(bytes), n = bytes.byteLength / 12;
+  assert.ok(n > 100 && n < 65536 && order.length % 3 === 0 && Math.max(...order) < n, `"${ch}": its triangles use its corners`);
+  for (let i = 0; i < n; i++) {
+    const [x, y, z] = [0, 1, 2].map((j) => at[i * 6 + j] / 16384), l = Math.hypot(...[8, 9, 10].map((j) => way[i * 12 + j]));
+    assert.ok(x > shape.w[0] - 0.001 && x < shape.w[1] + 0.001 && y > shape.h[0] - 0.001 && y < shape.h[1] + 0.001 && Math.abs(z) < depth / 2 + 0.001, `"${ch}": corner ${i} is in the letter`);
+    assert.ok(Math.abs(l - 127) < 2, `"${ch}": corner ${i} faces some way`);
+  }
 }
 
 // ten more years of months still fit on the page

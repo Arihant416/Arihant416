@@ -463,22 +463,26 @@ S.gate = {
 };
 
 // ---- what he works with: eight big keys on a board of 240 small ones ------------------------------
-// The board is 24 by 12 places; each big key takes six of them, and 288 - 8 x 6 = 240.
+// The board is 26 by 12 places. Seven keys take six of them and AWS, the space bar, takes thirty:
+// 312 - 7 x 6 - 30 = 240.
 S.keys = {
   cam: { el: 0.86, az: -0.26 }, camTall: { el: 0.98, az: -0.2 }, sun: [-0.6, 1, 0.35], hover: -0.2, cell: 0.62,
-  colors: [VIOLET, LIME, COCOA, MOSS, LAVENDER, LIME, LILAC, BARK],
+  colors: [VIOLET, LIME, COCOA, MOSS, LAVENDER, CLAY, LILAC, BARK],
   inks: [CHALK, BARK, CHALK, CHALK, BARK, BARK, BARK, CHALK],
-  spots: (tall) => (tall ? [[1, 2], [8, 4], [3, 7], [8, 10], [1, 12], [6, 15], [2, 19], [8, 20]] : [[2, 2], [8, 1], [14, 3], [20, 1], [1, 8], [7, 7], [13, 9], [19, 7]]),
+  // where each stands: its first column and line, and how many of them it takes (3 by 2 unless said)
+  spots: (tall) => (tall ? [[1, 1], [2, 19, 10, 3], [8, 2], [3, 5], [9, 7], [1, 9], [7, 12], [2, 15]] : [[2, 1], [8, 8, 10, 3], [8, 2], [15, 1], [21, 2], [3, 6], [11, 5], [20, 6]]),
   make(tall) {
-    const c = this.cell, cols = tall ? 12 : 24, lines = tall ? 24 : 12, a = [], ex = [], taken = new Set(), at = this.spots(tall);
+    const c = this.cell, cols = tall ? 13 : 26, lines = tall ? 24 : 12, a = [], ex = [], taken = new Set(), at = this.spots(tall);
     const place = (x, z) => [(x - (cols - 1) / 2) * c, (z - (lines - 1) / 2) * c];
-    at.forEach(([x, z]) => { for (let i = 0; i < 6; i++) taken.add(`${x + (i % 3)},${z + Math.floor(i / 3)}`); });
+    for (const [x, z, w = 3, d = 2] of at) for (let i = 0; i < w * d; i++) taken.add(`${x + (i % w)},${z + Math.floor(i / w)}`);
     for (let z = 0; z < lines; z++) for (let x = 0; x < cols; x++) if (!taken.has(`${x},${z}`)) { const [px, pz] = place(x, z); a.push({ p: [px, 0.34, pz], h: [0.27, 0.2, 0.27], r: 0.09, c: CHALK, g: 0.4 }); }
     ex.push({ p: [0, 0.07, 0], h: [(cols * c) / 2 + 0.16, 0.08, (lines * c) / 2 + 0.16], r: 0.08, c: PEBBLE, g: 0.3, v: 0 });
-    this.tops = at.map(([x, z], i) => { const [px, pz] = place(x + 1, z + 0.5); ex.push({ p: [px, 0.46, pz], h: [1.5 * c - 0.045, 0.34, c - 0.045], r: 0.13, c: this.colors[i], g: 0.6, v: 0, e: 0.12 }); return [px, 0.8, pz]; });
+    this.tops = at.map(([x, z, w = 3, d = 2], i) => { const [px, pz] = place(x + (w - 1) / 2, z + (d - 1) / 2); ex.push({ p: [px, 0.46, pz], h: [(w * c) / 2 - 0.045, 0.34, (d * c) / 2 - 0.045], r: 0.13, c: this.colors[i], g: 0.6, v: 0, e: 0.12 }); return [px, 0.8, pz, (w - 3) * c * 0.5, (d - 2) * c * 0.5]; });
     this.down = this.tops.map(() => 9);
     return a.concat(ex);
   },
+  // how far a place on the board is from a key (from the middle of a small one, from the inside of the wide one)
+  away: ([px, , pz, w, d], x, z) => Math.hypot(Math.max(0, Math.abs(x - px) - w), Math.max(0, Math.abs(z - pz) - d)),
   act(o, t, x) {
     let busy = t < 2.4;
     this.press = this.tops.map((p, i) => {
@@ -490,16 +494,16 @@ S.keys = {
     this.tops.forEach((p, i) => { const k = (N + 1 + i) * ST; x.d[k + 1] = x.d0[k + 1] - this.press[i]; x.d[k + 15] = 0.12 + this.press[i] * 2; });
     for (let i = 0; i < N; i++) { // the small keys around feel it
       const k = i * ST; let y = 0;
-      this.tops.forEach((p, j) => { if (this.press[j] > 0.002) { const d = Math.hypot(x.d0[k] - p[0], x.d0[k + 2] - p[2]); y += this.press[j] * 0.5 * Math.exp(-((d - 1.15) ** 2) * 2.2); } });
+      this.tops.forEach((p, j) => { if (this.press[j] > 0.002) y += this.press[j] * 0.5 * Math.exp(-((this.away(p, x.d0[k], x.d0[k + 2]) - 1.15) ** 2) * 2.2); });
       x.d[k + 1] = x.d0[k + 1] - y;
     }
     return busy;
   },
-  tags() { const o = {}; this.tops.forEach((p, i) => { o[`k${i}`] = { o: p, h: 0.34, fit: 1.3, ax: 0.5, ay: 0.5 }; }); return o; },
+  tags() { const o = {}; this.tops.forEach((p, i) => { o[`k${i}`] = { o: p.slice(0, 3), ...(p[3] ? { h: 0.6, fit: 5.9 } : { h: 0.34, fit: 1.3 }), ax: 0.5, ay: 0.5 }; }); return o; },
   live(x, tags) { this.tops.forEach((p, i) => { tags[`k${i}`].o = [p[0], p[1] - (this.press?.[i] || 0), p[2]]; }); return tags; },
   table: 0.75, reach: 2,
   tell(m) { if (m.key !== undefined) this.down[m.key] = 0; },
-  poke(i, x, p) { let best = -1, d = 1.1; this.tops.forEach((q, j) => { const e = Math.hypot(q[0] - p[0], q[2] - p[2]); if (e < d) { d = e; best = j; } }); if (best >= 0) this.down[best] = 0; },
+  poke(i, x, p) { let best = -1, d = 1.1; this.tops.forEach((q, j) => { const e = this.away(q, p[0], p[2]); if (e < d) { d = e; best = j; } }); if (best >= 0) this.down[best] = 0; },
 };
 
 // ---- recommendations: an opening quotation mark, 120 blocks a stroke ------------------------------
@@ -591,8 +595,8 @@ S.contact = pushable((i) => (i % 12 === 5 ? LIME : CHALK), {
   },
   opening(an, t) { // it says it once: a wave runs along the word
     an.fill(0);
-    if (t < 0.8 || t > 5) return t < 5;
-    for (let i = 0; i < N; i++) { const u = (i - (t - 0.8) * 74) / 9; an[i] = 0.55 * Math.exp(-u * u); }
+    if (t < 0.4 || t > 5) return t < 5;
+    for (let i = 0; i < N; i++) { const u = (i - (t - 0.4) * 104) / 9; an[i] = 0.55 * Math.exp(-u * u); }
     return true;
   },
 });

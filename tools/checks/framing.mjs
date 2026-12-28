@@ -20,10 +20,11 @@ const ENTRANCE = { moved: 2.6, exact: 1.8 };
 const SCREENS = [[1280, 720], [1366, 657], [1536, 730], [1440, 900], [1920, 945], [2560, 1300], [3440, 1300], [1024, 768], [844, 390], [390, 844], [390, 664], [360, 640], [344, 752], [820, 1180], [720, 680]];
 let seen = 0;
 
-for (const pg of [...HOME, ...BEYOND]) {
+const PAGES = [...HOME, ...BEYOND], ACTS = PAGES.flatMap((pg) => (pg.then ? [pg, { ...pg, scene: pg.then }] : [pg])); // a page can have two scenes
+for (const pg of ACTS) {
   for (const [w, h] of SCREENS) {
     const tall = isTall(w, h), f = all[pg.scene];
-    let room = tall ? [0.05, 0.2, 0.95, 0.6] : (h <= 540 && pg.low || pg).wide;
+    let room = tall ? [0.05, 0.2, 0.95, 0.6] : pg.wide;
     if (tall && pg.tallRoom) room = pg.tallRoom(room);
     const list = f.make(tall), shot = fit(boxOf(f, tall, list), { ...f.cam, ...(tall ? f.camTall : {}) }, room, w / h), cam = camera(shot, w / h);
     assert.ok(shot.D > 4 && shot.D < 190, `${pg.id} at ${w}x${h}: the camera found its place (${shot.D.toFixed(1)})`);
@@ -48,4 +49,4 @@ for (const pg of [...HOME, ...BEYOND]) {
     }
   }
 }
-console.log(`framing checks: ok (${HOME.length + BEYOND.length} pages on ${SCREENS.length} screens, ${seen} corners)`);
+console.log(`framing checks: ok (${ACTS.length} scenes on ${PAGES.length} pages, on ${SCREENS.length} screens, ${seen} corners)`);

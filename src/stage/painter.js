@@ -6,6 +6,7 @@
 //   4. the floor's shade, the pools of light under lamps, the blocks, the letters
 //   5. a halo round every lamp
 import { M, ST, cross, dot, unit } from './cast.js';
+import { solid } from './solid.js';
 
 const HEAD = '#version 300 es\nprecision highp float;precision highp int;\n';
 const REACH = 14; // the lit part of the floor: 28 by 28
@@ -206,17 +207,16 @@ export async function createPainter(canvas, { low = false } = {}) {
 
   // ---- the letters, when they have loaded -------------------------------------------------------
   const glyphs = {};
-  const setLetters = ({ shapes, bytes }) => {
-    const raw = Uint8Array.from(atob(bytes), (c) => c.charCodeAt(0));
-    for (const [ch, s] of Object.entries(shapes)) {
-      const a = gl.createVertexArray();
+  const setLetters = (shapes) => {
+    for (const [ch, shape] of Object.entries(shapes)) {
+      const a = gl.createVertexArray(), { bytes, order } = solid(shape);
       gl.bindVertexArray(a);
-      buf(raw.subarray(s.at, s.at + s.v * 12));
+      buf(bytes);
       gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.SHORT, true, 12, 0);
       gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.BYTE, true, 12, 8);
-      buf(raw.slice(s.at + s.v * 12, s.at + s.v * 12 + s.i * 2), gl.ELEMENT_ARRAY_BUFFER);
+      buf(order, gl.ELEMENT_ARRAY_BUFFER);
       gl.bindVertexArray(null);
-      glyphs[ch] = { a, n: s.i };
+      glyphs[ch] = { a, n: order.length };
     }
   };
 

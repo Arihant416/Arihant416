@@ -1,9 +1,9 @@
 import { Fragment } from 'react';
-import { FiArrowUpRight, FiMail } from 'react-icons/fi';
+import { FiArrowUpRight } from 'react-icons/fi';
 import AppLink from '../components/AppLink';
 import { dated, outcomeText, rich } from '../components/text';
 import { pieceId } from '../components/pieces';
-import { CONTACT_DEK, CONTACT_TITLE, OFF_THE_CLOCK, RESUME, SOCIALS } from '../data/contact';
+import { OFF_THE_CLOCK, RESUME } from '../data/contact';
 import { projects, workExperience } from '../data/experience';
 import { byline, headline, lede, status } from '../data/hero';
 import { tools } from '../data/skills';
@@ -14,7 +14,6 @@ import QuotaConsole from '../site/QuotaConsole';
 import Rise from '../site/Rise';
 import Voices from '../site/Voices';
 import { usePages, useStage } from '../site/Stage';
-import { useMail } from '../site/useMail';
 
 const def = Object.fromEntries(HOME.map((page) => [page.id, page]));
 const [perfios, intimetec] = workExperience;
@@ -56,8 +55,8 @@ function Story({ id, parts, w, n, lay, children, floor, pins }) {
 }
 
 function Replay({ scene, children }) {
-  const { stage, mode } = useStage();
-  if (!stage || mode !== 'on' || document.documentElement.classList.contains('calm')) return null;
+  const { stage, mode, calm } = useStage();
+  if (!stage || mode !== 'on' || calm) return null;
   return <button type="button" className="plain" onClick={() => stage.replay(scene)}>{children}</button>;
 }
 
@@ -68,24 +67,6 @@ const Falls = ({ word }) => (
     <span className="falls" aria-hidden="true">{[...word].map((ch, i) => <span key={i} style={{ '--i': i, '--r': word.length - i }}>{ch}</span>)}</span>
   </>
 );
-
-function Contact() {
-  const { copied, write } = useMail();
-  return (
-    <Page def={def.contact} lay="contact" label="Contact" head={<><p className="cat"><b>Contact</b></p><h2 className="ask">{CONTACT_TITLE}</h2></>}>
-      <p className="say">{CONTACT_DEK}</p>
-      <p className="acts">
-        <button type="button" className="go" onClick={write}><FiMail aria-hidden="true" />Drop an email</button>
-        <Out className="go line" href={RESUME}>Resume</Out>
-        <Out className="net" href={SOCIALS[0].href}>{SOCIALS[0].label}</Out>
-        <span className="copied" data-on={copied || undefined}>
-          <span aria-hidden="true">Address copied</span>
-          <span className="sr-only" role="status" aria-live="polite">{copied ? 'Address copied' : ''}</span>
-        </span>
-      </p>
-    </Page>
-  );
-}
 
 // What each page is called in the overview and on the rail.
 export const HOME_LIST = [
@@ -101,9 +82,9 @@ export const HOME_LIST = [
   { id: 'skills', big: 'Tools', small: 'What I work with' },
   { id: 'recommendations', big: 'Recommendations', small: "From people I've built with" },
   { id: 'off-the-clock', big: 'Off the clock', small: 'Haikyu!!, Bleach, alt-rock' },
-  { id: 'contact', big: 'Contact', small: 'Email, resume, LinkedIn' },
+  { id: 'contact', big: 'Contact', small: 'Email, resume and links' },
 ];
-export const HOME_NAMES = { top: 'Start', ...Object.fromEntries(HOME_LIST.map(({ id, big }) => [id, big])), end: 'The end' };
+export const HOME_NAMES = { top: 'Start', ...Object.fromEntries(HOME_LIST.map(({ id, big }) => [id, big])) };
 
 export default function Home({ start }) {
   usePages(HOME, { start });
@@ -208,7 +189,7 @@ export default function Home({ start }) {
 
       <Page
         def={def.skills} lay="skills" label="What I work with" head={<h2 className="ask">What I work with</h2>}
-        pins={<ul className="caps">{tools.map(({ name }, i) => <li key={name} className="ground" data-tag={`k${i}`} data-key={i}>{name}</li>)}</ul>}
+        pins={<ul className="caps">{tools.map(({ name, more }, i) => <li key={name} className="ground" data-tag={`k${i}`} data-key={i}>{name}{more && <small>{more.join(', ')}</small>}</li>)}</ul>}
       >
         <p className="say tools-line" aria-hidden="true">{tools.map(({ name }) => name).join(', ')}</p>
         <p className="cap play">Press a key.</p>
@@ -224,8 +205,6 @@ export default function Home({ start }) {
         <p className="acts"><AppLink id="footer-beyond-work" to="/beyond-work" className="go">Beyond work</AppLink></p>
         <p className="cap play">Hit the ball. It was in.</p>
       </Page>
-
-      <Contact />
     </main>
   );
 }

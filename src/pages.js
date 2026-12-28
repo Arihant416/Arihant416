@@ -7,11 +7,12 @@ import { BARK, CLAY, COCOA, LAVENDER, LILAC, LIME, MOSS, STONE, VIOLET } from '.
 // day     its paper with the lights on; night: with the lights off (see PAPER)
 // wipe    how the paper comes in (stage/wipes.js); way: how the blocks get there (stage/moves.js)
 // wide    where the blocks may stand on a wide screen (left, top, right, bottom as shares)
-// low     `wide` and `clear` on a phone on its side, where they differ
 // lit     how much sunlight falls on the day paper (0.6 unless said; far less where the ink is white)
+// then    a second scene for the same page, which its blocks go on to form after `stay` seconds
 // clear   keep the blocks off the words: 'left' of them, or 'below' (they stand above the words)
+// air     and this far away from the large type (a share of the screen)
 
-// Four papers, one for each note (src/tints.js), and the deep step of the brown one for the pages
+// Four papers, one for each colour (src/tints.js), and the deep step of the brown one for the pages
 // that are dark even by day. By day: paper, ink, the colour of the display type, the shade in the
 // corners, and the strip that runs ahead of the sheet. By night: paper, ink, display type, glow.
 export const PAPER = {
@@ -26,7 +27,7 @@ const { stone, lavender, lime, cocoa, bark } = PAPER;
 const page = (id, scene, [day, night], rest) => ({ id, scene, day, night, wipe: 'up', way: 'hop', ...rest });
 
 // The footer: the last page of both routes.
-export const END = page('end', 'clock', stone, { wipe: 'bars', way: 'tumble', wide: [0.045, 0.1, 0.955, 0.7], clear: 'below', low: { wide: [0.045, 0.16, 0.5, 0.95] } });
+export const FOOTER = page('contact', 'contact', cocoa, { then: 'clock', stay: 2.9, lit: 0.06, wipe: 'up', way: 'unroll', wide: [0.4, 0.3, 0.962, 0.97], clear: 'left', air: 0.016 });
 
 export const HOME = [
   page('top', 'name', lavender, { wide: [0.07, 0.2, 0.93, 0.74], lens: 1.15, name: [COCOA, LAVENDER], tallRoom: (q) => [0.07, 0.24, 0.96, Math.min(0.62, q[3])] }),
@@ -42,8 +43,7 @@ export const HOME = [
   page('skills', 'keys', stone, { wipe: 'bars', way: 'sink', wide: [0.13, 0.19, 0.962, 0.985] }),
   page('recommendations', 'people', lavender, { wipe: 'slant', way: 'swirl', wide: [0.045, 0.22, 0.4, 0.92] }),
   page('off-the-clock', 'off', lime, { wipe: 'iris', iris: () => [0, 3, 0], way: 'swirl', wide: [0.46, 0.15, 0.94, 0.93] }),
-  page('contact', 'contact', cocoa, { lit: 0.06, wipe: 'up', way: 'unroll', wide: [0.36, 0.17, 0.962, 0.97], clear: 'left' }),
-  END,
+  FOOTER,
 ];
 
 // How the paper is lit: sunlight where the blocks stand, the note's own shade in the corners. The deep

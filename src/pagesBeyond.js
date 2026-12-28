@@ -1,5 +1,5 @@
 // Beyond work's pages, on the same four papers (see pages.js for the fields).
-import { END, PAPER } from './pages.js';
+import { FOOTER, PAPER } from './pages.js';
 
 const { stone, lavender, lime, bark } = PAPER;
 const page = (id, scene, [day, night], rest) => ({ id, scene, day, night, wipe: 'up', way: 'swirl', ...rest });
@@ -12,5 +12,5 @@ export const BEYOND = [
   page('off-screen', 'train', stone, { wipe: 'steps', way: 'swirl', wide: [0.37, 0.19, 0.965, 1], clear: 'left' }),
   page('music', 'band', bark, { dark: 1, wipe: 'bars', way: 'hop', wide: [0.4, 0.26, 0.962, 0.99], clear: 'left' }),
   page('now', 'book', lavender, { wipe: 'open', way: 'swirl', wide: [0.24, 0.095, 0.97, 0.71], clear: 'below' }),
-  END,
+  FOOTER,
 ];

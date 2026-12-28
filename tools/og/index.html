@@ -17,7 +17,7 @@ p{position:absolute;top:42px;font-size:28px;font-weight:540;letter-spacing:-.01e
 </style></head><body><canvas></canvas><p class="who"></p><h1></h1><p class="url"></p>
 <script type="module">
 import { M, ST, away, lin, put } from '/src/stage/cast.js';
-import * as letters from '/src/stage/letters.js';
+import { shapes } from '/src/stage/letters.js';
 import { boxOf, fit } from '/src/stage/view.js';
 import { S } from '/src/stage/scenes.js';
 import { scenes } from '/src/stage/beyond.js';
@@ -41,7 +41,7 @@ f.act?.(null, 99, { d: data, d0: data.slice(), dt: 0, calm: true, tall: false, s
 const v = fit(boxOf(f, false, list), f.cam, beyond ? [0.3, 0.07, 0.975, 1.12] : [0.055, 0.02, 0.945, 0.63], 1200 / 630);
 const painter = await createPainter(canvas), k = 2;
 canvas.width = 1200 * k; canvas.height = 630 * k;
-painter.setLetters(letters);
+painter.setLetters(shapes);
 painter.draw({
   data, ...v, sun: f.sun, bg: rgb(page.day[0]), key: beyond ? [0.66, 0.61, 0.86] : [1.02, 0.97, 0.9], night: beyond ? 1 : 0, deep: beyond ? 0.72 : 0.62, soft: f.soft ?? 1, lamps: 1,
   lens: beyond ? undefined : { focus: v.D, open: 1.15, size: 0.016 },

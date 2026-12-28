@@ -149,8 +149,9 @@ export const list = [
   { id: 'off-screen', big: 'Away from the screen', small: 'Fatherhood' },
   { id: 'music', big: 'Music', small: 'I used to front a college band' },
   { id: 'now', big: 'Right now', small: 'Reading, exploring, thinking about' },
+  { id: 'contact', big: 'Contact', small: 'Email, resume and links' },
 ];
-export const names = { ...Object.fromEntries(list.map(({ id, big }) => [id, big])), end: 'The end' };
+export const names = Object.fromEntries(list.map(({ id, big }) => [id, big]));
 
 export default function BeyondWork({ start }) {
   usePages(BEYOND, { start, scenes });
