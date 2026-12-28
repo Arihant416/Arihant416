@@ -40,6 +40,7 @@ for (let i = 0; i < M; i++) put(data, i, list[i] || away(0, 0, '#000000'));
 f.act?.(null, 99, { d: data, d0: data.slice(), dt: 0, calm: true, tall: false, say() {}, replay() {} });
 const v = fit(boxOf(f, false, list), f.cam, beyond ? [0.3, 0.07, 0.975, 1.12] : [0.055, 0.02, 0.945, 0.63], 1200 / 630);
 const painter = await createPainter(canvas), k = 2;
+painter.lighten(false); // the large maps, whatever machine draws this
 canvas.width = 1200 * k; canvas.height = 630 * k;
 painter.setLetters(shapes);
 painter.draw({

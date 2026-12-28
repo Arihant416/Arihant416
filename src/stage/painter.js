@@ -5,7 +5,7 @@
 //   3. a light map of the floor: soft sun shadows that widen with distance, and contact shade
 //   4. the floor's shade, the pools of light under lamps, the blocks, the letters
 //   5. a halo round every lamp
-import { M, ST, cross, dot, unit } from './cast.js';
+import { M, ST, clamp, cross, dot, mix, unit } from './cast.js';
 import { solid } from './solid.js';
 
 const HEAD = '#version 300 es\nprecision highp float;precision highp int;\n';
@@ -139,6 +139,34 @@ export const sight = (cam, x, y) => {
   return unit([0, 1, 2].map((j) => m[j * 4] * a + m[j * 4 + 1] * b - m[j * 4 + 2]));
 };
 
+const BALL = [0, 3, 0, 2.5]; // the ball's place and size, for a scene that has none
+// The floor's light map covers 28 by 28. A page shows a part of that, and its blocks shade a part of
+// that: only where the two meet is the light worked out, which is half the work of a picture on a
+// laptop. Returns left, top, right and bottom on the floor. `near`: how far a block darkens the sky.
+const plot = (s, cam, sun, letters, near) => {
+  const { data: d } = s, ball = s.ball || BALL, lean = 1 / Math.max(0.05, sun[1]), lit = [99, 99, -99, -99], seen = [99, 99, -99, -99];
+  const add = (box, x, z, r) => { box[0] = Math.min(box[0], x - r); box[1] = Math.min(box[1], z - r); box[2] = Math.max(box[2], x + r); box[3] = Math.max(box[3], z + r); };
+  const piece = (x, y, z, r) => {
+    if (y + r <= 0) return; // it waits under the floor
+    add(lit, x, z, r + near); // the sky it hides, and its shadow with the soft edge
+    for (const h of [Math.max(0, y - r), y + r]) add(lit, x - sun[0] * lean * h, z - sun[2] * lean * h, r + 0.62 * lean);
+  };
+  for (let i = 0; i < d.length; i += ST) { // (or it is on the ball, or on its way there)
+    const on = d[i + 16], r = Math.sqrt(d[i + 8] ** 2 + d[i + 9] ** 2 + d[i + 10] ** 2);
+    piece(mix(d[i], ball[0], on), mix(d[i + 1], ball[1], on), mix(d[i + 2], ball[2], on), r + on * (ball[3] + r));
+  }
+  for (const { m, air } of letters) if (!air) piece(m[12] + m[0] * 0.3 + m[4] * 0.35, m[13] + m[1] * 0.3 + m[5] * 0.35, m[14] + m[2] * 0.3 + m[6] * 0.35, Math.hypot(m[0], m[1], m[2]) * 0.75);
+  // the lines of sight through the four corners of the picture, down to the floor
+  for (const X of [-1, 1]) for (const Y of [-1, 1]) {
+    let y = Y, r = sight(cam, X, y);
+    while (r[1] > -0.03 && y > -1) r = sight(cam, X, (y -= 0.1)); // a corner over the horizon sees none of it
+    if (r[1] > -0.03) return lit;
+    const k = -cam.eye[1] / r[1];
+    add(seen, cam.eye[0] + r[0] * k, cam.eye[2] + r[2] * k, 0.3);
+  }
+  return lit.map((v, i) => (i < 2 ? Math.max(v, seen[i]) : Math.min(v, seen[i])));
+};
+
 // The stage is set up in small steps, so that a tap or a scroll never waits long for it.
 export const breath = () => new Promise((next) => { setTimeout(next); });
 
@@ -148,7 +176,8 @@ export async function createPainter(canvas, { low = false } = {}) {
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
   if (!gl) return null;
   await breath();
-  const card = gl.getExtension('WEBGL_debug_renderer_info'), noChip = /swiftshader|llvmpipe|softpipe|basic render|software/i.test(card ? gl.getParameter(card.UNMASKED_RENDERER_WEBGL) : '');
+  const card = gl.getExtension('WEBGL_debug_renderer_info'), named = card ? gl.getParameter(card.UNMASKED_RENDERER_WEBGL) : '';
+  const noChip = /swiftshader|llvmpipe|softpipe|basic render|software/i.test(named), thrifty = low || noChip || /intel.*\bu?hd graphics/i.test(named); // (a laptop's built-in one): no lens, and smaller maps
   const prog = (v, f) => {
     const p = gl.createProgram();
     for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const q = gl.createShader(t); gl.shaderSource(q, s); gl.compileShader(q); gl.attachShader(p, q); }
@@ -221,7 +250,6 @@ export async function createPainter(canvas, { low = false } = {}) {
   };
 
   // ---- textures and the small canvases behind the picture ---------------------------------------
-  const SZ = low ? 1024 : 2048, HZ = low ? 256 : 512, FZ = low ? 352 : 640;
   const tex = (fmt, w, h, set, levels = 1) => {
     const t = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, levels, fmt, w, h);
@@ -229,22 +257,30 @@ export async function createPainter(canvas, { low = false } = {}) {
     for (const [k, w2] of Object.entries(all)) gl.texParameteri(gl.TEXTURE_2D, gl[`TEXTURE_${k}`], gl[w2]);
     return t;
   };
-  const sm = tex(gl.DEPTH_COMPONENT24, SZ, SZ, { COMPARE_MODE: 'COMPARE_REF_TO_TEXTURE', COMPARE_FUNC: 'LEQUAL' });
   const raw = gl.createSampler(); // reads the same shadow map as plain distances
   gl.samplerParameteri(raw, gl.TEXTURE_COMPARE_MODE, gl.NONE);
   for (const k of ['MIN_FILTER', 'MAG_FILTER']) gl.samplerParameteri(raw, gl[`TEXTURE_${k}`], gl.NEAREST);
   for (const k of ['WRAP_S', 'WRAP_T']) gl.samplerParameteri(raw, gl[`TEXTURE_${k}`], gl.CLAMP_TO_EDGE);
-  const hm = tex(gl.RGBA8, HZ, HZ, { MIN_FILTER: 'LINEAR_MIPMAP_NEAREST' }, 5), fm = tex(gl.RGBA8, FZ, FZ, {});
   const bench = (color, depth, z) => {
     const f = gl.createFramebuffer();
     gl.bindFramebuffer(gl.FRAMEBUFFER, f);
     if (color) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, color, 0); else { gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); }
     if (depth) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depth, 0);
-    if (z) { const r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, z, z); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, r); }
+    if (z) { const r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, z, z); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, r); f.z = r; }
     return f;
   };
-  const sunBench = bench(null, sm), topBench = bench(hm, null, HZ), floorBench = bench(fm);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  // the sun's view, the heights and the floor's light: smaller where time is short, which hardly shows
+  let small = null, SZ, HZ, FZ, sm, hm, fm, sunBench, topBench, floorBench;
+  const lighten = (on) => {
+    if (on === small) return;
+    if (sm) { gl.deleteRenderbuffer(topBench.z); [sm, hm, fm].forEach((t) => gl.deleteTexture(t)); [sunBench, topBench, floorBench].forEach((f) => gl.deleteFramebuffer(f)); }
+    small = on; [SZ, HZ, FZ] = on ? [1024, 256, 352] : [2048, 512, 640];
+    sm = tex(gl.DEPTH_COMPONENT16, SZ, SZ, { COMPARE_MODE: 'COMPARE_REF_TO_TEXTURE', COMPARE_FUNC: 'LEQUAL' });
+    hm = tex(gl.RGBA8, HZ, HZ, { MIN_FILTER: 'LINEAR_MIPMAP_NEAREST' }, 5); fm = tex(gl.RGBA8, FZ, FZ, {});
+    sunBench = bench(null, sm); topBench = bench(hm, null, HZ); floorBench = bench(fm);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  };
+  lighten(thrifty);
 
   // the film for the lens: made at the canvas size when a page first asks for soft focus
   let film = null;
@@ -272,7 +308,7 @@ export async function createPainter(canvas, { low = false } = {}) {
     const use = (k) => { gl.useProgram(P[k].p); return P[k].u; };
     const pieces = (k, more) => {
       const u = use(k);
-      gl.uniform4f(u('BALL'), ...(s.ball || [0, 3, 0, 2.5])); gl.uniform4f(u('SPIN'), ...(s.spin || [0, 0, 0, 1]));
+      gl.uniform4f(u('BALL'), ...(s.ball || BALL)); gl.uniform4f(u('SPIN'), ...(s.spin || [0, 0, 0, 1]));
       more(u);
       gl.bindVertexArray(vao);
       gl.drawElementsInstanced(gl.TRIANGLES, ix.length, gl.UNSIGNED_SHORT, 0, M);
@@ -305,10 +341,14 @@ export async function createPainter(canvas, { low = false } = {}) {
     // 3. the floor's light map
     gl.disable(gl.DEPTH_TEST); gl.depthMask(false);
     gl.bindFramebuffer(gl.FRAMEBUFFER, floorBench); gl.viewport(0, 0, FZ, FZ);
+    gl.clearColor(254 / 255, 254 / 255, 0.9745, 0.9745); gl.clear(gl.COLOR_BUFFER_BIT); // in the open: all of the sun and the sky
+    const [x0, y0, x1, y1] = plot(s, cam, sun, letters, 2.5 + (12 * 2 * REACH) / HZ).map((v, i) => clamp(Math[i < 2 ? 'floor' : 'ceil']((v / (2 * REACH) + 0.5) * FZ), 0, FZ));
+    gl.enable(gl.SCISSOR_TEST); gl.scissor(x0, y0, Math.max(0, x1 - x0), Math.max(0, y1 - y0));
     bind(0, sm); bind(2, sm, raw);
     let u = use('floor');
     gl.uniform1i(u('SM'), 0); gl.uniform1i(u('HM'), 1); gl.uniform1i(u('SR'), 2); gl.uniform1f(u('RING'), 10); gl.uniformMatrix4fv(u('LP'), false, LP); gl.uniform1f(u('WIDE'), 0.11 * (s.soft ?? 1));
     gl.bindVertexArray(empty); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.disable(gl.SCISSOR_TEST);
     // 4. the picture
     const lens = s.lens && s.lens.open > 0.02 && !low ? s.lens : null, r = lens ? reel(W, H) : null;
     gl.bindFramebuffer(gl.FRAMEBUFFER, r ? r.ms : null); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -330,7 +370,7 @@ export async function createPainter(canvas, { low = false } = {}) {
     if (lamps > 0.01) glow(1);
     gl.depthMask(true); gl.enable(gl.CULL_FACE);
     const scene = (w) => {
-      gl.uniformMatrix4fv(w('VP'), false, VP); setLP(w); gl.uniform1i(w('SM'), 0); gl.uniform1i(w('HM'), 1); gl.uniform1f(w('RING'), low ? 6 : 8);
+      gl.uniformMatrix4fv(w('VP'), false, VP); setLP(w); gl.uniform1i(w('SM'), 0); gl.uniform1i(w('HM'), 1); gl.uniform1f(w('RING'), small ? 6 : 8);
       gl.uniform3f(w('EYE'), ...eye); gl.uniform3f(w('SUN'), ...sun); gl.uniform3f(w('BG'), ...s.bg); gl.uniform3f(w('KEY'), ...s.key);
       gl.uniform1f(w('NIGHT'), s.night); gl.uniform1f(w('LAMPS'), s.lamps ?? 1); gl.uniform1f(w('CUT'), -0.012);
     };
@@ -354,5 +394,5 @@ export async function createPainter(canvas, { low = false } = {}) {
     gl.bindVertexArray(null);
     return cam;
   };
-  return { draw, setLetters, gl, noChip, reach: REACH, get ready() { return Object.keys(glyphs).length > 0; } };
+  return { draw, setLetters, lighten, gl, noChip, thrifty, reach: REACH, get ready() { return Object.keys(glyphs).length > 0; } };
 }
