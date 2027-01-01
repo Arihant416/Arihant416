@@ -1,0 +1,27 @@
+The photographs on arihant416.vercel.app
+
+Lower Manhattan at dusk
+  "Manhattan Sunset" by Giacomo Ferroni
+  Licence: Creative Commons Attribution-ShareAlike 2.0
+           https://creativecommons.org/licenses/by-sa/2.0/
+  From:    the wallpapers of Ubuntu 18.04 (package ubuntu-wallpapers-bionic),
+           https://launchpad.net/ubuntu-wallpapers
+  Changes: the sky was removed and the picture cleaned of noise; both ends were
+           continued with low buildings from the same photograph; where its
+           windows and lamps are was written down, so that they can go on and
+           off; it goes out of focus while the page draws rain in front of it.
+  Files:   city-* and /og-home.jpg. These edited copies are under the same
+           licence.
+
+A sea in the morning
+  "Sea Sky Light" by Didier Baertschiger, https://magdeleine.co/photo-didier-baertschiger-n-577/
+  Licence: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+  Changes: resized and smoothed, and a few birds taken out of the distance; the
+           page colours it for the time of day.
+  Files:   sea.*
+
+A beach from above
+  by Nattu Adnan, https://unsplash.com/photos/Ai2TRdvI6gM
+  Licence: Unsplash License, https://unsplash.com/license
+  Changes: resized, cropped for phones, and its surf cut out.
+  Files:   beach-*, wave.webp and /og-beyond.jpg.

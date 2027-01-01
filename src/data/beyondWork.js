@@ -1,4 +1,5 @@
-const poster = (slug) => `/beyond-work/posters/${slug}.webp`;
+// Relative to wherever the site is served from; plain Node (tools/checks) has no import.meta.env.
+const poster = (slug) => `${import.meta.env?.BASE_URL ?? '/'}beyond-work/posters/${slug}.webp`;
 
 export const favorites = [
   {

@@ -144,6 +144,10 @@ rememberRouteOrigin(links[2], { document, history });
 assert.deepEqual(history.state, { keep: 1, routeFocusOrigin: { href: '/beyond-work', index: 1 } });
 assert.equal(history.calls.length, 1, 'one replaceState, no URL argument');
 assert.equal(history.calls[0].length, 2);
+history.state = null;
+rememberRouteOrigin(links[2], { document, history, scrollY: 1200.4 });
+assert.deepEqual(history.state, { routeFocusOrigin: { href: '/beyond-work', index: 1 }, y: 1200 }, 'and how far down the page it was');
+history.calls.pop();
 rememberRouteOrigin(heading('P'), { document, history });
 assert.equal(history.calls.length, 1, 'nothing to remember: history untouched');
 

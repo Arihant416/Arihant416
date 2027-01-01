@@ -2,7 +2,7 @@
 // **text** marks a key figure; the Experience component renders it bold.
 // Shape: employer { company, date, roles[] } → role { title, date, location,
 // promotedFrom?, aliases?, org?, summary, built?, outcomes?, metrics? }; a built item with a
-// `point` also carries a `detail` (shown under its "How" disclosure).
+// `point` also carries a `detail` (shown under it).
 // `org` overrides the timeline's "company · location" line.
 // Layout rules (Iteration 2 design): each fact appears once on the page.
 // - a built item with a `point` is shown as one of its role's points (with an anchor id);

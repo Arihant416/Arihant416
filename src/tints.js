@@ -1,7 +1,6 @@
-// Every colour on the site, blocks and papers. There are four: a stone grey, a lavender, a greenish
-// yellow and a chocolate brown. Each has a soft and a deep step; chalk is the white of the paper itself.
-export const CHALK = '#F6F4EC';
-export const STONE = '#AFB1A1', PEBBLE = '#D3D4C8';
-export const LAVENDER = '#A79ACF', LILAC = '#CBC1E3', VIOLET = '#54467F';
-export const LIME = '#D0CB52', MOSS = '#6D6A26';
-export const COCOA = '#613A2C', CLAY = '#B08970', BARK = '#281710';
+// Every colour on the site: a night, a dusk, a haze, and the light in a window. Haze is the paper by
+// day and night the paper by night; the photographs bring the rest.
+// src/index.css and src/site.css write them out; tools/checks/look.mjs compares.
+export const HAZE = '#EEF2F5', NIGHT = '#07131F';
+export const INK = '#0B1C2C', IVORY = '#F8F4EA';
+export const DUSK = '#12558A', LAMP = '#F2C668';
