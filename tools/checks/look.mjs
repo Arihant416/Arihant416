@@ -11,6 +11,7 @@ import { KEYWORDS, STORIES } from '../../src/data/figures.js';
 import { byline } from '../../src/data/hero.js';
 import { tools } from '../../src/data/skills.js';
 import { dusk } from '../../src/sky/night.js';
+import { NARROW } from '../../src/lib/narrow.js';
 
 const read = (path) => readFileSync(path, 'utf8');
 const base = read('src/index.css'), site = read('src/site.css'), index = read('index.html');
@@ -58,6 +59,12 @@ let bytes = 0;
 for (const file of new Set(files)) { const path = `public/${file}`; assert.ok(existsSync(path), `${path} is there`); bytes = Math.max(bytes, statSync(path).size); }
 assert.ok(bytes < 600e3, `no picture over 600 KB (${Math.round(bytes / 1e3)} KB)`);
 for (const file of readdirSync('public/photo')) assert.ok(file === 'CREDITS.txt' || files.includes(`photo/${file}`), `public/photo/${file} is used`);
+// A phone held upright is one and the same everywhere, or it gets one picture and the place of the other.
+assert.ok(site.includes(`@media ${NARROW} {`) && index.includes(`matchMedia('${NARROW}')`), 'src/site.css and index.html ask what src/lib/narrow.js asks');
+// Every font is used, and its source and licence are beside it.
+const fonts = read('public/fonts/FONTS.txt');
+for (const file of readdirSync('public/fonts').filter((name) => name.endsWith('.woff2'))) assert.ok(base.includes(`/fonts/${file}`) && fonts.includes(file), `public/fonts/${file} is used, and FONTS.txt says where it is from`);
+for (const family of ['MonaSans', 'Newsreader']) assert.ok(existsSync(`public/fonts/OFL-${family}.txt`), `the licence of ${family} is there`);
 // What index.html asks for before the app arrives is what the app then shows.
 const early = [...index.matchAll(/\['([^']+)', '([^']+)', '([\w.-]+)'\]/g)];
 assert.equal(early.length, 4, 'index.html: the city and the beach, wide and tall');

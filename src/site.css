@@ -141,6 +141,7 @@ html:not(.calm) :is(.land h1 span, .who li) { animation: up 1.15s cubic-bezier(.
 .fold summary::-webkit-details-marker { display: none; }
 .fold summary .plain { display: inline-flex; align-items: center; padding: 0; }
 .fold[open] summary .plain { display: none; }
+[data-theme='light'] .fold .plain { color: #0c416c; } /* it stands on the morning sea */
 summary { padding: .85rem 0; color: var(--accent); cursor: pointer; }
 .console { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem 5vw; padding: 1.25rem 0 0; }
 .said { margin-top: 1.5rem; font-weight: 550; color: var(--text); min-height: 1.6em; animation: arrive .35s; }
@@ -166,7 +167,7 @@ summary { padding: .85rem 0; color: var(--accent); cursor: pointer; }
 .row[data-held] { scroll-snap-type: none; }
 .row[data-held]:active { cursor: grabbing; }
 .voice { scroll-snap-align: start; scroll-snap-stop: always; display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; min-width: 0; }
-.voice blockquote { align-self: end; padding-bottom: 2.1rem; font-family: var(--font-wide); font-stretch: 125%; font-weight: 420; letter-spacing: -.03em; font-size: clamp(1.6rem, .95rem + 2.55vw, 3.6rem); line-height: 1.13; color: var(--text); text-indent: -.27em; text-wrap: balance; -webkit-user-select: none; user-select: none; }
+.voice blockquote { align-self: end; padding-bottom: 2.1rem; font: italic 400 clamp(1.9rem, 1.05rem + 2.95vw, 3.7rem)/1.16 var(--font-quote); letter-spacing: -.02em; color: var(--text); text-indent: -.37em; text-wrap: balance; -webkit-user-select: none; user-select: none; }
 html:not(.calm) .voice blockquote { transform: translateX(calc(var(--off) * var(--lag))); opacity: calc(1 - max(var(--off), -1 * var(--off)) * .5); }
 .by { position: relative; padding-top: 1.35rem; font-size: 1.0625rem; line-height: 1.5; color: var(--muted); }
 .by::before { content: ''; position: absolute; inset: 0 calc(var(--between) * -1) auto 0; border-top: 1px solid var(--line); }
@@ -232,8 +233,9 @@ h1 { font-size: clamp(2.3rem, 1.1rem + 3.7vw, 5rem); }
 .ashore { min-height: calc(var(--high) * .60); padding: calc(var(--high) * .15) var(--side) 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: start; align-content: start; gap: 1rem 4vw; }
 .ashore .acts { margin: 0; }
 [data-theme='light'] .ashore :is(h2, .lead) { color: #0b1c2c; }
-.end { position: relative; padding: calc(var(--high) * .22) var(--side) 2.25rem; }
-.beach + .end { padding-top: calc(var(--high) * .82); }
+/* A link to it lands on its first line, not on the surf over that. */
+.end { --surf: calc(var(--high) * .22); position: relative; padding: var(--surf) var(--side) 2.25rem; scroll-margin-top: calc(1.5rem - var(--surf)); }
+.beach + .end { --surf: calc(var(--high) * .82); }
 .end h2 { font-size: clamp(2.2rem, 1rem + 4.4vw, 5.6rem); line-height: 1.05; max-width: 16ch; }
 .talk { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 1.5rem 5vw; margin-top: 2.25rem; }
 .talk .lead { max-width: 36rem; }
@@ -263,13 +265,15 @@ h1 { font-size: clamp(2.3rem, 1.1rem + 3.7vw, 5rem); }
 @media (max-width: 860px) { .bar, .nav { gap: 1rem; } .bar { font-size: 1rem; } }
 @media (max-width: 800px) {
   .menu { display: grid; }
-  .nav { position: absolute; top: var(--bar); right: 0; left: 0; display: grid; gap: 0; padding: .25rem var(--side) 1rem; background: var(--bg); color: var(--text); visibility: hidden; opacity: 0; transition: opacity .2s, visibility .2s; }
-  .nav[data-open] { visibility: visible; opacity: 1; }
-  .nav a { padding: .85rem 0; font-size: 1.25rem; background-image: none; }
-  .nav a[aria-current] { color: var(--accent); }
-  .nav .late { display: block; }
+  /* the menu: a sheet under the bar, and its links as pills, two by two */
+  .nav { position: absolute; top: calc(var(--bar) - .25rem); right: var(--side); width: min(27rem, 100vw - 2 * var(--side)); display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; padding: .5rem; border-radius: 2.125rem; background: var(--bg); color: var(--text); box-shadow: 0 0 0 1px var(--rule), 0 1.5rem 3rem -1rem rgb(3 10 20 / .5); opacity: 0; visibility: hidden; transition: opacity .18s, transform .18s, visibility 0s .18s; }
+  .nav[data-open] { opacity: 1; visibility: visible; transition-delay: 0s; }
+  html:not(.calm) .nav:not([data-open]) { transform: translateY(-.5rem) scale(.985); transform-origin: 100% 0; }
+  .nav a { display: grid; place-items: center; min-height: 3.25rem; padding: 0 .75rem; border: 1px solid transparent; border-radius: 99px; background: color-mix(in srgb, var(--text) 9%, transparent); font-size: 1.0625rem; transition: none; }
+  .nav a:is(:hover, :active) { background: color-mix(in srgb, var(--text) 16%, transparent); }
+  .nav a[aria-current] { background: var(--accent); color: var(--bg); }
+  .nav .late { display: grid; grid-column: 1 / -1; background: none; border-color: color-mix(in srgb, var(--text) 38%, transparent); }
   .cv { display: none; }
-  .bar:has(.nav[data-open])::before { inset: 0; background: var(--bg); opacity: 1; }
 }
 @media (max-width: 760px) {
   :root { --figure: min(9.8vw, 3.4rem); }
@@ -290,22 +294,23 @@ h1 { font-size: clamp(2.3rem, 1.1rem + 3.7vw, 5rem); }
   .strip { margin-top: 3rem; }
   #faster-identity-checks { padding-top: calc(var(--gap) + 15svh); } /* room for the two drops over their figures */
 }
-@media (max-aspect-ratio: 3/5) {
+@media (max-height: 560px) and (min-aspect-ratio: 3/5) {
+  .sunrise b { font-size: 2.5rem; }
+  .denied { top: calc(50% + .5rem); }
+}
+/* a phone held upright, as in src/lib/narrow.js */
+@media (max-aspect-ratio: 3/5), (max-width: 480px) and (orientation: portrait) {
   .land { padding-top: calc(var(--bar) + 2.5svh); }
-  .land h1 { font-size: min(4.6rem, 16.4vw); line-height: .98; }
-  .land h1 span { display: block; }
+  .land h1 { font-size: min(4.6rem, 15.2vw); line-height: .98; white-space: nowrap; }
   .who { margin-top: 1.4rem; font-size: clamp(1rem, 4.1vw, 1.2rem); }
-  .heaven img { --h: max(72svh, 120vw); right: calc(26vw - var(--h) * .2361); bottom: auto; top: 20svh; }
-  .beach img { left: calc(50vw - 27svh); top: calc(var(--tall) * .5 - 54svh); width: 56.31svh; height: 108svh; }
+  .heaven img { --air: max(20svh, 4.5rem + 2.5svh + 15.2vw); --h: max((89svh - var(--air)) / .9585, 120vw); right: clamp(100vw - var(--h) * .8334, 26vw - var(--h) * .2361, 0px); bottom: auto; top: var(--air); } /* as in sky/night.js */
+  [data-theme='light'] .sand p.over { color: #0b1c2c; } /* there it stands higher up, on the water */
+  .beach img { --wide: max(56.31svh, 108vw); left: calc(50vw - var(--wide) * .4795); top: calc(var(--tall) * .5 - var(--wide) * .959); width: var(--wide); height: calc(var(--wide) * 1.918); }
   .shoreline { --wide: max(100vw, 58svh); --high: calc(var(--wide) * 1.918); }
   .sunrise { --sun: min(37vw, 19svh); height: 80svh; } /* its radius, as in sky/night.js */
   .granted { bottom: calc(50% + var(--sun) + .9rem); }
   .denied { top: calc(50% + var(--sun) + .5rem); }
   .sunrise :is(.granted, .denied) { display: flex; align-items: baseline; gap: .6rem; }
-}
-@media (max-height: 560px) and (min-aspect-ratio: 3/5) {
-  .sunrise b { font-size: 2.5rem; }
-  .denied { top: calc(50% + .5rem); }
 }
 @media (max-width: 400px) { .bar { gap: .75rem; } }
 @media (max-width: 360px) { .sunrise b { font-size: 2.4rem; } .posters span { overflow-wrap: anywhere; hyphens: auto; } }
@@ -319,6 +324,7 @@ h1 { font-size: clamp(2.3rem, 1.1rem + 3.7vw, 5rem); }
 .calm *, .calm ::before, .calm ::after { animation: none !important; transition: none !important; }
 /* (words don't fade there: the bar covers them, and the first of the day wait until it is light) */
 .calm .bar::before { background: linear-gradient(var(--bg) 64%, transparent); opacity: 1; }
+.calm .bar[data-name='off']::before { bottom: 0; } /* his name, right under it, is not dimmed */
 .calm .fold { padding-top: calc(var(--gap) + 16svh); }
 @media (forced-colors: active) {
   .bar { border-bottom: 1px solid; }
@@ -326,5 +332,7 @@ h1 { font-size: clamp(2.3rem, 1.1rem + 3.7vw, 5rem); }
   .heaven, .live { display: none; }
   .night { background: Canvas; }
   .go { border: 1px solid; }
+  .nav[data-open] { outline: 1px solid; }
+  .nav[data-open] a[aria-current] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
 }
 @media print { .live, .heaven, .bar, .turns { display: none; } .row { display: block; } .land, .sunrise { height: auto; } .m, .voice blockquote { opacity: 1 !important; transform: none !important; } }

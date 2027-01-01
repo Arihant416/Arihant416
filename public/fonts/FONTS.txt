@@ -1,4 +1,7 @@
-Self-hosted web font (SIL Open Font License 1.1; licence text beside this file).
+Self-hosted web fonts (SIL Open Font License 1.1; each licence text is beside this file).
 
-mona-sans-latin-wdth-wght.woff2  Mona Sans by GitHub, latin subset from @fontsource-variable/mona-sans
-                                 (mona-sans-latin-wdth-normal.woff2), as it is there: wdth 75-125, wght 200-900
+mona-sans-latin-wdth-wght.woff2   Mona Sans by GitHub, latin subset from @fontsource-variable/mona-sans
+                                  (mona-sans-latin-wdth-normal.woff2), as it is there: wdth 75-125, wght 200-900
+newsreader-italic-quotes.woff2    Newsreader Italic by Production Type, for the recommendations only. Made with
+                                  fontTools from @fontsource-variable/newsreader (newsreader-latin-opsz-italic.woff2):
+                                  opsz 40, wght 390, cut down to ASCII, curly quotes, dashes and a few accents

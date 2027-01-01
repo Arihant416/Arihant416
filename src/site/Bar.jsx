@@ -53,21 +53,27 @@ export default function Bar({ home }) {
 
   // The browser's own colour (a phone's status bar) goes with what is behind the bar.
   useEffect(() => {
-    const root = document.documentElement, set = () => { const dusk = isDark || (root.dataset.tone === 'night' && !open); document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.setAttribute('content', dusk ? NIGHT : HAZE)); };
+    const root = document.documentElement, set = () => { const dusk = isDark || root.dataset.tone === 'night'; document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.setAttribute('content', dusk ? NIGHT : HAZE)); };
     const watch = new MutationObserver(set);
     watch.observe(root, { attributes: true, attributeFilter: ['data-tone'] });
     set();
     return () => watch.disconnect();
-  }, [isDark, open]);
+  }, [isDark]);
 
-  // The menu of a phone closes with Escape, with a press outside it, and when it has done its job.
+  // The menu of a phone. Opened with a key, it puts the focus on its first link. It closes with Escape, with a
+  // press outside it, when the focus leaves it, and when it has done its job.
+  const turn = (event) => {
+    flushSync(() => setOpen(!open));
+    if (!open && event.detail === 0) bar.current.querySelector('.nav a').focus();
+  };
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (event) => { if (event.key === 'Escape') { setOpen(false); button.current?.focus(); } };
-    const onDown = (event) => { if (!bar.current.contains(event.target)) setOpen(false); };
+    const onOut = (event) => { if (!bar.current.contains(event.target)) setOpen(false); };
     document.addEventListener('keydown', onKey);
-    document.addEventListener('pointerdown', onDown);
-    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onDown); };
+    document.addEventListener('pointerdown', onOut);
+    document.addEventListener('focusin', onOut);
+    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onOut); document.removeEventListener('focusin', onOut); };
   }, [open]);
 
   return (
@@ -85,7 +91,7 @@ export default function Bar({ home }) {
         <Out href={RESUME} className="cv">Resume</Out>
         <button type="button" className="icon" onClick={() => quieten(!calm)} aria-pressed={calm} aria-label="Pause the motion" title={calm ? 'Play' : 'Pause'}>{calm ? <FiPlay aria-hidden="true" /> : <FiPause aria-hidden="true" />}</button>
         <button type="button" className="icon" onClick={lights} aria-label="Toggle theme" title={isDark ? 'Lights on' : 'Lights off'}>{isDark ? <FiSun aria-hidden="true" /> : <FiMoon aria-hidden="true" />}</button>
-        <button type="button" ref={button} className="icon menu" onClick={() => setOpen((was) => !was)} aria-label="Menu" aria-expanded={open} aria-controls="nav">{open ? <FiX aria-hidden="true" /> : <FiMenu aria-hidden="true" />}</button>
+        <button type="button" ref={button} className="icon menu" onClick={turn} aria-label="Menu" aria-expanded={open} aria-controls="nav">{open ? <FiX aria-hidden="true" /> : <FiMenu aria-hidden="true" />}</button>
       </div>
     </header>
   );

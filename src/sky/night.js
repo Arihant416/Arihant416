@@ -18,9 +18,10 @@ const SEA = { ratio: 2560 / 1709, line: 0.4185 };
 export const LINE = { low: 0.84, high: 0.11 };
 // `H` is what a phone shows with its bars in place, `full` what it shows without them.
 export function layout(W, H, city, full = H) {
-  const tall = W / H < 0.6;
+  const tall = city.ratio < 1; // the tall piece of the photograph, for a phone
   // The city: its tower to the right, so that a name can stand beside it, and its water at the foot of the screen.
-  const air = tall ? H * 0.2 : Math.min(72, H * 0.13), h = Math.max((H * (tall ? 0.89 : 0.885) - air) / CITY.shore, W / city.ratio), w = h * city.ratio;
+  // On a phone the name stands in one line over the mast: its tip stays clear of it (as --air in site.css).
+  const air = tall ? Math.max(H * 0.2, 72 + H * 0.025 + W * 0.152) : Math.min(72, H * 0.13), h = Math.max((H * (tall ? 0.89 : 0.885) - air) / CITY.shore, W / city.ratio), w = h * city.ratio;
   const foot = Math.max(Math.min((tall ? 0.74 : 0.665) * W, w * city.axis), W - w * (1 - city.axis));
   const sh = Math.max(W / SEA.ratio, (H * 0.6) / SEA.line, (full - H * LINE.high) / (1 - SEA.line)), sw = sh * SEA.ratio;
   return {

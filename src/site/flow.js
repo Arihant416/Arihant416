@@ -16,8 +16,9 @@ export function useFlow(calm, page) {
       words = [...document.querySelectorAll('.land > *, .m, .statement h2 span')].map((el) => {
         const was = words.find((it) => it.el === el), box = el.getBoundingClientRect(), top = box.top + window.scrollY - (was?.by ?? 0), big = /^H[1-3]$/.test(el.tagName), word = el.dataset.word;
         // the last words of a page have less room to arrive in and never leave, and the first are there from the start
+        // (and on a phone held sideways all of them are there sooner)
         const bottom = top + box.height;
-        return { el, top, bottom, room: Math.min(H * 0.26, Math.max(1, end - (top - H))), wait: word ? H * (0.03 + word * 0.03) : 0, shaky: el.className === 'shaky', first: top < H, last: bottom - end > 0, by: was?.by ?? 0, light: was?.light ?? 1, veil: was?.veil ?? null, fade: top < H ? clamp(top - BAR, 1, FADE) : FADE, trail: word ? 0 : big ? 0.11 : 0.05, step: word ? 0 : big ? 64 : 38, aside: el.classList.contains('row') ? window.innerWidth * 0.22 : 0 };
+        return { el, top, bottom, room: Math.min(H * (H < 480 ? 0.14 : 0.26), Math.max(1, end - (top - H))), wait: word ? H * (0.03 + word * 0.03) : 0, shaky: el.className === 'shaky', first: top < H, last: bottom - end > 0, by: was?.by ?? 0, light: was?.light ?? 1, veil: was?.veil ?? null, fade: top < H ? clamp(top - BAR, 1, FADE) : FADE, trail: word ? 0 : big ? 0.11 : 0.05, step: word ? 0 : big ? 64 : 38, aside: el.classList.contains('row') ? window.innerWidth * 0.22 : 0 };
       });
     };
     const draw = (now) => {

@@ -6,6 +6,8 @@ import * as N from '../../src/sky/night.js';
 import { rain } from '../../src/sky/rain.js';
 
 const STEP = 1 / 60;
+// A phone held upright gets the tall piece of the city, as in src/lib/narrow.js.
+const shapeFor = (W, H) => (W / H <= 0.6 || (W <= 480 && W <= H) ? TALL : CITY);
 
 // Faster: two drops are let go together. One is down after 2.2 s and the other after 1.45 s, not before.
 const { before, after, rest } = N.CHECKS;
@@ -22,7 +24,7 @@ assert.deepEqual(N.race(before + rest).map(({ head }) => head), [0, 0], 'and the
 const screens = [[1440, 900], [1920, 1080], [2560, 1440], [1280, 720], [1024, 768], [820, 1180], [768, 1024], [430, 932], [390, 844], [360, 640], [844, 390]];
 let most = 0, ran = 0;
 for (const [W, H] of screens) {
-  const { big } = N.layout(W, H, W / H < 0.6 ? TALL : CITY), shower = rain();
+  const { big } = N.layout(W, H, shapeFor(W, H)), shower = rain();
   shower.size(W, H, big);
   assert.ok(shower.drops.length > 60, `${W}×${H}: it has rained already`);
   for (let t = 0; t < 60; t += 0.04) {
@@ -52,9 +54,11 @@ for (const still of [false, true]) {
 }
 
 // The pictures cover the screen, whatever its shape, with a phone's bars in place and without them.
-for (const [W, H] of [...screens, [3440, 1440], [320, 568], [600, 900], [1100, 1100], [932, 430]]) for (const full of [H, H * 1.13]) {
-  const L = N.layout(W, H, W / H < 0.6 ? TALL : CITY, full), { city } = L, what = `${W}×${Math.round(full)}`;
+for (const [W, H] of [...screens, [3440, 1440], [320, 568], [375, 553], [375, 629], [393, 659], [360, 480], [600, 900], [1100, 1100], [932, 430]]) for (const full of [H, H * 1.13]) {
+  const L = N.layout(W, H, shapeFor(W, H), full), { city } = L, what = `${W}×${Math.round(full)}`;
   assert.ok(city.x <= 0.5 && city.x + city.w >= W - 0.5, `${what}: the city reaches from side to side`);
+  // On a phone his name is one line, 15.2vw high, and stands over the mast; the tip is never in it (Arihant, Dec 31).
+  if (L.tall) { const foot = 68 + H * 0.025 + Math.min(73.6, W * 0.152) * 0.88, tip = city.y + city.h * TALL.tip; assert.ok(tip >= foot + 10, `${what}: the mast stands clear of the name (${Math.round(tip - foot)} px)`); }
   for (const line of [N.LINE.low, 0.6, N.LINE.high].map((v) => v * H)) { const [sx, sy, sw, sh] = L.sea(line); assert.ok(sx <= 0.5 && sx + sw >= W - 0.5 && sy <= (line > 0.6 * H ? 0.24 * H : 0.5) && sy + sh >= full - 0.5, `${what}: the sea covers the screen`); }
   assert.ok(L.sun.x - L.sun.r > 0 && L.sun.r < H * 0.31, `${what}: the sun fits on it`);
 }

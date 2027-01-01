@@ -7,13 +7,13 @@ import { loaded } from '../photo/live';
 import { HAZE, NIGHT } from '../tints';
 import { night } from './bus';
 import { CITY, TALL } from './city';
+import { NARROW } from '../lib/narrow';
 import * as N from './night';
 import { rain } from './rain';
 import { WORDS } from './shaders';
 import { open } from './stage';
 
 const at = (folder, file) => `${import.meta.env.BASE_URL}${folder}/${file}`;
-const narrow = '(max-aspect-ratio: 3/5)';
 const LIGHTS = 3.4; // seconds until every lamp in the city is on
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 
@@ -46,7 +46,7 @@ export default function Sky() {
   now.current = { ...now.current, isDark, calm };
 
   useEffect(() => {
-    const el = canvas.current, img = photo.current, phone = window.matchMedia(narrow).matches, shape = phone ? TALL : CITY, root = document.documentElement;
+    const el = canvas.current, img = photo.current, phone = window.matchMedia(NARROW).matches, shape = phone ? TALL : CITY, root = document.documentElement;
     const s = { y: window.scrollY, time: 40, lit: 0, off: now.current.isDark ? 1 : 0, clock: 0, day: 0, px: 0, py: 0, near: 0 };
     const pointer = { x: 0, y: 0, on: false }, shower = rain();
     let stage = null, gone = false, leave = null, size = null, L = null, marks = null, texts = [], ways = [], still = 0, idle = 0;
@@ -181,8 +181,8 @@ export default function Sky() {
   return (
     <div className="heaven" data-live={live} role="img" aria-label={SKY}>
       <picture>
-        <source media={narrow} type="image/avif" srcSet={`${at('photo', 'city-tall-900.avif')} 900w, ${at('photo', 'city-tall-1800.avif')} 1800w`} sizes="calc(74.2svh * .8334)" />
-        <source media={narrow} srcSet={at('photo', 'city-tall-900.webp')} />
+        <source media={NARROW} type="image/avif" srcSet={`${at('photo', 'city-tall-900.avif')} 900w, ${at('photo', 'city-tall-1800.avif')} 1800w`} sizes="calc(74.2svh * .8334)" />
+        <source media={NARROW} srcSet={at('photo', 'city-tall-900.webp')} />
         <source type="image/avif" srcSet={`${at('photo', 'city-2950.avif')} 2950w, ${at('photo', 'city-5900.avif')} 5900w`} sizes="calc(88svh * 2.73)" />
         <img ref={photo} src={at('photo', 'city-2950.webp')} alt="" width="2950" height="1080" decoding="async" fetchPriority="high" />
       </picture>

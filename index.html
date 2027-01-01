@@ -26,7 +26,7 @@
 			// That photograph is asked for before the app arrives: src/sky/Sky.jsx or src/photo/Beach.jsx
 			// (tools/checks/look.mjs keeps the names the same).
 			(function () {
-				var tall = window.matchMedia('(max-aspect-ratio: 3/5)').matches;
+				var tall = window.matchMedia('(max-aspect-ratio: 3/5), (max-width: 480px) and (orientation: portrait)').matches;
 				var want = /^\/beyond-work/.test(location.pathname)
 					? tall
 						? ['beach-tall-780.avif 780w, beach-tall-1560.avif 1560w', '60svh', 'beach-tall-shore.webp']
@@ -68,7 +68,7 @@
 		<meta name="twitter:site" content="@Arihant2302" />
 		<meta name="twitter:creator" content="@Arihant2302" />
 
-		<!-- One self-hosted font for everything (public/fonts): wide for titles, plain for reading. -->
+		<!-- One self-hosted font for all but the quotes (public/fonts): wide for titles, plain for reading. -->
 		<link rel="preload" href="/fonts/mona-sans-latin-wdth-wght.woff2" as="font" type="font/woff2" crossorigin />
 
 		<!-- Canonical URL -->
