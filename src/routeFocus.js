@@ -40,9 +40,8 @@ export function findOrigin(desc, doc = document) {
 export function rememberRouteOrigin(el, win = window) {
   const desc = describeOrigin(el, win.document);
   if (!desc) return;
-  // and which page of the scroll it was on (the bar's own links: the page that was up)
-  const page = (el.closest?.('.pg') ?? win.document.querySelector?.('.pg[data-on="in"]'))?.id;
-  win.history.replaceState({ ...(win.history.state ?? {}), routeFocusOrigin: desc, ...(page ? { page } : {}) }, '');
+  // and how far down the page the reader was, to be put back there (App.jsx)
+  win.history.replaceState({ ...(win.history.state ?? {}), routeFocusOrigin: desc, ...(Number.isFinite(win.scrollY) ? { y: Math.round(win.scrollY) } : {}) }, '');
 }
 
 // `from` is the destination entry's saved origin, if Back or Forward lands on one.
@@ -92,8 +91,8 @@ const inView = (el) => {
 // `heading` is the destination page's heading, or null while that page hasn't mounted (the
 // lazy case): the request then waits for the later caller. Only the first call with a heading
 // acts. An origin that is hidden or inert gives way to the visible toggle that reveals it, and
-// then to the heading, so focus never lands on BODY. The page's scroll is left alone unless the focused element would be off screen (the
-// browser restores Back and Forward scroll positions before React renders the page).
+// then to the heading, so focus never lands on BODY. The page's scroll is left alone unless the
+// focused element would be off screen.
 export function consumeRouteFocus(heading) {
   if (!requested || !heading) return;
   requested = false;

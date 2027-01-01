@@ -4,8 +4,8 @@
 		<meta charset="utf-8" />
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta name="theme-color" content="#1C1634" media="(prefers-color-scheme: dark)" />
-		<meta name="theme-color" content="#D6CEE8" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#07131F" media="(prefers-color-scheme: dark)" />
+		<meta name="theme-color" content="#EEF2F5" media="(prefers-color-scheme: light)" />
 		<meta name="color-scheme" content="dark light" />
 		<!-- Apply the saved/system theme before first paint to avoid a flash -->
 		<script>
@@ -18,10 +18,30 @@
 				var root = document.documentElement;
 				root.setAttribute('data-theme', theme);
 				if (theme === 'dark') root.classList.add('dark');
-				// Browser chrome follows the chosen theme, not just the OS setting.
-				var chrome = theme === 'dark' ? '#1C1634' : '#D6CEE8';
+				// Both pages open on a photograph, and the browser's own colour goes with its sky by day
+				// and by night. src/site/Bar.jsx takes over from here.
 				var metas = document.querySelectorAll('meta[name="theme-color"]');
-				for (var i = 0; i < metas.length; i++) metas[i].setAttribute('content', chrome);
+				for (var i = 0; i < metas.length; i++) metas[i].setAttribute('content', '#07131F');
+			})();
+			// That photograph is asked for before the app arrives: src/sky/Sky.jsx or src/photo/Beach.jsx
+			// (tools/checks/look.mjs keeps the names the same).
+			(function () {
+				var tall = window.matchMedia('(max-aspect-ratio: 3/5), (max-width: 480px) and (orientation: portrait)').matches;
+				var want = /^\/beyond-work/.test(location.pathname)
+					? tall
+						? ['beach-tall-780.avif 780w, beach-tall-1560.avif 1560w', '60svh', 'beach-tall-shore.webp']
+						: ['beach-1920.avif 1920w, beach-3840.avif 3840w', '100vw', 'beach-shore.webp']
+					: tall
+						? ['city-tall-900.avif 900w, city-tall-1800.avif 1800w', 'calc(74.2svh * .8334)', 'city-tall-lamps.webp']
+						: ['city-2950.avif 2950w, city-5900.avif 5900w', 'calc(88svh * 2.73)', 'city-lamps.webp'];
+				function ask(set) {
+					var link = document.createElement('link');
+					link.rel = 'preload'; link.as = 'image';
+					for (var name in set) link.setAttribute(name, set[name]);
+					document.head.appendChild(link);
+				}
+				ask({ type: 'image/avif', imagesrcset: want[0].replace(/(^|, )/g, '$1/photo/'), imagesizes: want[1] });
+				ask({ href: '/photo/' + want[2] });
 			})();
 		</script>
 		<meta name="description" content="Senior Backend Engineer at Perfios: I own 40+ identity and utility APIs and help build shared Python libraries used across 200+. See the work and the tests behind Quota Meter." />
@@ -34,7 +54,7 @@
 		<meta property="og:image:type" content="image/jpeg" />
 		<meta property="og:image:width" content="1200" />
 		<meta property="og:image:height" content="630" />
-		<meta property="og:image:alt" content="Arihant Jain, Senior Backend Engineer. I make unreliable systems reliable. arihant416.vercel.app" />
+		<meta property="og:image:alt" content="Arihant Jain, backend engineer, beside Lower Manhattan at dusk. I make unreliable systems reliable. arihant416.vercel.app" />
 		<meta property="og:type" content="website" />
 		<meta property="og:locale" content="en_US" />
 
@@ -43,15 +63,13 @@
 		<meta name="twitter:title" content="Arihant Jain · Senior Backend Engineer" />
 		<meta name="twitter:description" content="Senior Backend Engineer at Perfios: I own 40+ identity and utility APIs and help build shared Python libraries used across 200+. See the work and the tests behind Quota Meter." />
 		<meta name="twitter:image" content="https://arihant416.vercel.app/og-home.jpg" />
-		<meta name="twitter:image:alt" content="Arihant Jain, Senior Backend Engineer. I make unreliable systems reliable. arihant416.vercel.app" />
+		<meta name="twitter:image:alt" content="Arihant Jain, backend engineer, beside Lower Manhattan at dusk. I make unreliable systems reliable. arihant416.vercel.app" />
 		<meta name="twitter:url" content="https://arihant416.vercel.app/" />
 		<meta name="twitter:site" content="@Arihant2302" />
 		<meta name="twitter:creator" content="@Arihant2302" />
 
-		<!-- Fonts: self-hosted (public/fonts). Preloaded: Fraunces (the name and the figures) and
-		     Geist (reading). -->
-		<link rel="preload" href="/fonts/fraunces-latin-opsz-wght.woff2" as="font" type="font/woff2" crossorigin />
-		<link rel="preload" href="/fonts/geist-latin-wght.woff2" as="font" type="font/woff2" crossorigin />
+		<!-- One self-hosted font for all but the quotes (public/fonts): wide for titles, plain for reading. -->
+		<link rel="preload" href="/fonts/mona-sans-latin-wdth-wght.woff2" as="font" type="font/woff2" crossorigin />
 
 		<!-- Canonical URL -->
 		<link rel="canonical" href="https://arihant416.vercel.app/" />

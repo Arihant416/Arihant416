@@ -13,7 +13,7 @@ export const ROUTES = [
     socialTitle: 'Arihant Jain · Senior Backend Engineer',
     description: HOME_DESCRIPTION,
     image: `${SITE}/og-home.jpg`,
-    imageAlt: 'Arihant Jain, Senior Backend Engineer. I make unreliable systems reliable. arihant416.vercel.app',
+    imageAlt: 'Arihant Jain, backend engineer, beside Lower Manhattan at dusk. I make unreliable systems reliable. arihant416.vercel.app',
   },
   {
     path: '/beyond-work',

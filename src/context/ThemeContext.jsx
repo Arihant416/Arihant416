@@ -10,9 +10,7 @@ const getInitial = () => {
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 };
 
-// Day and night: with the lights off the papers darken (blocks.css) and the sun over the blocks
-// gives way to the moon and their own lamps (stage/director.js). The browser's own colour follows
-// the page that is showing (site/Stage.jsx).
+// Day and night: the paper in src/index.css, and the hour in the photographs (photo/Live.jsx).
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(getInitial);
 

@@ -3,80 +3,83 @@
 @tailwind utilities;
 
 /* ==========================================================================
-   Type, and the few colours a page needs before (or without) the blocks: the text page for
-   visitors without JavaScript and the 404 page (src/fallback.js). The site itself is
-   src/blocks.css; each page's paper and ink are in src/pages.js.
+   Type, and the paper: what every page needs, the text page for visitors without JavaScript and
+   the 404 page (src/fallback.js) among them. The site itself is src/site.css.
    ========================================================================== */
 
 /* --- Self-hosted faces (public/fonts, OFL; FONTS.txt says where they come from) ----- */
 @font-face {
-  font-family: 'Fraunces';
+  font-family: 'Mona Sans';
   font-style: normal;
-  font-weight: 350 560;
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
   font-display: swap;
-  src: url('/fonts/fraunces-latin-opsz-wght.woff2') format('woff2');
+  src: url('/fonts/mona-sans-latin-wdth-wght.woff2') format('woff2');
 }
 
+/* The words people said about him, and nothing else. */
 @font-face {
-  font-family: 'Geist';
-  font-style: normal;
-  font-weight: 400 650;
+  font-family: 'Newsreader';
+  font-style: italic;
+  font-weight: 400;
   font-display: swap;
-  src: url('/fonts/geist-latin-wght.woff2') format('woff2');
+  src: url('/fonts/newsreader-italic-quotes.woff2') format('woff2');
 }
 
-/* Metric-matched fallbacks: the swap to the web font moves nothing. size-adjust is the
-   ratio of the English-weighted average lowercase advance (web font / local font);
-   ascent and descent are the web font's, divided by that ratio. */
+/* A fallback of the same measure, for text, for the wide titles and for the quotes: the swap to the web font moves nothing.
+   size-adjust is the ratio of the English-weighted average lowercase advance (web font / local font); ascent
+   and descent are the web font's, divided by that ratio. */
 @font-face {
-  font-family: 'Geist Fallback';
+  font-family: 'Mona Fallback';
   src: local('Arial'), local('Liberation Sans'), local('Helvetica Neue');
-  size-adjust: 105.86%;
-  ascent-override: 94.94%;
-  descent-override: 27.87%;
+  size-adjust: 107.15%;
+  ascent-override: 101.73%;
+  descent-override: 29.87%;
   line-gap-override: 0%;
 }
 
 @font-face {
-  font-family: 'Fraunces Fallback';
-  src: local('Georgia'), local('Gelasio');
-  size-adjust: 105.49%;
-  ascent-override: 92.71%;
-  descent-override: 24.17%;
+  font-family: 'Mona Wide Fallback';
+  src: local('Arial'), local('Liberation Sans'), local('Helvetica Neue');
+  size-adjust: 117.38%;
+  ascent-override: 92.86%;
+  descent-override: 27.26%;
   line-gap-override: 0%;
 }
 
 @font-face {
-  font-family: 'Fraunces Fallback TNR';
-  src: local('Times New Roman'), local('Liberation Serif');
-  size-adjust: 116.08%;
-  ascent-override: 84.25%;
-  descent-override: 21.97%;
+  font-family: 'Newsreader Fallback';
+  font-style: italic;
+  src: local('Georgia Italic'), local('Georgia-Italic');
+  size-adjust: 84.32%;
+  ascent-override: 87.17%;
+  descent-override: 31.43%;
   line-gap-override: 0%;
 }
 
 :root,
 [data-theme='light'] {
-  --bg: #e4e5da;
-  --line: #c4c6b4;
-  --text: #281710;
-  --dim: #47342b;
-  --muted: #63524a;
-  --accent: #54467f;
+  --bg: #eef2f5;
+  --rule: #c5d1da;
+  --text: #0b1c2c;
+  --dim: #2c4356;
+  --muted: #3f5466;
+  --accent: #12558a;
 }
 
 [data-theme='dark'] {
-  --bg: #171912;
-  --line: #3a3d30;
-  --text: #e8e9df;
-  --dim: #cfd0c3;
-  --muted: #a9ab9c;
-  --accent: #cbc1e3;
+  --bg: #07131f;
+  --rule: #22394d;
+  --text: #e9eff4;
+  --dim: #c0cdd8;
+  --muted: #93a7b8;
+  --accent: #f2c668;
 }
 
 :root {
-  --font-serif: 'Fraunces', 'Fraunces Fallback', 'Fraunces Fallback TNR', Georgia, serif;
-  --font-sans: 'Geist', 'Geist Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Mona Sans', 'Mona Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-wide: 'Mona Sans', 'Mona Wide Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif; /* with font-stretch: 125% */
+  --font-quote: 'Newsreader', 'Newsreader Fallback', Georgia, 'Times New Roman', serif; /* in italic */
 }
 
 body {
@@ -88,6 +91,12 @@ body {
   font-synthesis-weight: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Until the app is there: the sky it opens with, not a flash of paper. */
+#root:empty {
+  min-height: 100vh;
+  background: #0a2138;
 }
 
 /* Read by screen readers, not shown. */

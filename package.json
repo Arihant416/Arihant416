@@ -11,9 +11,9 @@
     "dev": "vite",
     "start": "vite",
     "build": "vite build",
-    "postbuild": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/checks/fallback.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/checks/pages.mjs",
+    "postbuild": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/checks/fallback.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/checks/look.mjs",
     "preview": "vite preview",
-    "check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/checks/content.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/checks/scenes.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/checks/pages.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/checks/framing.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/checks/routes.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/checks/quota.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/checks/fallback.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/checks/route-focus.mjs"
+    "check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/checks/content.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/checks/models.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/checks/look.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/checks/routes.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/checks/quota.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/checks/fallback.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/checks/route-focus.mjs"
   },
   "overrides": {
     "rolldown": "1.1.3"
